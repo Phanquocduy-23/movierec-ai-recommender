@@ -283,16 +283,16 @@ def build_report() -> Path:
     body.append(_p("Ngành: Công nghệ thông tin  —  Cần Thơ, Năm 2026", bold=False, size_half_pt=26, align="center", space_after=300))
 
     # =========================================================================
-    # MỤC LỤC BÁO CÁO (6 CHƯƠNG THEO QUY ĐỊNH CỦA GVHD & ĐỀ CƯƠNG MẪU C1)
+    # MỤC LỤC BÁO CÁO (6 CHƯƠNG THEO ĐỀ CƯƠNG MẪU C1)
     # =========================================================================
-    body.append(_h1("MỤC LỤC BÁO CÁO (BỐ CỤC 6 CHƯƠNG CHUẨN)"))
-    body.append(_bullet("CHƯƠNG 1: GIỚI THIỆU (Lý do chọn đề tài, Mục tiêu nghiên cứu, Đối tượng và Phạm vi nghiên cứu)"))
-    body.append(_bullet("CHƯƠNG 2: CƠ SỞ LÝ LUẬN VÀ PHƯƠNG PHÁP NGHIÊN CỨU (Hệ thống gợi ý, Lọc cộng tác, Popularity, KNN theo phim, SVD và Các độ đo RMSE, MAE, Precision@10, Recall@10)"))
-    body.append(_bullet("CHƯƠNG 3: GIỚI THIỆU TỔNG QUAN ĐỀ TÀI NGHIÊN CỨU (Bài toán, So sánh & Phân tích thuộc tính biên dữ liệu MovieLens, Tiền xử lý và Đặc tả thư viện giải thuật)"))
-    body.append(_bullet("CHƯƠNG 4: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG (Yêu cầu, Tác nhân, Mô hình UML, Thiết kế CSDL CDM -> 1NF-3NF -> LDM -> PDM -> Database Diagram & Kiến trúc)"))
-    body.append(_bullet("CHƯƠNG 5: KẾT QUẢ ĐỀ TÀI (Thực nghiệm mô hình & Giải thích hiện tượng, Website 12 Form đối tượng + 3 Form quy trình + Master-Detail, Kiểm thử Giá trị biên & 18 Pytest)"))
-    body.append(_bullet("CHƯƠNG 6: KẾT LUẬN (Đánh giá mức độ đạt mục tiêu theo Đề cương Mẫu C1, Hạn chế và Hướng phát triển)"))
-    body.append(_bullet("TÀI LIỆU THAM KHẢO & PHỤ LỤC"))
+    body.append(_h1("MỤC LỤC"))
+    body.append(_bullet("Chương 1. Giới thiệu (Lý do chọn đề tài, mục tiêu, đối tượng và phạm vi nghiên cứu)"))
+    body.append(_bullet("Chương 2. Cơ sở lý luận và phương pháp nghiên cứu (Hệ thống gợi ý, lọc cộng tác, KNN theo phim, SVD và phương pháp đánh giá)"))
+    body.append(_bullet("Chương 3. Giới thiệu tổng quan đề tài nghiên cứu (Mô tả bài toán, dữ liệu MovieLens và giải pháp đề xuất)"))
+    body.append(_bullet("Chương 4. Phân tích và thiết kế hệ thống (Yêu cầu, mô hình UML, thiết kế cơ sở dữ liệu, kiến trúc và giao diện)"))
+    body.append(_bullet("Chương 5. Kết quả đề tài (Website, kết quả kiểm thử, kết quả thực nghiệm và nhận xét)"))
+    body.append(_bullet("Chương 6. Kết luận (Đánh giá mức độ đạt mục tiêu, hạn chế và hướng phát triển)"))
+    body.append(_bullet("Tài liệu tham khảo"))
 
     # =========================================================================
     # CHƯƠNG 1: GIỚI THIỆU
@@ -512,27 +512,27 @@ def build_report() -> Path:
     body.append(_bullet("Hiện tượng 2 — Vì sao Item-based KNN cải thiện mạnh RMSE (từ 0.9613 xuống 0.8926) và đạt độ phủ Coverage cao nhất (13.71%), nhưng Precision@10 thấp hơn SVD? Khi dự đoán điểm cho một cặp (u, i) đã biết trong tập Test, phép chuẩn hóa trung bình mu_u của Adjusted Cosine khử rất tốt thiên lệch người dùng khó tính/dễ tính. Tuy nhiên, khi xếp hạng trên toàn bộ hơn 9.700 bộ phim ứng viên để lấy Top-10, những bộ phim ngách (niche movies) ở phần đuôi dài (Long-tail) có ít láng giềng giao với hồ sơ người dùng dễ nhận điểm dự đoán cao cục bộ. Điều này giúp Item-KNN mở rộng độ phủ danh mục lên 13.71% (gấp 30 lần Popularity), đồng thời lý giải vì sao hệ thống kết hợp cả SVD (xếp hạng chính xác) và Item-KNN (phản hồi tức thời cho người mới + giải thích lý do gợi ý)."))
     body.append(_bullet("Hiện tượng 3 — Vì sao Popularity có Coverage chỉ 0.45%? Do Popularity không cá nhân hóa nên mọi người dùng đều nhận cùng một tập các bộ phim bom tấn đứng đầu bảng (chỉ khác nhau ở các phim đã xem bị loại trừ)."))
 
-    body.append(_h2("5.2. Kết quả triển khai chương trình Website (Đối chiếu Tiêu chí Demo ĐA CS2)"))
-    body.append(_p("Ứng dụng Web được xây dựng vượt mức yêu cầu của Đồ án Cơ sở 2 (yêu cầu tối thiểu 10 form đối tượng, 2 form quy trình, có form Master-Detail, Report/Tìm kiếm/Thống kê và chức năng bảo mật/sao lưu):"))
+    body.append(_h2("5.2. Kết quả xây dựng các chức năng của website"))
+    body.append(_p("Các màn hình và chức năng của website được xây dựng phục vụ ba nhóm tác nhân gồm khách truy cập, người dùng đã đăng nhập và quản trị viên:"))
     body.append(_table(
-        ["STT", "Phân loại Tiêu chí", "Tên Màn hình / Form chức năng", "Đường dẫn UI & REST API", "Mô tả chi tiết nghiệp vụ"],
+        ["STT", "Nhóm chức năng", "Tên màn hình / chức năng", "Đường dẫn UI & REST API", "Mô tả hoạt động"],
         [
-            ["1", "Form Đối tượng (1)", "Đăng ký & Đăng nhập (kèm Demo 1-Click)", "/login, /register  |  POST /api/auth/*", "Xác thực JWT, băm mật khẩu Bcrypt, kiểm tra định dạng dữ liệu"],
-            ["2", "Form Đối tượng (2)", "Hồ sơ cá nhân, Đổi mật khẩu & Sao lưu JSON", "/profile  |  GET,PUT /api/auth/me", "4 thẻ KPI, phân tích phong cách chấm điểm, xuất CSV & sao lưu/khôi phục JSON"],
-            ["3", "Form Đối tượng (3)", "Trang chủ Điện ảnh, Mood Matcher & Surprise Me", "/  |  GET /api/movies, /api/genres", "Hero Carousel 5 phim, lọc phim theo tâm trạng, bốc thăm ngẫu nhiên & lịch sử vừa xem"],
-            ["4", "Form Đối tượng (4)", "Khám phá & Tìm kiếm đa tiêu chí (Ctrl+K)", "/movies  |  GET /api/movies", "Tìm theo tên, lọc 20 thể loại, khoảng năm phát hành, số lượt chấm tối thiểu, sắp xếp"],
-            ["5", "Form Đối tượng (5)", "Bảng xếp hạng Trọng số Bayes động", "/leaderboard  |  GET /api/leaderboard", "Tùy biến trực tiếp tham số m in {10..200}, lọc Viên Ngọc Ẩn & Quán quân 20 thể loại"],
-            ["6", "Form Đối tượng (6)", "Chi tiết phim, Phòng chiếu 3 Server & Chống Spoiler", "/movies/:id  |  GET /api/movies/{id}", "Xem phim đa Server, Tắt đèn rạp phim, biểu đồ điểm, Fan cứng & làm mờ Spoiler"],
-            ["7", "Form Đối tượng (7)", "Quản lý Lịch sử Đánh giá & Bình luận cá nhân", "/my-ratings  |  GET,PUT,DELETE /api/ratings/*", "Lọc theo mức sao, sửa nhanh điểm 0.5–5.0, cập nhật nhận xét hoặc xóa đánh giá"],
-            ["8", "Form Đối tượng (8)", "Quản lý Danh sách Muốn xem (Watchlist)", "/watchlist  |  GET,POST,DELETE /api/watchlist/*", "Tìm kiếm, ghi chú lý do muốn xem, chấm điểm 1-click để chuyển sang Đã xem"],
-            ["9", "Form Đối tượng (9)", "Quản trị Danh mục Phim (CRUD & Xóa mềm)", "/admin/movies  |  /api/admin/movies/*", "Thêm/sửa phim, gán đa thể loại, ẩn an toàn khi phim đã có lịch sử đánh giá"],
-            ["10", "Form Đối tượng (10)", "Quản trị Thể loại Phim (CRUD)", "/admin/genres  |  /api/admin/genres/*", "Thêm, đổi tên, xóa thể loại có kiểm tra trùng lặp không phân biệt hoa thường"],
-            ["11", "Form Đối tượng (11) + Master-Detail", "Quản trị Người dùng (Form Chính – Phụ)", "/admin/users  |  /api/admin/users/*", "Bảng danh sách tài khoản (Master) liên kết trực tiếp bảng Chi tiết điểm & Watchlist (Detail)"],
-            ["12", "Form Đối tượng (12) + Master-Detail", "Quản lý Phiên bản Mô hình & Thực nghiệm", "/admin/models, /admin/experiments", "Danh sách ModelVersion (Master) & chi tiết chỉ số RMSE, MAE, P@10, R@10 + Biểu đồ (Detail)"],
-            ["13", "Form Quy trình (1)", "Quy trình Gợi ý Cá nhân hóa 3 Nhánh & Phòng Lab 3 Mô hình", "/recommendations  |  GET /api/recommendations", "Tự động điều phối Cold-start -> Item-KNN -> SVD, đối sánh 3 cột song song & xuất CSV"],
-            ["14", "Form Quy trình (2)", "Quy trình Đối chiếu AI giữa 2 Bộ phim (Double Feature)", "/movies/:id  |  /api/movies/{id}/compare/{other}", "Tính độ tương đồng Item-KNN, thống kê khán giả chung và suy luận 6 phim giao thoa"],
-            ["15", "Form Quy trình (3)", "Quy trình Nạp MovieLens (SHA-256) & Huấn luyện nền", "/admin/data, /admin/models  |  /api/admin/train", "Kiểm tra SHA-256 -> Làm sạch -> Huấn luyện BackgroundTasks -> Validate -> Rollback"],
-            ["16", "Report, Thống kê & Kiểm duyệt", "Dashboard Thống kê, Telemetry AI & Xuất Báo cáo CSV", "/admin  |  /api/admin/stats, /report/movies.csv", "Thống kê toàn hệ thống, nhật ký phục vụ AI thời gian thực, kiểm duyệt bình luận & xuất CSV"],
+            ["1", "Xác thực tài khoản", "Đăng ký & Đăng nhập tài khoản", "/login, /register  |  POST /api/auth/*", "Xác thực bằng token JWT, băm mật khẩu Bcrypt, kiểm tra dữ liệu đầu vào"],
+            ["2", "Tài khoản cá nhân", "Hồ sơ cá nhân, Đổi mật khẩu & Sao lưu dữ liệu", "/profile  |  GET,PUT /api/auth/me", "Thống kê đánh giá cá nhân, đổi mật khẩu, xuất CSV và sao lưu/khôi phục tệp JSON"],
+            ["3", "Tra cứu & Khám phá", "Trang chủ, Lọc theo tâm trạng & Chọn phim ngẫu nhiên", "/  |  GET /api/movies, /api/genres", "Hiển thị phim nổi bật, lọc nhanh theo tâm trạng, chọn phim ngẫu nhiên và lịch sử vừa xem"],
+            ["4", "Tra cứu & Khám phá", "Tìm kiếm và lọc phim theo nhiều tiêu chí", "/movies  |  GET /api/movies", "Tìm theo tên phim, lọc theo thể loại, khoảng năm phát hành, số lượt chấm tối thiểu và sắp xếp"],
+            ["5", "Tra cứu & Xếp hạng", "Bảng xếp hạng theo trọng số Bayes", "/leaderboard  |  GET /api/leaderboard", "Xếp hạng theo công thức trọng số Bayes với ngưỡng m tùy chọn, lọc phim điểm cao ít người biết"],
+            ["6", "Chi tiết & Xem phim", "Chi tiết phim, Phòng chiếu & Bình luận cộng đồng", "/movies/:id  |  GET /api/movies/{id}", "Xem thông tin phim, trailer/phòng chiếu, biểu đồ phân bố điểm, bình luận (hỗ trợ ẩn Spoiler) và phim tương tự"],
+            ["7", "Đánh giá cá nhân", "Quản lý lịch sử chấm điểm và nhận xét", "/my-ratings  |  GET,PUT,DELETE /api/ratings/*", "Lọc theo mức sao, chấm hoặc sửa điểm (0.5–5.0 sao), cập nhật nhận xét hoặc xóa đánh giá"],
+            ["8", "Danh sách muốn xem", "Quản lý danh sách phim muốn xem (Watchlist)", "/watchlist  |  GET,POST,DELETE /api/watchlist/*", "Lưu phim muốn xem, thêm ghi chú cá nhân và chấm điểm nhanh sau khi xem"],
+            ["9", "Quản trị danh mục", "Quản trị thông tin phim (CRUD & ẩn phim)", "/admin/movies  |  /api/admin/movies/*", "Thêm mới, cập nhật thông tin phim, gán thể loại và ẩn phim khi đã có dữ liệu đánh giá"],
+            ["10", "Quản trị danh mục", "Quản trị thể loại phim (CRUD)", "/admin/genres  |  /api/admin/genres/*", "Thêm, sửa tên và xóa thể loại phim kèm kiểm tra trùng tên"],
+            ["11", "Quản trị tài khoản (Chính – Phụ)", "Quản trị người dùng và tra cứu lịch sử chi tiết", "/admin/users  |  /api/admin/users/*", "Danh sách tài khoản (bảng chính) kết nối trực tiếp lịch sử chấm điểm và danh sách muốn xem (bảng phụ)"],
+            ["12", "Quản trị mô hình (Chính – Phụ)", "Quản lý phiên bản mô hình và kết quả thực nghiệm", "/admin/models, /admin/experiments", "Danh sách phiên bản mô hình (bảng chính) kèm thông số huấn luyện, chỉ số RMSE, MAE, P@10, R@10 và biểu đồ (bảng phụ)"],
+            ["13", "Quy trình gợi ý", "Nhận gợi ý phim cá nhân hóa & So sánh ba phương pháp", "/recommendations  |  GET /api/recommendations", "Điều phối gợi ý cho người dùng mới và người dùng đã có lịch sử; đối chiếu kết quả KNN theo phim, SVD và độ phổ biến"],
+            ["14", "Quy trình đối chiếu", "Đối chiếu hai bộ phim và tìm phim giao thoa", "/movies/:id  |  /api/movies/{id}/compare/{other}", "Tính độ tương đồng giữa hai phim, số người cùng chấm và gợi ý các phim liên quan chung"],
+            ["15", "Quy trình dữ liệu & AI", "Nhập dữ liệu MovieLens và huấn luyện mô hình", "/admin/data, /admin/models  |  /api/admin/train", "Kiểm tra mã băm SHA-256, nạp dữ liệu, chạy huấn luyện nền, kiểm tra đầu ra và phát hành hoặc khôi phục mô hình"],
+            ["16", "Báo cáo & Thống kê", "Bảng điều khiển thống kê, nhật ký gợi ý & xuất CSV", "/admin  |  /api/admin/stats, /report/movies.csv", "Thống kê số lượng phim, đánh giá, nhật ký phục vụ gợi ý, kiểm duyệt bình luận và xuất tệp báo cáo CSV"],
         ],
     ))
 
@@ -567,11 +567,11 @@ def build_report() -> Path:
     # CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
     # =========================================================================
     body.append(_h1("CHƯƠNG 6: KẾT LUẬN"))
-    body.append(_h2("6.1. Đánh giá mức độ hoàn thành so với mục tiêu đề cương (Mẫu C1)"))
-    body.append(_bullet("Đã xây dựng hoàn chỉnh cơ sở dữ liệu PostgreSQL 14 bảng chuẩn hóa 3NF thông qua SQLAlchemy 2.0 ORM và Alembic Migration, tách biệt hoàn toàn định danh người dùng MovieLens và tài khoản thực trên website."))
-    body.append(_bullet("Đã hoàn thành quy trình thực nghiệm khoa học có thể lặp lại trên bộ dữ liệu MovieLens (100.836 đánh giá), đối sánh khách quan Popularity, Item-based KNN và SVD bằng cả hai nhóm chỉ số dự đoán điểm (RMSE, MAE) và xếp hạng (Precision@10, Recall@10, Coverage)."))
-    body.append(_bullet("Đã tích hợp thành công bộ điều phối gợi ý 3 nhánh vào ứng dụng Web ReactJS + FastAPI, giải quyết trọn vẹn bài toán người dùng mới (Cold-start) và cập nhật gợi ý tức thời ngay khi người dùng chấm điểm."))
-    body.append(_bullet("Vượt qua 18/18 bài kiểm thử tự động Pytest và đáp ứng đầy đủ các tiêu chí về số lượng Form đối tượng, Form quy trình, Form Master-Detail, Report CSV và bảo mật phân quyền."))
+    body.append(_h2("6.1. Đánh giá mức độ đạt mục tiêu nghiên cứu"))
+    body.append(_bullet("Đã xây dựng cơ sở dữ liệu PostgreSQL gồm 14 bảng chuẩn hóa 3NF thông qua SQLAlchemy 2.0 và Alembic Migration, tách biệt định danh người dùng trong dữ liệu MovieLens với tài khoản đăng ký trên website."))
+    body.append(_bullet("Đã thực hiện quy trình thực nghiệm có thể lặp lại trên bộ dữ liệu MovieLens (100.836 lượt đánh giá), so sánh KNN theo phim, SVD và phương pháp theo độ phổ biến bằng cả hai nhóm chỉ số dự đoán điểm (RMSE, MAE) và xếp hạng (Precision@10, Recall@10, Coverage)."))
+    body.append(_bullet("Đã tích hợp bộ gợi ý vào website ReactJS + FastAPI, xử lý trường hợp người dùng mới chưa có đủ đánh giá và cập nhật gợi ý tức thời từ hồ sơ chấm điểm của người dùng."))
+    body.append(_bullet("Đã kiểm thử các chức năng theo phân vùng tương đương, phân tích giá trị biên và 18 kịch bản kiểm thử tích hợp tự động."))
 
     body.append(_h2("6.2. Hạn chế của đề tài"))
     body.append(_bullet("Các mô hình Lọc cộng tác thuần túy phụ thuộc vào ma trận tương tác người dùng – bộ phim; đối với một bộ phim hoàn toàn mới vừa được Quản trị viên thêm vào và chưa có bất kỳ lượt chấm điểm nào (New-Item Cold-start), mô hình chưa thể tính được độ tương đồng đánh giá."))
