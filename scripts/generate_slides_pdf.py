@@ -80,15 +80,16 @@ def build_slides() -> Path:
     with PdfPages(str(OUT_PDF)) as pdf:
         # SLIDE 1: Trang bìa
         fig, ax = new_slide(1)
-        ax.add_patch(patches.FancyBboxPatch((1.2, 1.5), 13.6, 6.2, boxstyle="round,pad=0.3",
+        ax.add_patch(patches.FancyBboxPatch((1.2, 1.4), 13.6, 6.4, boxstyle="round,pad=0.3",
                                             facecolor="#111827", edgecolor="#4F46E5", linewidth=2.5))
-        ax.text(8, 6.7, "BÁO CÁO ĐỒ ÁN CƠ SỞ 2", color="#38BDF8", fontsize=18, fontweight="bold", ha="center")
-        ax.text(8, 5.4, "XÂY DỰNG WEBSITE GỢI Ý PHIM CÁ NHÂN HÓA\nỨNG DỤNG TRÍ TUỆ NHÂN TẠO SỬ DỤNG LỌC CỘNG TÁC\nDỰA TRÊN ĐÁNH GIÁ NGƯỜI DÙNG",
-                color="#FFFFFF", fontsize=22, fontweight="bold", ha="center", va="center")
-        ax.text(8, 3.3, "Sinh viên thực hiện: Phan Quốc Duy\nMSSV: 235019   |   Lớp: DH23TIN05",
-                color="#F59E0B", fontsize=16, fontweight="bold", ha="center", va="center")
-        ax.text(8, 2.1, "Tech Stack: ReactJS 18 · FastAPI · PostgreSQL · SQLAlchemy 2.0 · Item-KNN & SVD",
-                color="#94A3B8", fontsize=12.5, ha="center")
+        ax.text(8, 7.1, "TRƯỜNG ĐẠI HỌC NAM CẦN THƠ — KHOA CÔNG NGHỆ THÔNG TIN", color="#94A3B8", fontsize=13.5, fontweight="bold", ha="center")
+        ax.text(8, 6.45, "BÁO CÁO ĐỒ ÁN CƠ SỞ 2", color="#38BDF8", fontsize=18, fontweight="bold", ha="center")
+        ax.text(8, 5.1, "XÂY DỰNG WEBSITE GỢI Ý PHIM CÁ NHÂN HÓA\nỨNG DỤNG TRÍ TUỆ NHÂN TẠO SỬ DỤNG LỌC CỘNG TÁC\nDỰA TRÊN ĐÁNH GIÁ NGƯỜI DÙNG",
+                color="#FFFFFF", fontsize=21, fontweight="bold", ha="center", va="center")
+        ax.text(8, 3.15, "Giảng viên hướng dẫn: Thầy Phúc\nSinh viên thực hiện: Phan Quốc Duy  |  MSSV: 235019  |  Lớp: DH23TIN05",
+                color="#F59E0B", fontsize=14.5, fontweight="bold", ha="center", va="center")
+        ax.text(8, 1.95, "Tech Stack: ReactJS 18 · FastAPI · PostgreSQL · SQLAlchemy 2.0 · Scikit-learn · Scikit-surprise",
+                color="#94A3B8", fontsize=12, ha="center")
         pdf.savefig(fig)
         plt.close(fig)
 
