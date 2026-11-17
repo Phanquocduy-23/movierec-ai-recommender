@@ -277,7 +277,7 @@ def build_report() -> Path:
     body.append(_p("TRƯỜNG ĐẠI HỌC NAM CẦN THƠ — KHOA CÔNG NGHỆ THÔNG TIN", bold=True, size_half_pt=28, align="center", space_after=220))
     body.append(_p("BÁO CÁO ĐỒ ÁN CƠ SỞ 2", bold=True, size_half_pt=36, align="center", color="1E3A8A", space_after=200))
     body.append(_p("ĐỀ TÀI: XÂY DỰNG WEBSITE GỢI Ý PHIM CÁ NHÂN HÓA ỨNG DỤNG TRÍ TUỆ NHÂN TẠO SỬ DỤNG LỌC CỘNG TÁC DỰA TRÊN ĐÁNH GIÁ NGƯỜI DÙNG", bold=True, size_half_pt=30, align="center", color="0F172A", space_after=260))
-    body.append(_p("Giảng viên hướng dẫn: Thầy Phúc", bold=True, size_half_pt=28, align="center", space_after=100))
+    body.append(_p("Giảng viên hướng dẫn: Thầy Võ Văn Phúc", bold=True, size_half_pt=28, align="center", space_after=100))
     body.append(_p("Sinh viên thực hiện: Phan Quốc Duy", bold=True, size_half_pt=28, align="center", space_after=80))
     body.append(_p("Mã số sinh viên: 235019  |  Ngày sinh: 23/02/2005  |  Lớp: DH23TIN05", bold=False, size_half_pt=26, align="center", space_after=80))
     body.append(_p("Ngành: Công nghệ thông tin  —  Cần Thơ, Năm 2026", bold=False, size_half_pt=26, align="center", space_after=300))
@@ -581,14 +581,21 @@ def build_report() -> Path:
     body.append(_bullet("Bổ sung thuật toán cập nhật vector nhân tố ẩn trực tuyến (Online Incremental SVD / Fold-in) để cập nhật biểu diễn của mô hình SVD ngay sau mỗi lượt đánh giá mới."))
 
     # =========================================================================
-    # TÀI LIỆU THAM KHẢO
+    # TÀI LIỆU THAM KHẢO (12 TÀI LIỆU >= 10)
     # =========================================================================
     body.append(_h1("TÀI LIỆU THAM KHẢO"))
     body.append(_bullet("[1] Sarwar, B., Karypis, G., Konstan, J., & Riedl, J. (2001). Item-based collaborative filtering recommendation algorithms. Proceedings of the 10th International Conference on World Wide Web (WWW '01), 285–295."))
-    body.append(_bullet("[2] Koren, Y., Bell, R., & Volinsky, C. (2009). Matrix factorization techniques for recommender systems. Computer, 42(8), 30–37."))
+    body.append(_bullet("[2] Koren, Y., Bell, R., & Volinsky, C. (2009). Matrix factorization techniques for recommender systems. IEEE Computer, 42(8), 30–37."))
     body.append(_bullet("[3] Harper, F. M., & Konstan, J. A. (2015). The MovieLens datasets: History and context. ACM Transactions on Interactive Intelligent Systems (TiiS), 5(4), 1–19."))
-    body.append(_bullet("[4] Hug, N. (2020). Surprise: A Python library for recommender systems. Journal of Open Source Software, 5(52), 2174."))
-    body.append(_bullet("[5] Tài liệu kỹ thuật chính thức: ReactJS (react.dev), FastAPI (fastapi.tiangolo.com), PostgreSQL (postgresql.org/docs) và SQLAlchemy 2.0 (docs.sqlalchemy.org)."))
+    body.append(_bullet("[4] Ricci, F., Rokach, L., & Shapira, B. (2015). Recommender Systems Handbook (2nd ed.). Springer."))
+    body.append(_bullet("[5] Aggarwal, C. C. (2016). Recommender Systems: The Textbook. Springer International Publishing."))
+    body.append(_bullet("[6] Hug, N. (2020). Surprise: A Python library for recommender systems. Journal of Open Source Software, 5(52), 2174."))
+    body.append(_bullet("[7] Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research (JMLR), 12, 2825–2830."))
+    body.append(_bullet("[8] Sommerville, I. (2016). Software Engineering (10th ed.). Pearson Education."))
+    body.append(_bullet("[9] Silberschatz, A., Korth, H. F., & Sudarshan, S. (2019). Database System Concepts (7th ed.). McGraw-Hill."))
+    body.append(_bullet("[10] FastAPI Official Documentation — Security, OAuth2 with Password and JWT Bearer Tokens (https://fastapi.tiangolo.com)."))
+    body.append(_bullet("[11] ReactJS Official Documentation — React 18 User Interface Library (https://react.dev)."))
+    body.append(_bullet("[12] PostgreSQL & SQLAlchemy 2.0 Official Documentation (https://www.postgresql.org/docs/ & https://docs.sqlalchemy.org/)."))
 
     document_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

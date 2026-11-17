@@ -86,7 +86,7 @@ def build_slides() -> Path:
         ax.text(8, 6.45, "BÁO CÁO ĐỒ ÁN CƠ SỞ 2", color="#38BDF8", fontsize=18, fontweight="bold", ha="center")
         ax.text(8, 5.1, "XÂY DỰNG WEBSITE GỢI Ý PHIM CÁ NHÂN HÓA\nỨNG DỤNG TRÍ TUỆ NHÂN TẠO SỬ DỤNG LỌC CỘNG TÁC\nDỰA TRÊN ĐÁNH GIÁ NGƯỜI DÙNG",
                 color="#FFFFFF", fontsize=21, fontweight="bold", ha="center", va="center")
-        ax.text(8, 3.15, "Giảng viên hướng dẫn: Thầy Phúc\nSinh viên thực hiện: Phan Quốc Duy  |  MSSV: 235019  |  Lớp: DH23TIN05",
+        ax.text(8, 3.15, "Giảng viên hướng dẫn: Thầy Võ Văn Phúc\nSinh viên thực hiện: Phan Quốc Duy  |  MSSV: 235019  |  Lớp: DH23TIN05",
                 color="#F59E0B", fontsize=14.5, fontweight="bold", ha="center", va="center")
         ax.text(8, 1.95, "Tech Stack: ReactJS 18 · FastAPI · PostgreSQL · SQLAlchemy 2.0 · Scikit-learn · Scikit-surprise",
                 color="#94A3B8", fontsize=12, ha="center")
