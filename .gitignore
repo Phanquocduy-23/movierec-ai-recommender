@@ -20,9 +20,7 @@ frontend/.env
 *.sqlite
 *.sqlite3
 data/raw/*.zip
-data/raw/ml-latest-small/
 data/uploads/
-data/processed/*.csv
 artifacts/models/
 backups/*.sql
 backups/*.dump
