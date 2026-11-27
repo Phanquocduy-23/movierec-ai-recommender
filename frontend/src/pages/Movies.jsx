@@ -60,20 +60,20 @@ export default function Movies() {
             className={`btn sm ${viewMode === 'grid' ? '' : 'ghost'}`}
             onClick={() => setViewMode('grid')}
           >
-            ▦ Lưới Poster
+            Lưới Poster
           </button>
           <button
             type="button"
             className={`btn sm ${viewMode === 'list' ? '' : 'ghost'}`}
             onClick={() => setViewMode('list')}
           >
-            ☰ Danh sách
+            Danh sách
           </button>
         </div>
       </div>
 
       <form className="filters card" style={{ padding: 14 }} onSubmit={e => { e.preventDefault(); update({ q }) }}>
-        <input placeholder="🔍 Tìm theo tên phim (vd: Toy Story, Inception, Star Wars)…" value={q} onChange={e => setQ(e.target.value)} />
+        <input placeholder="Tìm theo tên phim (vd: Toy Story, Inception, Star Wars)…" value={q} onChange={e => setQ(e.target.value)} />
         <select value={filters.genre_id} onChange={e => update({ genre_id: e.target.value })}>
           <option value="">Tất cả thể loại</option>
           {genres.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -87,10 +87,10 @@ export default function Movies() {
           <option value="100">≥ 100 lượt chấm</option>
         </select>
         <select value={filters.sort} onChange={e => update({ sort: e.target.value })}>
-          <option value="popular">🔥 Nhiều đánh giá nhất</option>
-          <option value="rating">⭐ Điểm trung bình cao</option>
-          <option value="year">🆕 Mới phát hành</option>
-          <option value="title">🔤 Tên A-Z</option>
+          <option value="popular">Nhiều đánh giá nhất</option>
+          <option value="rating">Điểm trung bình cao</option>
+          <option value="year">Mới phát hành</option>
+          <option value="title">Tên A-Z</option>
         </select>
         <button className="btn">Lọc phim</button>
         {hasActiveFilter && (
@@ -99,7 +99,7 @@ export default function Movies() {
             className="btn ghost"
             onClick={() => { setQ(''); setParams({}) }}
           >
-            ✕ Xóa lọc
+            Xóa lọc
           </button>
         )}
       </form>

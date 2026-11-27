@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { useAuth } from './auth'
 import { RequireAdmin, RequireAuth } from './components/Guards'
-import { cleanTitle, Poster, Stars } from './components/ui'
+import { cleanTitle, Icon, Poster, Stars } from './components/ui'
 import AdminData from './pages/admin/AdminData'
 import AdminExperiments from './pages/admin/AdminExperiments'
 import AdminGenres from './pages/admin/AdminGenres'
@@ -71,15 +71,17 @@ function QuickSearch() {
 
   return (
     <div className="nav-search" ref={boxRef}>
-      <form onSubmit={onSubmit}>
+      <form onSubmit={onSubmit} className="nav-search-box">
+        <span className="nav-search-icon"><Icon name="search" size={15} /></span>
         <input
           ref={inputRef}
           className="nav-search-input"
-          placeholder="🔍 Tìm nhanh phim (Ctrl+K)…"
+          placeholder="Tìm phim"
           value={q}
           onFocus={() => results.length > 0 && setOpen(true)}
           onChange={e => setQ(e.target.value)}
         />
+        <kbd className="nav-search-kbd">Ctrl K</kbd>
       </form>
       {open && results.length > 0 && (
         <div className="search-dropdown">
@@ -94,7 +96,7 @@ function QuickSearch() {
               <div className="search-item-info">
                 <div className="search-item-title">{cleanTitle(m.title)}</div>
                 <div className="muted small">
-                  {m.year || '—'} · <Stars value={m.rating_avg} /> · {m.genres.slice(0, 2).map(g => g.name).join(', ')}
+                  <span className="mono">{m.year || '—'}</span> · <Stars value={m.rating_avg} /> · {m.genres.slice(0, 2).map(g => g.name).join(', ')}
                 </div>
               </div>
             </Link>
@@ -104,7 +106,7 @@ function QuickSearch() {
             className="search-more"
             onClick={onSubmit}
           >
-            Xem tất cả kết quả cho “{q.trim()}” →
+            Xem tất cả kết quả cho “{q.trim()}”
           </button>
         </div>
       )}
@@ -118,15 +120,18 @@ function Navbar({ theme, onToggleTheme }) {
   return (
     <header className="navbar">
       <div className="nav-left">
-        <Link to="/" className="brand">🎬 Movie<span>Rec</span></Link>
+        <Link to="/" className="brand">
+          <span className="brand-mark"><Icon name="film" size={18} /></span>
+          MovieRec
+        </Link>
         <nav>
           <NavLink to="/" end>Trang chủ</NavLink>
           <NavLink to="/movies">Khám phá</NavLink>
-          <NavLink to="/leaderboard">🏆 Bảng xếp hạng</NavLink>
-          <NavLink to="/recommendations">✨ Gợi ý AI</NavLink>
-          {user && <NavLink to="/my-ratings">Đã chấm điểm</NavLink>}
+          <NavLink to="/leaderboard">Bảng xếp hạng</NavLink>
+          <NavLink to="/recommendations">Gợi ý AI</NavLink>
+          {user && <NavLink to="/my-ratings">Đã chấm</NavLink>}
           {user && <NavLink to="/watchlist">Muốn xem</NavLink>}
-          {isAdmin && <NavLink to="/admin">🛡️ Quản trị</NavLink>}
+          {isAdmin && <NavLink to="/admin">Quản trị</NavLink>}
         </nav>
       </div>
       <QuickSearch />
@@ -135,21 +140,23 @@ function Navbar({ theme, onToggleTheme }) {
           type="button"
           className="btn ghost sm"
           onClick={onToggleTheme}
-          title={theme === 'light' ? 'Chuyển sang giao diện Tối (Cinema Dark)' : 'Chuyển sang giao diện Sáng (Academic Light)'}
+          title={theme === 'light' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng'}
         >
-          {theme === 'light' ? '🌙 Tối' : '☀️ Sáng'}
+          <Icon name={theme === 'light' ? 'moon' : 'sun'} size={15} />
+          <span>{theme === 'light' ? 'Tối' : 'Sáng'}</span>
         </button>
         {user ? (
           <>
             <NavLink to="/profile" className="user-chip">
-              👤 {user.username}
+              <Icon name="user" size={14} />
+              <span>{user.username}</span>
               {isAdmin && <span className="role-pill">Admin</span>}
             </NavLink>
             <button className="btn ghost sm" onClick={() => { logout(); nav('/') }}>Đăng xuất</button>
           </>
         ) : (
           <>
-            <NavLink to="/login" className="btn ghost sm">Đăng nhập</NavLink>
+            <NavLink to="/login" className="muted" style={{ fontSize: 13, padding: '0 8px' }}>Đăng nhập</NavLink>
             <Link to="/register" className="btn sm">Đăng ký</Link>
           </>
         )}
@@ -206,42 +213,46 @@ export default function App() {
       {showTop && (
         <button
           type="button"
-          className="btn sm"
+          className="btn ghost sm"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          style={{ position: 'fixed', right: 24, bottom: 24, zIndex: 90, borderRadius: 999, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}
+          style={{ position: 'fixed', right: 24, bottom: 24, zIndex: 90 }}
         >
-          ↑ Đầu trang
+          <Icon name="arrowUp" size={14} /> Đầu trang
         </button>
       )}
       <footer className="footer-rich">
         <div className="footer-inner">
           <div>
-            <div className="brand">🎬 Movie<span>Rec</span></div>
-            <p className="muted small" style={{ maxWidth: 360 }}>
-              Hệ thống gợi ý phim cá nhân hóa ứng dụng Trí tuệ nhân tạo sử dụng Lọc cộng tác dựa trên đánh giá người dùng (Item-based KNN & Phân rã ma trận SVD).
+            <div className="brand">
+              <span className="brand-mark"><Icon name="film" size={16} /></span>
+              MovieRec
+            </div>
+            <p className="muted small" style={{ maxWidth: 360, marginTop: 8 }}>
+              Hệ thống gợi ý phim cá nhân hóa ứng dụng Lọc cộng tác dựa trên đánh giá người dùng (Item-based KNN & Phân rã ma trận SVD).
             </p>
           </div>
           <div>
             <h4>Khám phá</h4>
             <div className="footer-links">
               <Link to="/movies?sort=popular">Phim thịnh hành</Link>
-              <Link to="/movies?sort=rating&min_ratings=50">Bảng xếp hạng điểm cao</Link>
+              <Link to="/leaderboard">Bảng xếp hạng Bayes</Link>
               <Link to="/recommendations">Gợi ý cá nhân hóa AI</Link>
             </div>
           </div>
           <div>
             <h4>Công nghệ & Dữ liệu</h4>
-            <div className="muted small">
-              <div>Frontend: ReactJS · Backend: FastAPI + SQLAlchemy</div>
-              <div>AI: Item-based KNN (Adjusted Cosine) · SVD · Popularity</div>
-              <div>Dữ liệu: MovieLens (GroupLens Research) · 9.742 phim</div>
+            <div className="muted small" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div>ReactJS 18 · FastAPI · SQLAlchemy 2.0</div>
+              <div>Item-based KNN (Adjusted Cosine) · SVD · Popularity</div>
+              <div>MovieLens (GroupLens Research) · 9.742 phim</div>
             </div>
           </div>
           <div>
-            <h4>Thông tin Đồ án Cơ sở 2</h4>
-            <div className="muted small">
+            <h4>Đồ án Cơ sở 2</h4>
+            <div className="muted small" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div>Sinh viên: <b>Phan Quốc Duy</b></div>
               <div>MSSV: <code>235019</code> · Lớp: <code>DH23TIN05</code></div>
+              <div>GVHD: Thầy Võ Văn Phúc</div>
             </div>
           </div>
         </div>
@@ -291,12 +302,14 @@ function FloatingMovieAssistant() {
     <div className="floating-assistant-wrap">
       {open && (
         <div className="floating-assistant-panel card">
-          <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+          <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
             <div>
-              <b>🤖 Trợ lý Chọn Phim Theo Ý Bạn</b>
-              <div className="muted small">Chưa biết tối nay xem gì? Để AI chọn giúp!</div>
+              <div style={{ fontWeight: 500 }}>Bộ lọc chọn phim nhanh</div>
+              <div className="muted small">Lọc 3 phim điểm cao theo tiêu chí</div>
             </div>
-            <button type="button" className="btn ghost sm" onClick={() => setOpen(false)}>✕</button>
+            <button type="button" className="btn ghost sm" onClick={() => setOpen(false)}>
+              <Icon name="close" size={14} />
+            </button>
           </div>
 
           <div className="assistant-filters">
@@ -304,34 +317,34 @@ function FloatingMovieAssistant() {
               value={genreId}
               onChange={e => { setGenreId(e.target.value); findMovies(e.target.value, era, minVotes) }}
             >
-              <option value="">🎭 Mọi thể loại</option>
+              <option value="">Tất cả thể loại</option>
               {genres.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
             <select
               value={era}
               onChange={e => { setEra(e.target.value); findMovies(genreId, e.target.value, minVotes) }}
             >
-              <option value="any">🕰️ Mọi thời đại</option>
-              <option value="modern">🔥 Hiện đại (2010 – nay)</option>
-              <option value="2000s">💿 Thập niên 2000s</option>
-              <option value="90s">📼 Kinh điển 1990s</option>
-              <option value="classic">🏛️ Cổ điển (&lt; 1990)</option>
+              <option value="any">Mọi giai đoạn</option>
+              <option value="modern">Hiện đại (2010 – nay)</option>
+              <option value="2000s">Thập niên 2000s</option>
+              <option value="90s">Thập niên 1990s</option>
+              <option value="classic">Cổ điển (trước 1990)</option>
             </select>
             <select
               value={minVotes}
               onChange={e => { const v = Number(e.target.value); setMinVotes(v); findMovies(genreId, era, v) }}
             >
-              <option value={10}>💎 Kể cả Viên ngọc ẩn (≥10 lượt)</option>
-              <option value={30}>⭐ Phổ biến vừa (≥30 lượt)</option>
-              <option value={80}>🏆 Bom tấn nổi tiếng (≥80 lượt)</option>
+              <option value={10}>Từ 10 lượt đánh giá trở lên</option>
+              <option value={30}>Từ 30 lượt đánh giá trở lên</option>
+              <option value={80}>Từ 80 lượt đánh giá trở lên</option>
             </select>
           </div>
 
           <div className="assistant-results">
             {loading ? (
-              <div className="muted small" style={{ padding: 14, textAlign: 'center' }}>Đang lọc kho phim...</div>
+              <div className="muted small" style={{ padding: 16, textAlign: 'center' }}>Đang lọc danh mục...</div>
             ) : picks.length === 0 ? (
-              <div className="muted small" style={{ padding: 14, textAlign: 'center' }}>Không có phim khớp bộ lọc này. Hãy thử nới tiêu chí!</div>
+              <div className="muted small" style={{ padding: 16, textAlign: 'center' }}>Không có phim khớp tiêu chí</div>
             ) : (
               picks.map(m => (
                 <Link
@@ -345,7 +358,7 @@ function FloatingMovieAssistant() {
                   <div className="search-item-info">
                     <div className="search-item-title">{cleanTitle(m.title)}</div>
                     <div className="muted small">
-                      {m.year || '—'} · <Stars value={m.rating_avg} /> ({m.rating_count})
+                      <span className="mono">{m.year || '—'}</span> · <Stars value={m.rating_avg} /> ({m.rating_count})
                     </div>
                   </div>
                 </Link>
@@ -353,12 +366,12 @@ function FloatingMovieAssistant() {
             )}
           </div>
 
-          <div className="row-actions" style={{ justifyContent: 'space-between', marginTop: 10 }}>
+          <div className="row-actions" style={{ justifyContent: 'space-between', marginTop: 12 }}>
             <button type="button" className="btn sm" onClick={() => findMovies(genreId, era, minVotes)}>
-              🎲 Đổi 3 phim khác
+              <Icon name="shuffle" size={14} /> Đổi 3 phim khác
             </button>
             <Link to="/recommendations" className="btn ghost sm" onClick={() => setOpen(false)}>
-              Gợi ý AI chuyên sâu →
+              Gợi ý AI
             </Link>
           </div>
         </div>
@@ -369,7 +382,8 @@ function FloatingMovieAssistant() {
         className="floating-assistant-btn"
         onClick={() => setOpen(v => !v)}
       >
-        🤖 {open ? 'Đóng trợ lý' : 'Chọn phim theo ý bạn!'}
+        <Icon name="sliders" size={15} />
+        <span>{open ? 'Đóng bộ lọc nhanh' : 'Chọn phim nhanh'}</span>
       </button>
     </div>
   )

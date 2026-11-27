@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
-import { cleanTitle, Empty, ErrorBox, Loading, METHOD_LABEL, MovieCard, Poster, Stars } from '../components/ui'
+import { ArchivalTag, cleanTitle, Empty, ErrorBox, Icon, Loading, METHOD_LABEL, MovieCard, Poster, Stars } from '../components/ui'
 
 const OPTIONS = [
-  { v: 'auto', label: '🤖 Tự động (Khuyến nghị)', desc: 'Tự động chọn SVD hoặc Item-based KNN tùy trạng thái hồ sơ' },
-  { v: 'svd', label: '🧬 Phân rã ma trận SVD', desc: 'Dự đoán bằng tích vô hướng vector nhân tố ẩn người dùng & phim' },
-  { v: 'item_knn', label: '🔗 Item-based KNN', desc: 'Lọc cộng tác theo độ tương đồng Adjusted Cosine giữa các phim' },
-  { v: 'popular', label: '🔥 Độ phổ biến (Mốc cơ sở)', desc: 'Xếp hạng Weighted Rating kiểu IMDb (không cá nhân hóa)' },
+  { v: 'auto', label: 'Tự động điều phối', desc: 'Tự động chọn SVD hoặc Item-based KNN tùy trạng thái hồ sơ' },
+  { v: 'svd', label: 'Phân rã ma trận SVD', desc: 'Dự đoán bằng tích vô hướng vector nhân tố ẩn người dùng & phim' },
+  { v: 'item_knn', label: 'Item-based KNN', desc: 'Lọc cộng tác theo độ tương đồng Adjusted Cosine giữa các phim' },
+  { v: 'popular', label: 'Độ phổ biến (Baseline)', desc: 'Xếp hạng Trọng số Bayes kiểu IMDb (không cá nhân hóa)' },
 ]
+
+const SOURCE_CODE = { svd: 'SVD', item_knn: 'KNN', popular: 'WR' }
 
 export default function Recommendations() {
   const { user } = useAuth()
@@ -86,7 +88,7 @@ export default function Recommendations() {
   const quickRateMovie = async (movie, score) => {
     try {
       await api(`/api/ratings/${movie.id}`, { method: 'PUT', body: { score } })
-      setQuickMsg(`Đã chấm ${score} ★ cho "${cleanTitle(movie.title)}" — Danh sách gợi ý AI đã cập nhật!`)
+      setQuickMsg(`Đã chấm ${score} cho "${cleanTitle(movie.title)}" — Danh sách gợi ý đã cập nhật`)
       loadMyRatings()
       loadRecs()
       if (compareMode) loadComparison()
@@ -95,7 +97,6 @@ export default function Recommendations() {
     }
   }
 
-  // Tính thống kê nhanh hồ sơ sở thích của người dùng hiện tại
   const taste = useMemo(() => {
     const items = myRatings?.items || []
     if (!items.length) return null
@@ -108,7 +109,6 @@ export default function Recommendations() {
     return { total: myRatings.total, avg: avg.toFixed(2), topGenres }
   }, [myRatings])
 
-  // Thống kê so sánh 3 thuật toán khi bật chế độ Phòng thí nghiệm
   const compareStats = useMemo(() => {
     if (!compareData) return null
     const svdIds = new Set((compareData.svd?.items || []).map(i => i.movie.id))
@@ -171,9 +171,9 @@ export default function Recommendations() {
     <div>
       <div className="section-head">
         <div>
-          <h1>✨ Gợi ý phim cá nhân hóa bằng AI</h1>
+          <h1>Gợi ý phim cá nhân hóa</h1>
           <p className="muted small" style={{ margin: '4px 0 0' }}>
-            Đối chiếu trực tiếp 3 phương pháp gợi ý: <b>SVD</b>, <b>Item-based KNN</b> và <b>Độ phổ biến (Baseline)</b>
+            Đối sánh trực tiếp 3 phương pháp gợi ý: <b>SVD</b>, <b>Item-based KNN</b> và <b>Độ phổ biến (Baseline)</b>
           </p>
         </div>
         <div className="row-actions">
@@ -183,7 +183,7 @@ export default function Recommendations() {
             onClick={exportRecsCsv}
             disabled={!filteredItems.length}
           >
-            📥 Xuất gợi ý (CSV)
+            <Icon name="download" size={14} /> Xuất gợi ý (CSV)
           </button>
           {user && (
             <>
@@ -192,14 +192,15 @@ export default function Recommendations() {
                 className={`btn sm ${compareMode ? '' : 'ghost'}`}
                 onClick={() => setCompareMode(v => !v)}
               >
-                🔬 {compareMode ? 'Đang bật: So sánh 3 mô hình song song' : 'So sánh 3 mô hình song song'}
+                <Icon name="sliders" size={14} />
+                <span>{compareMode ? 'Đang bật: Đối sánh 3 mô hình' : 'Đối sánh 3 mô hình'}</span>
               </button>
               <button
                 type="button"
                 className={`btn sm ${showQuickRate ? '' : 'ghost'}`}
                 onClick={() => setShowQuickRate(v => !v)}
               >
-                ⚡ {showQuickRate ? 'Ẩn chấm nhanh' : 'Chấm nhanh theo thể loại'}
+                {showQuickRate ? 'Ẩn chấm nhanh' : 'Chấm nhanh theo thể loại'}
               </button>
             </>
           )}
@@ -214,36 +215,35 @@ export default function Recommendations() {
       </div>
 
       {user && taste && (
-        <div className="card taste-card">
+        <div className="card taste-card" style={{ marginBottom: 16 }}>
           <div>
             <div className="muted small">Hồ sơ sở thích của <b>@{user.username}</b></div>
             <div style={{ marginTop: 4 }}>
-              Đã chấm: <b>{taste.total} phim</b> · Điểm trung bình bạn chấm: <b style={{ color: '#f59e0b' }}>★ {taste.avg}</b>
+              Đã chấm: <span className="mono">{taste.total}</span> phim · Điểm trung bình: <span className="mono" style={{ color: 'var(--accent)', fontWeight: 500 }}>{taste.avg}</span>
             </div>
           </div>
           <div>
-            <div className="muted small" style={{ marginBottom: 4 }}>Thể loại bạn yêu thích nhất (điểm ≥ 3.5):</div>
+            <div className="muted small" style={{ marginBottom: 6 }}>Thể loại đánh giá cao (điểm ≥ 3.5):</div>
             <div className="chips" style={{ marginBottom: 0 }}>
               {taste.topGenres.map(([g, c]) => (
-                <span key={g} className="chip">{g} ({c})</span>
+                <ArchivalTag key={g}>{g} · {c}</ArchivalTag>
               ))}
             </div>
           </div>
-          <Link to="/my-ratings" className="btn ghost sm">Quản lý điểm đã chấm →</Link>
+          <Link to="/my-ratings" className="btn ghost sm">Quản lý điểm đã chấm</Link>
         </div>
       )}
 
-      {/* Khung Khởi tạo nhanh Gu Điện Ảnh (Xử lý Cold-Start trực tiếp) */}
       {user && showQuickRate && (
-        <div className="card" style={{ marginBottom: 20, border: '1px solid rgba(99, 102, 241, 0.4)' }}>
-          <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+        <div className="card" style={{ marginBottom: 20, borderColor: 'var(--border-strong)' }}>
+          <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
             <div>
-              <h3 style={{ margin: 0 }}>🎯 Khởi tạo nhanh Gu Điện Ảnh (Tương tác xử lý Cold-Start)</h3>
+              <h3 style={{ margin: 0 }}>Chấm điểm nhanh khởi tạo hồ sơ (Cold-Start Onboarding)</h3>
               <p className="muted small" style={{ margin: '4px 0 0' }}>
-                Chọn thể loại bạn thích và bấm chấm nhanh vài bộ phim quen thuộc — AI sẽ lập tức cá nhân hóa danh sách bên dưới!
+                Chọn thể loại và chấm nhanh các bộ phim bạn đã xem để mô hình Item-based KNN cập nhật danh sách gợi ý ngay lập tức
               </p>
             </div>
-            <span className="tag ok">Đã chấm: {myRatings?.total || 0} phim</span>
+            <ArchivalTag dot>Đã chấm: {myRatings?.total || 0} phim</ArchivalTag>
           </div>
 
           <div className="chips" style={{ marginBottom: 12 }}>
@@ -263,20 +263,20 @@ export default function Recommendations() {
 
           <div className="movie-grid">
             {unratedQuickMovies.map(m => (
-              <div key={m.id} className="movie-card" style={{ paddingBottom: 10 }}>
-                <Link to={`/movies/${m.id}`} className="poster-link">
+              <div key={m.id} className="movie-card" style={{ paddingBottom: 8 }}>
+                <Link to={`/movies/${m.id}`} className="poster-wrap">
                   <Poster movie={m} />
                 </Link>
-                <div className="movie-body">
+                <div className="movie-card-body">
                   <Link to={`/movies/${m.id}`} className="movie-title">{cleanTitle(m.title)}</Link>
                   <div className="movie-meta">
                     <span>{m.year || '—'}</span>
-                    <span>★ {m.rating_avg ?? '—'}</span>
+                    <span>{m.rating_avg ?? '—'}</span>
                   </div>
-                  <div className="row-actions" style={{ marginTop: 8, gap: 6 }}>
-                    <button type="button" className="btn sm" onClick={() => quickRateMovie(m, 5.0)}>★ 5.0</button>
-                    <button type="button" className="btn ghost sm" onClick={() => quickRateMovie(m, 4.0)}>★ 4.0</button>
-                    <button type="button" className="btn ghost sm" onClick={() => quickRateMovie(m, 3.0)}>★ 3.0</button>
+                  <div className="row-actions" style={{ marginTop: 8, gap: 4 }}>
+                    <button type="button" className="btn sm" onClick={() => quickRateMovie(m, 5.0)}>5.0</button>
+                    <button type="button" className="btn ghost sm" onClick={() => quickRateMovie(m, 4.0)}>4.0</button>
+                    <button type="button" className="btn ghost sm" onClick={() => quickRateMovie(m, 3.0)}>3.0</button>
                   </div>
                 </div>
               </div>
@@ -285,26 +285,21 @@ export default function Recommendations() {
         </div>
       )}
 
-      {/* Chế độ Phòng Thí Nghiệm: Đối chiếu 3 Mô hình Song Song */}
       {compareMode ? (
         <div>
           {!compareData ? <Loading /> : (
             <>
-              <div className="card" style={{ marginBottom: 18, background: 'linear-gradient(135deg, rgba(30,41,59,0.95), rgba(15,23,42,0.95))' }}>
+              <div className="card" style={{ marginBottom: 16 }}>
                 <div className="row-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
                   <div>
-                    <h3 style={{ margin: 0 }}>🔬 Phân tích Đối chiếu Trực tiếp 3 Mô hình (Top-10)</h3>
+                    <h3 style={{ margin: 0 }}>Phân tích đối sánh trực tiếp 3 mô hình (Top-10)</h3>
                     <p className="muted small" style={{ margin: '4px 0 0' }}>
-                      So sánh danh sách Top-10 phim được sinh ra cùng lúc cho tài khoản <b>@{user?.username}</b> bởi 3 thuật toán
+                      So sánh danh sách Top-10 phim được sinh ra cùng lúc cho tài khoản <b>@{user?.username}</b>
                     </p>
                   </div>
-                  <div className="row-actions" style={{ gap: 10 }}>
-                    <span className="tag ok">
-                      🎯 Đồng thuận SVD ∩ KNN: <b>{compareStats.consensusCount}/10 phim</b>
-                    </span>
-                    <span className="tag info">
-                      Khác biệt so với Phổ biến: <b>{10 - compareStats.svdPopOverlap}/10 phim mới</b>
-                    </span>
+                  <div className="row-actions" style={{ gap: 8 }}>
+                    <ArchivalTag dot>Đồng thuận SVD ∩ KNN: {compareStats.consensusCount}/10</ArchivalTag>
+                    <ArchivalTag>Khác biệt so với Phổ biến: {10 - compareStats.svdPopOverlap}/10</ArchivalTag>
                   </div>
                 </div>
               </div>
@@ -313,49 +308,58 @@ export default function Recommendations() {
                 {[
                   {
                     key: 'svd',
-                    title: '🧬 1. Phân rã ma trận SVD',
-                    sub: `Độ đa dạng: ${compareStats.svdGenres} thể loại · Phục vụ: ${METHOD_LABEL[compareData.svd.served_method]}`,
+                    code: 'SVD',
+                    title: '1. Phân rã ma trận SVD',
+                    sub: `${compareStats.svdGenres} thể loại · Phục vụ: ${METHOD_LABEL[compareData.svd.served_method]}`,
                     res: compareData.svd,
-                    accent: '#8b5cf6',
+                    isPrimary: true,
                   },
                   {
                     key: 'knn',
-                    title: '🔗 2. Item-based KNN (Adjusted Cosine)',
-                    sub: `Độ đa dạng: ${compareStats.knnGenres} thể loại · Phục vụ: ${METHOD_LABEL[compareData.knn.served_method]}`,
+                    code: 'KNN',
+                    title: '2. Item-based KNN (Adjusted Cosine)',
+                    sub: `${compareStats.knnGenres} thể loại · Phục vụ: ${METHOD_LABEL[compareData.knn.served_method]}`,
                     res: compareData.knn,
-                    accent: '#10b981',
+                    isPrimary: false,
                   },
                   {
                     key: 'pop',
-                    title: '🔥 3. Độ phổ biến (Bayesian Baseline)',
-                    sub: `Độ đa dạng: ${compareStats.popGenres} thể loại · Không cá nhân hóa`,
+                    code: 'WR',
+                    title: '3. Độ phổ biến (Bayesian Baseline)',
+                    sub: `${compareStats.popGenres} thể loại · Không cá nhân hóa`,
                     res: compareData.pop,
-                    accent: '#f59e0b',
+                    isPrimary: false,
                   },
                 ].map(col => (
-                  <div key={col.key} className="card" style={{ borderTop: `3px solid ${col.accent}` }}>
+                  <div
+                    key={col.key}
+                    className="card"
+                    style={{ borderTop: `2px solid ${col.isPrimary ? 'var(--accent)' : 'var(--border-strong)'}` }}
+                  >
                     <h3 style={{ margin: '0 0 4px' }}>{col.title}</h3>
                     <div className="muted small" style={{ marginBottom: 12 }}>{col.sub}</div>
                     <div className="list">
                       {col.res.items.map((it, idx) => {
                         const isConsensus = col.key !== 'pop' && compareStats.consensusIds.has(it.movie.id)
                         return (
-                          <div key={it.movie.id} className="list-row" style={{ padding: '8px 10px' }}>
-                            <span style={{ fontWeight: 700, width: 24, color: col.accent }}>#{idx + 1}</span>
+                          <div key={it.movie.id} className="list-row" style={{ padding: '8px 12px' }}>
+                            <span className="mono muted" style={{ width: 24 }}>#{idx + 1}</span>
                             <Link to={`/movies/${it.movie.id}`}><Poster movie={it.movie} size="sm" /></Link>
                             <div className="grow">
-                              <Link to={`/movies/${it.movie.id}`} className="movie-title" style={{ fontSize: 14 }}>
+                              <Link to={`/movies/${it.movie.id}`} className="movie-title" style={{ minHeight: 'auto' }}>
                                 {cleanTitle(it.movie.title)}
                               </Link>
                               <div className="muted small">
-                                {it.movie.year || '—'} · <Stars value={it.movie.rating_avg} />
+                                <span className="mono">{it.movie.year || '—'}</span> · <Stars value={it.movie.rating_avg} />
                               </div>
-                              <div className="small" style={{ color: col.accent, fontWeight: 600 }}>
-                                Dự đoán: ★ {it.predicted_score?.toFixed(2)}
-                                {isConsensus && <span className="tag ok" style={{ marginLeft: 6, fontSize: 10 }}>🎯 Đồng thuận AI</span>}
+                              <div className="row-actions" style={{ marginTop: 4, gap: 6 }}>
+                                <ArchivalTag dot={col.isPrimary}>
+                                  {col.code} · {it.predicted_score?.toFixed(2)}
+                                </ArchivalTag>
+                                {isConsensus && <span className="tag ok">Đồng thuận</span>}
                               </div>
                               {it.because?.length > 0 && (
-                                <div className="muted small" style={{ fontSize: 11 }}>
+                                <div className="muted small" style={{ marginTop: 4 }}>
                                   Vì thích: {it.because.slice(0, 2).map(cleanTitle).join(', ')}
                                 </div>
                               )}
@@ -393,27 +397,27 @@ export default function Recommendations() {
             <>
               <div className={`alert ${data.fallback ? 'warn' : 'info'}`}>
                 <div className="row-actions" style={{ justifyContent: 'space-between' }}>
-                  <div>
-                    <b>Phương pháp thực tế đã phục vụ: {METHOD_LABEL[data.served_method]}</b>
-                    {data.model_version && <> · Phiên bản mô hình <code>{data.model_version}</code></>}
-                    {data.fallback && <> · <span className="tag warn">Dự phòng (Fallback)</span></>}
+                  <div className="row-actions">
+                    <ArchivalTag dot>{METHOD_LABEL[data.served_method]}</ArchivalTag>
+                    {data.model_version && <code>{data.model_version}</code>}
+                    {data.fallback && <span className="tag warn">Dự phòng</span>}
                   </div>
                   {availableGenres.length > 0 && (
                     <select value={genreFilter} onChange={e => setGenreFilter(e.target.value)}>
-                      <option value="">Lọc thể loại trong danh sách gợi ý ({data.items.length})</option>
+                      <option value="">Lọc thể loại trong danh sách ({data.items.length})</option>
                       {availableGenres.map(g => <option key={g} value={g}>{g}</option>)}
                     </select>
                   )}
                 </div>
-                <div style={{ marginTop: 6 }}>{data.reason}</div>
+                <div style={{ marginTop: 8 }}>{data.reason}</div>
                 {!user && (
-                  <div style={{ marginTop: 6 }}>
-                    👉 <Link to="/login"><b>Đăng nhập</b></Link> (có sẵn 4 tài khoản mẫu 1-chạm) và chấm điểm phim để trải nghiệm gợi ý cá nhân hóa!
+                  <div style={{ marginTop: 8 }}>
+                    <Link to="/login"><b>Đăng nhập</b></Link> và chấm điểm phim để nhận gợi ý cá nhân hóa theo hồ sơ của riêng bạn.
                   </div>
                 )}
               </div>
 
-              {filteredItems.length === 0 ? <Empty>Chưa có gợi ý phù hợp.</Empty> : (
+              {filteredItems.length === 0 ? <Empty>Chưa có gợi ý phù hợp</Empty> : (
                 <div className="movie-grid">
                   {filteredItems.map((it, idx) => (
                     <MovieCard
@@ -422,11 +426,11 @@ export default function Recommendations() {
                       badge={`#${idx + 1}`}
                       extra={
                         <>
-                          {it.source !== 'popular'
-                            ? <div className="pred">Điểm dự đoán cho bạn: <b>★ {it.predicted_score?.toFixed(2)}</b></div>
-                            : <div className="pred muted">Phổ biến (Weighted: ★ {it.predicted_score?.toFixed(2)})</div>}
+                          <div className="pred">
+                            {SOURCE_CODE[it.source] || 'AI'} · {it.predicted_score?.toFixed(2)}
+                          </div>
                           {it.because.length > 0 && (
-                            <div className="because">Vì bạn thích: {it.because.map(cleanTitle).join(', ')}</div>
+                            <div className="because">Vì thích: {it.because.map(cleanTitle).join(', ')}</div>
                           )}
                         </>
                       }

@@ -1,17 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const PALETTE = [
-  ['#312e81', '#1e1b4b'],
-  ['#0f766e', '#042f2e'],
-  ['#9a3412', '#431407'],
-  ['#1d4ed8', '#172554'],
-  ['#be123c', '#4c0519'],
-  ['#6d28d9', '#2e1065'],
-  ['#0369a1', '#082f49'],
-  ['#b45309', '#451a03'],
-]
-
 export function cleanTitle(title = '') {
   return title.replace(/^(.*),\s+(The|A|An)$/i, '$2 $1')
 }
@@ -81,6 +70,166 @@ export function clearRecentlyViewed() {
   }
 }
 
+// Bộ Icon SVG nét mảnh đồng nhất (Pass 3: 16px, stroke 1.5, currentColor)
+export function Icon({ name, size = 16 }) {
+  const props = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.5',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className: 'icon-svg',
+    'aria-hidden': 'true',
+  }
+  switch (name) {
+    case 'film':
+      return (
+        <svg {...props}>
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M7 4v16M17 4v16M2 8h5M2 12h20M2 16h5M17 8h5M17 16h5" />
+        </svg>
+      )
+    case 'search':
+      return (
+        <svg {...props}>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+      )
+    case 'sun':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      )
+    case 'moon':
+      return (
+        <svg {...props}>
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      )
+    case 'play':
+      return (
+        <svg {...props}>
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+      )
+    case 'sliders':
+      return (
+        <svg {...props}>
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="2" y1="14" x2="6" y2="14" />
+          <line x1="10" y1="8" x2="14" y2="8" />
+          <line x1="18" y1="16" x2="22" y2="16" />
+        </svg>
+      )
+    case 'download':
+      return (
+        <svg {...props}>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      )
+    case 'upload':
+      return (
+        <svg {...props}>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+      )
+    case 'trash':
+      return (
+        <svg {...props}>
+          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
+      )
+    case 'eye':
+      return (
+        <svg {...props}>
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      )
+    case 'check':
+      return (
+        <svg {...props}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      )
+    case 'plus':
+      return (
+        <svg {...props}>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      )
+    case 'share':
+      return (
+        <svg {...props}>
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+      )
+    case 'arrowUp':
+      return (
+        <svg {...props}>
+          <line x1="12" y1="19" x2="12" y2="5" />
+          <polyline points="5 12 12 5 19 12" />
+        </svg>
+      )
+    case 'close':
+      return (
+        <svg {...props}>
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      )
+    case 'shuffle':
+      return (
+        <svg {...props}>
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </svg>
+      )
+    case 'user':
+      return (
+        <svg {...props}>
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      )
+    default:
+      return null
+  }
+}
+
+// Signature Detail: Archival Monospace Tag
+export function ArchivalTag({ children, dot = false }) {
+  return (
+    <span className="archival-tag">
+      {dot && <span className="dot" />}
+      {children}
+    </span>
+  )
+}
+
 export function Poster({ movie, size = 'md' }) {
   const [broken, setBroken] = useState(false)
   const imdbId = extractImdbId(movie)
@@ -105,14 +254,10 @@ export function Poster({ movie, size = 'md' }) {
     )
   }
 
-  const [c1, c2] = PALETTE[(movie?.id || 0) % PALETTE.length]
   return (
-    <div
-      className={`poster ${size} placeholder`}
-      style={{ background: `radial-gradient(circle at 30% 20%, ${c1}, ${c2} 85%)` }}
-    >
+    <div className={`poster ${size} placeholder`}>
       <div className="poster-fallback-inner">
-        <div className="poster-fallback-icon">🎬</div>
+        <div className="poster-fallback-icon"><Icon name="film" size={20} /></div>
         {size !== 'sm' && (
           <>
             <div className="poster-fallback-title">{displayTitle}</div>
@@ -126,7 +271,7 @@ export function Poster({ movie, size = 'md' }) {
 
 export function Stars({ value }) {
   if (value == null) return <span className="muted">Chưa có</span>
-  return <span className="stars-static">★ {Number(value).toFixed(1)}</span>
+  return <span className="stars-static">{Number(value).toFixed(1)}</span>
 }
 
 export function StarInput({ value, onChange, disabled }) {
@@ -159,10 +304,10 @@ export function MovieCard({ movie, extra, badge }) {
         <div className="poster-gradient" />
         <span className={`badge-corner ${badge ? '' : 'badge-quality'}`}>{qualityBadge}</span>
         {movie.rating_avg != null && (
-          <span className="badge-rating">★ {Number(movie.rating_avg).toFixed(1)}</span>
+          <span className="badge-rating">{Number(movie.rating_avg).toFixed(1)}</span>
         )}
         <div className="poster-hover">
-          <span className="poster-hover-btn">▶ Xem & Chấm điểm</span>
+          <span className="poster-hover-btn">Xem chi tiết</span>
         </div>
       </div>
       <div className="movie-card-body">
@@ -185,8 +330,8 @@ export function TrailerModal({ ytId, title, year, onClose }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-box" onClick={e => e.stopPropagation()}>
         <div className="modal-head">
-          <h3>🎬 Trailer: {cleanTitle(title)} {year ? `(${year})` : ''}</h3>
-          <button className="btn ghost sm" onClick={onClose}>✕ Đóng</button>
+          <h3>Trailer: {cleanTitle(title)} {year ? `(${year})` : ''}</h3>
+          <button className="btn ghost sm" onClick={onClose}><Icon name="close" /> Đóng</button>
         </div>
         {ytId ? (
           <div className="video-frame">
@@ -206,7 +351,7 @@ export function TrailerModal({ ytId, title, year, onClose }) {
               target="_blank"
               rel="noreferrer"
             >
-              ▶ Mở tìm Trailer trên YouTube
+              <Icon name="play" /> Mở tìm trailer trên YouTube
             </a>
           </div>
         )}
@@ -218,7 +363,7 @@ export function TrailerModal({ ytId, title, year, onClose }) {
             target="_blank"
             rel="noreferrer"
           >
-            Mở trong tab YouTube ↗
+            Mở trên YouTube
           </a>
         </div>
       </div>
@@ -235,26 +380,47 @@ export function Pagination({ page, size, total, onChange }) {
   if (pages <= 1) return null
   return (
     <div className="pagination">
-      <button className="btn ghost sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>‹ Trước</button>
+      <button className="btn ghost sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>Trước</button>
       <span>Trang {page} / {pages} · {total.toLocaleString('vi-VN')} kết quả</span>
-      <button className="btn ghost sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>Sau ›</button>
+      <button className="btn ghost sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>Sau</button>
     </div>
   )
 }
 
-export function BarChart({ data, labelKey, valueKey, color = '#6366f1', format = v => v }) {
+// Pass 7 (Details): One accent per chart — the peak value gets the projector amber accent; others use a calm neutral step
+export function BarChart({ data, labelKey, valueKey, format = v => v }) {
   const max = Math.max(1, ...data.map(d => d[valueKey]))
   return (
     <div className="barchart">
-      {data.map(d => (
-        <div key={d[labelKey]} className="bar-row">
-          <span className="bar-label">{d[labelKey]}</span>
-          <div className="bar-track"><div className="bar-fill" style={{ width: `${(d[valueKey] / max) * 100}%`, background: color }} /></div>
-          <span className="bar-value">{format(d[valueKey])}</span>
-        </div>
-      ))}
+      {data.map(d => {
+        const val = d[valueKey]
+        const isPeak = val === max && max > 0
+        return (
+          <div key={d[labelKey]} className="bar-row">
+            <span className="bar-label">{d[labelKey]}</span>
+            <div className="bar-track">
+              <div
+                className="bar-fill"
+                style={{
+                  width: `${(val / max) * 100}%`,
+                  background: isPeak ? 'var(--accent)' : 'var(--border-strong)',
+                }}
+              />
+            </div>
+            <span className="bar-value" style={isPeak ? { color: 'var(--text)', fontWeight: 500 } : undefined}>
+              {format(val)}
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }
 
-export const METHOD_LABEL = { svd: 'SVD', item_knn: 'Item-based KNN', popular: 'Phổ biến', auto: 'Tự động', genre_popular: 'Cùng thể loại' }
+export const METHOD_LABEL = {
+  svd: 'SVD',
+  item_knn: 'Item-based KNN',
+  popular: 'Popularity WR',
+  auto: 'Tự động',
+  genre_popular: 'Cùng thể loại',
+}

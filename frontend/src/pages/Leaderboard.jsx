@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
-import { cleanTitle, ErrorBox, Loading, MovieCard, Poster, Stars } from '../components/ui'
+import { ArchivalTag, cleanTitle, ErrorBox, Loading, MovieCard, Poster, Stars } from '../components/ui'
 
 const TABS = [
-  { id: 'bayesian', label: '🏆 Top Trọng số Bayes (IMDb Style)' },
-  { id: 'gems', label: '💎 Viên Ngọc Ẩn (Hidden Gems)' },
-  { id: 'blockbusters', label: '🔥 Bom Tấn Đông Khán Giả' },
-  { id: 'champions', label: '🎭 Quán Quân 20 Thể Loại' },
+  { id: 'bayesian', label: 'Top Trọng số Bayes' },
+  { id: 'gems', label: 'Phim điểm cao ít người biết' },
+  { id: 'blockbusters', label: 'Phim nhiều lượt đánh giá nhất' },
+  { id: 'champions', label: 'Đứng đầu 20 thể loại' },
 ]
 
 export default function Leaderboard() {
@@ -25,9 +25,9 @@ export default function Leaderboard() {
     <div>
       <div className="section-head">
         <div>
-          <h1>🏆 Bảng Xếp Hạng Điện Ảnh & Phân Tích Trọng Số</h1>
+          <h1>Bảng xếp hạng điện ảnh & phân tích trọng số Bayes</h1>
           <p className="muted small" style={{ margin: '4px 0 0' }}>
-            Xếp hạng theo công thức Trọng số Bayes <code>WR = (v/(v+m))·R + (m/(v+m))·C</code> trên 100.836 đánh giá MovieLens
+            Xếp hạng theo công thức <code>WR = (v/(v+m))·R + (m/(v+m))·C</code> trên 100.836 đánh giá MovieLens
           </p>
         </div>
         <div className="row-actions">
@@ -35,14 +35,14 @@ export default function Leaderboard() {
           <select value={mParam} onChange={e => setMParam(Number(e.target.value))}>
             <option value={10}>m = 10 (Ưu tiên điểm trung bình R)</option>
             <option value={25}>m = 25 (Cân bằng nhẹ)</option>
-            <option value={50}>m = 50 (Chuẩn thực nghiệm AI)</option>
+            <option value={50}>m = 50 (Mốc chuẩn thực nghiệm)</option>
             <option value={100}>m = 100 (Ưu tiên phim nhiều lượt chấm)</option>
-            <option value={200}>m = 200 (Khắt khe kiểu Bom tấn)</option>
+            <option value={200}>m = 200 (Ngưỡng khắt khe)</option>
           </select>
         </div>
       </div>
 
-      <div className="chips" style={{ marginBottom: 18 }}>
+      <div className="chips" style={{ marginBottom: 20 }}>
         {TABS.map(t => (
           <button
             key={t.id}
@@ -61,42 +61,46 @@ export default function Leaderboard() {
           {tab === 'bayesian' && (
             <div>
               <div className="alert info" style={{ marginBottom: 16 }}>
-                <b>🧮 Giải thích thuật toán Baseline:</b> Với điểm trung bình toàn cục <code>C = {data.global_mean} ★</code> và ngưỡng <code>m = {data.m}</code>, những bộ phim có ít lượt chấm sẽ được kéo về gần <code>{data.global_mean} ★</code> để tránh hiện tượng phim chỉ có 1 người chấm 5 sao đứng đầu bảng.
+                <b>Giải thích công thức Baseline:</b> Với điểm trung bình toàn cục <code>C = {data.global_mean}</code> và ngưỡng <code>m = {data.m}</code>, những bộ phim có ít lượt chấm được điều chỉnh về gần <code>{data.global_mean}</code> để tránh trường hợp phim chỉ có 1 người chấm 5,0 đứng đầu bảng.
               </div>
               <div className="list">
                 {data.bayesian_top.map(({ movie: mv, weighted_score }, idx) => (
                   <div key={mv.id} className="list-row">
                     <div
+                      className="mono"
                       style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: 10,
-                        background: idx < 3 ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(99, 102, 241, 0.18)',
-                        color: idx < 3 ? '#0f172a' : '#a5b4fc',
+                        width: 36,
+                        height: 36,
+                        borderRadius: 8,
+                        background: idx < 3 ? 'var(--accent)' : 'var(--bg-raised)',
+                        color: idx < 3 ? 'var(--accent-ink)' : 'var(--text-secondary)',
+                        border: '1px solid var(--border-strong)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontWeight: 800,
-                        fontSize: 15,
+                        fontWeight: 500,
+                        fontSize: 13,
                       }}
                     >
                       #{idx + 1}
                     </div>
                     <Link to={`/movies/${mv.id}`}><Poster movie={mv} size="sm" /></Link>
                     <div className="grow">
-                      <Link to={`/movies/${mv.id}`} className="movie-title">{cleanTitle(mv.title)}</Link>
+                      <Link to={`/movies/${mv.id}`} className="movie-title" style={{ minHeight: 'auto' }}>{cleanTitle(mv.title)}</Link>
                       <div className="muted small">
-                        Năm: <b>{mv.year || '—'}</b> · Thể loại: {mv.genres.map(g => g.name).join(', ')}
+                        Năm: <span className="mono">{mv.year || '—'}</span> · Thể loại: {mv.genres.map(g => g.name).join(', ')}
                       </div>
                       <div className="muted small">
-                        Điểm TB gốc (R): <b>★ {mv.rating_avg}</b> · Số lượt chấm (v): <b>{mv.rating_count}</b>
+                        Điểm TB gốc (R): <span className="mono">{mv.rating_avg}</span> · Số lượt chấm (v): <span className="mono">{mv.rating_count}</span>
                       </div>
                     </div>
-                    <div style={{ textAlign: 'right', minWidth: 150 }}>
-                      <div className="muted small">Điểm Trọng số Bayes (WR)</div>
-                      <div style={{ fontSize: 18, fontWeight: 800, color: '#f59e0b' }}>★ {weighted_score.toFixed(3)}</div>
+                    <div style={{ textAlign: 'right', minWidth: 148 }}>
+                      <div className="muted small">Trọng số Bayes (WR)</div>
+                      <div className="mono" style={{ fontSize: 18, fontWeight: 500, color: 'var(--accent)' }}>
+                        {weighted_score.toFixed(3)}
+                      </div>
                     </div>
-                    <Link to={`/movies/${mv.id}`} className="btn ghost sm">Chi tiết →</Link>
+                    <Link to={`/movies/${mv.id}`} className="btn ghost sm">Chi tiết</Link>
                   </div>
                 ))}
               </div>
@@ -105,16 +109,16 @@ export default function Leaderboard() {
 
           {tab === 'gems' && (
             <div>
-              <div className="alert ok" style={{ marginBottom: 16 }}>
-                <b>💎 Viên Ngọc Ẩn (Hidden Gems):</b> Các bộ phim có chất lượng nghệ thuật rất cao (<code>R ≥ 4.0 ★</code>) nhưng có lượng khán giả vừa phải (<code>12 ≤ v ≤ 60</code>). Đây chính là nhóm phim mà <b>Item-based KNN</b> và <b>SVD</b> giúp khám phá tốt hơn phương pháp Phổ biến!
+              <div className="alert info" style={{ marginBottom: 16 }}>
+                <b>Phim điểm cao ít người biết (Hidden Gems):</b> Các bộ phim có số lượt chấm vừa phải (<code>12 ≤ v ≤ 60</code>) nhưng đạt điểm trung bình cộng đồng rất cao (<code>R ≥ 4.0</code>).
               </div>
               <div className="movie-grid">
-                {data.hidden_gems.map((mv, idx) => (
+                {data.hidden_gems.map((mv, i) => (
                   <MovieCard
                     key={mv.id}
                     movie={mv}
-                    badge={`Gem #${idx + 1}`}
-                    extra={<div className="pred">Điểm TB: <b>★ {mv.rating_avg}</b> ({mv.rating_count} lượt)</div>}
+                    badge={`Gem #${i + 1}`}
+                    extra={<div className="pred">R · {mv.rating_avg} ({mv.rating_count} lượt)</div>}
                   />
                 ))}
               </div>
@@ -124,15 +128,15 @@ export default function Leaderboard() {
           {tab === 'blockbusters' && (
             <div>
               <div className="alert info" style={{ marginBottom: 16 }}>
-                <b>🔥 Bom Tấn Đông Khán Giả Nhất:</b> Những bộ phim kinh điển có nhiều người xem và chấm điểm nhất trong bộ dữ liệu MovieLens.
+                <b>Phim nhiều lượt đánh giá nhất:</b> 12 bộ phim có tổng số lượt chấm điểm cao nhất trong tập dữ liệu MovieLens.
               </div>
               <div className="movie-grid">
-                {data.most_rated.map((mv, idx) => (
+                {data.most_rated.map((mv, i) => (
                   <MovieCard
                     key={mv.id}
                     movie={mv}
-                    badge={`#${idx + 1}`}
-                    extra={<div className="pred"><b>{mv.rating_count}</b> lượt chấm · ★ {mv.rating_avg}</div>}
+                    badge={`#${i + 1}`}
+                    extra={<div className="pred">{mv.rating_count} lượt đánh giá</div>}
                   />
                 ))}
               </div>
@@ -142,28 +146,28 @@ export default function Leaderboard() {
           {tab === 'champions' && (
             <div>
               <div className="alert info" style={{ marginBottom: 16 }}>
-                <b>🎭 Quán Quân Theo Từng Thể Loại:</b> Bộ phim đứng số #1 về Điểm Trọng số Bayes (<code>WR</code>) đại diện cho từng thể loại trong 20 thể loại điện ảnh.
+                <b>Đứng đầu 20 thể loại:</b> Bộ phim có điểm Trọng số Bayes (<code>WR</code> với <code>m = {data.m}</code>) cao nhất trong từng thể loại.
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 14 }}>
+              <div className="list">
                 {data.genre_champions.map(({ genre, movie: mv, weighted_score }) => (
-                  <div key={genre.id} className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                  <div key={genre.id} className="list-row">
+                    <div style={{ minWidth: 132 }}>
+                      <ArchivalTag dot>{genre.name}</ArchivalTag>
+                    </div>
                     <Link to={`/movies/${mv.id}`}><Poster movie={mv} size="sm" /></Link>
                     <div className="grow">
-                      <Link to={`/movies?genre_id=${genre.id}`} className="tag ok" style={{ marginBottom: 6, display: 'inline-block' }}>
-                        🏆 Top 1 {genre.name}
-                      </Link>
-                      <div>
-                        <Link to={`/movies/${mv.id}`} className="movie-title" style={{ fontSize: 15 }}>
-                          {cleanTitle(mv.title)}
-                        </Link>
-                      </div>
+                      <Link to={`/movies/${mv.id}`} className="movie-title" style={{ minHeight: 'auto' }}>{cleanTitle(mv.title)}</Link>
                       <div className="muted small">
-                        {mv.year || '—'} · <Stars value={mv.rating_avg} /> ({mv.rating_count})
-                      </div>
-                      <div className="small" style={{ color: '#f59e0b', fontWeight: 700, marginTop: 2 }}>
-                        WR: ★ {weighted_score.toFixed(3)}
+                        Năm: <span className="mono">{mv.year || '—'}</span> · <Stars value={mv.rating_avg} /> ({mv.rating_count} lượt)
                       </div>
                     </div>
+                    <div style={{ textAlign: 'right', minWidth: 140 }}>
+                      <div className="muted small">Điểm WR ({genre.name})</div>
+                      <div className="mono" style={{ fontSize: 16, fontWeight: 500, color: 'var(--accent)' }}>
+                        {weighted_score.toFixed(3)}
+                      </div>
+                    </div>
+                    <Link to={`/movies?genre_id=${genre.id}`} className="btn ghost sm">Xem thể loại</Link>
                   </div>
                 ))}
               </div>

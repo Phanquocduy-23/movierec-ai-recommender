@@ -20,7 +20,7 @@ export default function Watchlist() {
   const saveNote = async (id, note) => {
     try {
       await api(`/api/watchlist/${id}`, { method: 'POST', body: { note } })
-      setMsg('✓ Đã lưu ghi chú cho phim trong danh sách muốn xem.')
+      setMsg('Đã lưu ghi chú cho phim trong danh sách muốn xem.')
     } catch (e) { setError(e.message) }
   }
 
@@ -28,7 +28,7 @@ export default function Watchlist() {
     try {
       await api(`/api/ratings/${movie.id}`, { method: 'PUT', body: { score } })
       await api(`/api/watchlist/${movie.id}`, { method: 'DELETE' })
-      setMsg(`🎉 Đã chấm ${score} ★ cho "${cleanTitle(movie.title)}" và chuyển sang Lịch sử đã xem!`)
+      setMsg(`Đã chấm ${score} sao cho "${cleanTitle(movie.title)}" và chuyển sang Lịch sử đã xem.`)
       load()
     } catch (e) { setError(e.message) }
   }
@@ -55,22 +55,22 @@ export default function Watchlist() {
     <div>
       <div className="section-head">
         <div>
-          <h1>📌 Danh sách Muốn xem {items && <span className="muted">({items.length})</span>}</h1>
+          <h1>Danh sách Muốn xem {items && <span className="muted">({items.length})</span>}</h1>
           <p className="muted small" style={{ margin: '4px 0 0' }}>
             Lưu lại những bộ phim sắp xem, thêm ghi chú cá nhân hoặc chấm điểm ngay sau khi xem xong
           </p>
         </div>
         <div className="row-actions">
           <input
-            placeholder="🔍 Tìm trong danh sách..."
+            placeholder="Tìm trong danh sách..."
             value={q}
             onChange={e => setQ(e.target.value)}
             style={{ width: 210 }}
           />
           <select value={sort} onChange={e => setSort(e.target.value)}>
-            <option value="added">🕒 Mới thêm gần đây</option>
-            <option value="rating">⭐ Điểm cộng đồng cao</option>
-            <option value="year">📅 Năm phát hành mới</option>
+            <option value="added">Mới thêm gần đây</option>
+            <option value="rating">Điểm cộng đồng cao</option>
+            <option value="year">Năm phát hành mới</option>
           </select>
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function Watchlist() {
                 </div>
                 <input
                   className="note-input"
-                  placeholder="📝 Ghi chú cá nhân (vd: cuối tuần xem cùng bạn bè, ấn Enter/nhấp ra ngoài để lưu)…"
+                  placeholder="Ghi chú cá nhân (vd: cuối tuần xem cùng bạn bè, ấn Enter/nhấp ra ngoài để lưu)…"
                   defaultValue={w.note || ''}
                   onBlur={e => saveNote(w.movie_id, e.target.value)}
                 />

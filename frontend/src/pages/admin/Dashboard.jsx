@@ -45,10 +45,10 @@ export default function Dashboard() {
   return (
     <div>
       <div className="section-head">
-        <h1>🛡️ Tổng quan Hệ thống & Giám sát AI</h1>
+        <h1>Tổng quan Hệ thống & Giám sát AI</h1>
         <div className="row-actions">
-          <button className="btn ghost sm" onClick={loadAll}>🔄 Làm mới</button>
-          <button className="btn sm" onClick={downloadReport}>⬇ Xuất báo cáo phim (CSV)</button>
+          <button className="btn ghost sm" onClick={loadAll}>Làm mới</button>
+          <button className="btn sm" onClick={downloadReport}>Xuất báo cáo phim (CSV)</button>
         </div>
       </div>
 
@@ -64,7 +64,7 @@ export default function Dashboard() {
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
-        <b>🧬 Mô hình AI đang hoạt động (Active Model):</b>{' '}
+        <b>Mô hình AI đang hoạt động (Active Model):</b>{' '}
         {s.active_model ? (
           <>
             <code>{s.active_model.version}</code> · Huấn luyện trên{' '}
@@ -78,15 +78,15 @@ export default function Dashboard() {
 
       <div className="two-col" style={{ marginBottom: 16 }}>
         <div className="card">
-          <h3>📊 Phân bố điểm (MovieLens + Web)</h3>
-          <BarChart data={s.rating_distribution} labelKey="score" valueKey="count" color="#f59e0b" format={v => v.toLocaleString()} />
+          <h3>Phân bố điểm (MovieLens + Web)</h3>
+          <BarChart data={s.rating_distribution} labelKey="score" valueKey="count" format={v => v.toLocaleString()} />
         </div>
         <div className="card">
-          <h3>🎭 Số đánh giá theo thể loại</h3>
-          <BarChart data={s.genres.slice(0, 12)} labelKey="genre" valueKey="ratings" color="#10b981" format={v => v.toLocaleString()} />
+          <h3>Số đánh giá theo thể loại</h3>
+          <BarChart data={s.genres.slice(0, 12)} labelKey="genre" valueKey="ratings" format={v => v.toLocaleString()} />
         </div>
         <div className="card">
-          <h3>🤖 Thống kê Nhánh Thuật toán đã phục vụ</h3>
+          <h3>Thống kê Nhánh Thuật toán đã phục vụ</h3>
           {s.recommendation_methods.length === 0 ? <p className="muted">Chưa có lượt gợi ý</p> : (
             <table className="table">
               <thead><tr><th>Phương pháp</th><th>Số lượt phục vụ</th><th>Lượt dự phòng (Fallback)</th></tr></thead>
@@ -94,8 +94,8 @@ export default function Dashboard() {
                 {s.recommendation_methods.map(m => (
                   <tr key={m.method}>
                     <td><b>{METHOD_LABEL[m.method] || m.method}</b></td>
-                    <td>{m.count}</td>
-                    <td>{m.fallback}</td>
+                    <td className="mono">{m.count}</td>
+                    <td className="mono">{m.fallback}</td>
                   </tr>
                 ))}
               </tbody>
@@ -103,12 +103,12 @@ export default function Dashboard() {
           )}
         </div>
         <div className="card">
-          <h3>🏆 Top 10 Phim điểm cao (≥ 50 lượt)</h3>
+          <h3>Top 10 Phim điểm cao (≥ 50 lượt)</h3>
           <ol className="top-list">
             {s.top_movies.map(m => (
               <li key={m.id}>
                 <Link to={`/movies/${m.id}`}>{cleanTitle(m.title)}</Link>{' '}
-                <span className="muted">★ {m.rating_avg} ({m.rating_count})</span>
+                <span className="muted mono">★ {m.rating_avg} ({m.rating_count})</span>
               </li>
             ))}
           </ol>
@@ -117,7 +117,7 @@ export default function Dashboard() {
 
       <div className="two-col">
         <div className="card">
-          <h3>📡 Nhật ký Phục vụ Gợi ý Thời gian thực (Live AI Telemetry)</h3>
+          <h3>Nhật ký Phục vụ Gợi ý Thời gian thực (Live AI Telemetry)</h3>
           {logs.length === 0 ? <p className="muted">Chưa có nhật ký gợi ý</p> : (
             <table className="table">
               <thead>
@@ -138,7 +138,7 @@ export default function Dashboard() {
                         {lg.served_method}{lg.fallback ? ' (FB)' : ''}
                       </span>
                     </td>
-                    <td className="muted small">
+                    <td className="muted small mono">
                       {new Date(lg.created_at + 'Z').toLocaleTimeString('vi-VN')}
                     </td>
                   </tr>
@@ -149,7 +149,7 @@ export default function Dashboard() {
         </div>
 
         <div className="card">
-          <h3>💬 Kiểm duyệt Bình luận Cộng đồng Mới nhất ({reviews.length})</h3>
+          <h3>Kiểm duyệt Bình luận Cộng đồng Mới nhất ({reviews.length})</h3>
           {reviews.length === 0 ? <p className="muted">Chưa có bình luận văn bản nào</p> : (
             <div className="list">
               {reviews.slice(0, 8).map(rv => (
@@ -157,9 +157,9 @@ export default function Dashboard() {
                   <div className="grow">
                     <div>
                       <b>@{rv.username}</b> · <Link to={`/movies/${rv.movie_id}`}>{cleanTitle(rv.movie_title)}</Link>{' '}
-                      <span style={{ color: '#f59e0b', fontWeight: 700 }}>★ {rv.score}</span>
+                      <span className="mono" style={{ color: 'var(--star)', fontWeight: 600 }}>★ {rv.score}</span>
                     </div>
-                    <div className="small" style={{ color: '#cbd5e1', marginTop: 2 }}>“{rv.comment}”</div>
+                    <div className="small" style={{ color: 'var(--text-secondary)', marginTop: 2 }}>“{rv.comment}”</div>
                   </div>
                   <button className="btn ghost sm" onClick={() => clearReviewComment(rv.id)}>
                     Xóa BL

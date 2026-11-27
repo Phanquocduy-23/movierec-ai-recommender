@@ -3,18 +3,20 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import {
-  cleanTitle, clearRecentlyViewed, ErrorBox, extractImdbId, fetchCinemeta, getRecentlyViewed,
-  Loading, METHOD_LABEL, MovieCard, Poster, Stars, TrailerModal,
+  ArchivalTag, cleanTitle, clearRecentlyViewed, ErrorBox, extractImdbId, fetchCinemeta,
+  getRecentlyViewed, Icon, Loading, METHOD_LABEL, MovieCard, Poster, Stars, TrailerModal,
 } from '../components/ui'
 
 const MOODS = [
-  { id: 'Action', label: '💥 Kịch tính & Hành động', desc: 'Nhịp độ dồn dập, kỹ xảo mãn nhãn' },
-  { id: 'Sci-Fi', label: '🧠 Hack não & Viễn tưởng', desc: 'Du hành không gian, tương lai & chiều không gian' },
-  { id: 'Romance', label: '💖 Lãng mạn & Chữa lành', desc: 'Những câu chuyện tình cảm giàu cảm xúc' },
-  { id: 'Comedy', label: '😂 Hài hước & Thư giãn', desc: 'Tiếng cười sảng khoái giải tỏa căng thẳng' },
-  { id: 'Crime', label: '🕵️ Hình sự & Trinh thám', desc: 'Đấu trí căng thẳng, điều tra phá án' },
-  { id: 'Animation', label: '👨‍👩‍👧‍👦 Hoạt hình & Gia đình', desc: 'Thế giới kỳ diệu cho mọi lứa tuổi' },
+  { id: 'Action', label: 'Kịch tính & Hành động', desc: 'Nhịp độ dồn dập, kỹ xảo mãn nhãn' },
+  { id: 'Sci-Fi', label: 'Khoa học viễn tưởng', desc: 'Du hành không gian, tương lai & công nghệ' },
+  { id: 'Romance', label: 'Lãng mạn & Tâm lý', desc: 'Những câu chuyện tình cảm giàu cảm xúc' },
+  { id: 'Comedy', label: 'Hài hước & Thư giãn', desc: 'Tiếng cười nhẹ nhàng giải tỏa căng thẳng' },
+  { id: 'Crime', label: 'Hình sự & Trinh thám', desc: 'Đấu trí căng thẳng, điều tra phá án' },
+  { id: 'Animation', label: 'Hoạt hình & Gia đình', desc: 'Thế giới sáng tạo cho mọi lứa tuổi' },
 ]
+
+const SOURCE_CODE = { svd: 'SVD', item_knn: 'KNN', popular: 'WR' }
 
 export default function Home() {
   const { user } = useAuth()
@@ -97,17 +99,17 @@ export default function Home() {
           <div className="hero-text">
             <span className="hero-kicker">
               {user
-                ? `✨ Gợi ý #${slideIdx + 1} cho ${user.username} (${METHOD_LABEL[recs?.served_method || 'auto']})`
-                : '🎬 Khám phá & Gợi ý Phim Thông minh bằng AI'}
+                ? `Đề xuất #${slideIdx + 1} cho ${user.username} · ${METHOD_LABEL[recs?.served_method || 'auto']}`
+                : 'Hệ thống gợi ý phim Lọc cộng tác · MovieLens 9.742 phim'}
             </span>
-            <h1>{featured ? cleanTitle(featured.title) : 'Tìm phim hợp gu của bạn'}</h1>
+            <h1>{featured ? cleanTitle(featured.title) : 'Khám phá điện ảnh theo hồ sơ đánh giá của bạn'}</h1>
             {featured && (
               <div className="hero-meta">
                 {featured.year && <span className="hero-year">{featured.year}</span>}
-                {heroMeta?.runtime && <span className="hero-year">⏱ {heroMeta.runtime}</span>}
+                {heroMeta?.runtime && <span className="hero-year">{heroMeta.runtime}</span>}
                 {heroMeta?.imdbRating && <span className="imdb-badge">IMDb {heroMeta.imdbRating}</span>}
                 <Stars value={featured.rating_avg} />
-                <span className="muted">({featured.rating_count} lượt chấm)</span>
+                <span className="muted">({featured.rating_count} lượt đánh giá)</span>
                 <div className="chips" style={{ marginBottom: 0 }}>
                   {featured.genres?.map(g => (
                     <Link key={g.id} to={`/movies?genre_id=${g.id}`} className="chip">{g.name}</Link>
@@ -117,33 +119,30 @@ export default function Home() {
             )}
             <p className="hero-desc">
               {heroMeta?.description ||
-                'Chấm điểm những bộ phim bạn đã xem — hệ thống ứng dụng Lọc cộng tác (Item-based KNN & Phân rã ma trận SVD) trên dữ liệu MovieLens để dự đoán điểm và gợi ý bộ phim tiếp theo dành riêng cho bạn.'}
+                'Chấm điểm những bộ phim bạn đã xem để hệ thống ước lượng mức độ phù hợp bằng Lọc cộng tác theo phim (Item-based KNN Adjusted Cosine) và Phân rã ma trận SVD trên dữ liệu MovieLens.'}
             </p>
             {heroMeta?.cast?.length > 0 && (
-              <div className="muted small" style={{ marginBottom: 16 }}>
+              <div className="muted small" style={{ marginBottom: 20 }}>
                 <b>Diễn viên:</b> {heroMeta.cast.slice(0, 4).join(', ')}
                 {heroMeta.director?.length > 0 && <> · <b>Đạo diễn:</b> {heroMeta.director.join(', ')}</>}
               </div>
             )}
+            {/* Pass 6: Strict 1 primary action + 1 secondary action in Hero */}
             <div className="hero-actions">
               {featured && (
                 <>
                   <Link className="btn" to={`/movies/${featured.id}`}>
-                    ▶ Xem chi tiết & Chấm điểm
+                    Xem chi tiết & chấm điểm
                   </Link>
                   <button
                     type="button"
                     className="btn ghost"
                     onClick={() => setTrailer({ ytId, title: featured.title, year: featured.year })}
                   >
-                    🎬 Xem Trailer
+                    <Icon name="play" size={14} /> Xem trailer
                   </button>
                 </>
               )}
-              <button type="button" className="btn ghost" onClick={pickSurprise}>
-                🎲 Bốc thăm Phim Ngẫu nhiên
-              </button>
-              <Link className="btn ghost" to="/movies">Khám phá kho phim</Link>
             </div>
 
             {slides.length > 1 && (
@@ -170,16 +169,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Hộp kết quả Bốc thăm Ngẫu nhiên (Surprise Me) */}
       {surpriseMovie && (
-        <div className="card" style={{ marginBottom: 20, border: '1px solid #f59e0b', background: 'linear-gradient(135deg, rgba(30,41,59,0.96), rgba(15,23,42,0.98))' }}>
+        <div className="card" style={{ marginBottom: 20, borderColor: 'var(--border-strong)' }}>
           <div className="list-row" style={{ border: 'none', padding: 0 }}>
             <Link to={`/movies/${surpriseMovie.id}`}><Poster movie={surpriseMovie} size="sm" /></Link>
             <div className="grow">
-              <span className="tag warn">🎲 Gợi ý Bất ngờ Hôm nay dành cho bạn</span>
+              <ArchivalTag dot>Đề xuất ngẫu nhiên</ArchivalTag>
               <h3 style={{ margin: '6px 0 4px' }}>
                 <Link to={`/movies/${surpriseMovie.id}`}>{cleanTitle(surpriseMovie.title)}</Link>{' '}
-                <span className="muted">({surpriseMovie.year || '—'})</span>
+                <span className="muted mono">({surpriseMovie.year || '—'})</span>
               </h3>
               <div className="muted small">
                 <Stars value={surpriseMovie.rating_avg} /> ({surpriseMovie.rating_count} lượt đánh giá) ·{' '}
@@ -187,28 +185,37 @@ export default function Home() {
               </div>
             </div>
             <div className="row-actions">
-              <button type="button" className="btn ghost sm" onClick={pickSurprise}>🎲 Đổi phim khác</button>
-              <Link className="btn sm" to={`/movies/${surpriseMovie.id}`}>Xem ngay →</Link>
-              <button type="button" className="btn ghost sm" onClick={() => setSurpriseMovie(null)}>✕</button>
+              <button type="button" className="btn ghost sm" onClick={pickSurprise}>
+                <Icon name="shuffle" size={14} /> Đổi phim khác
+              </button>
+              <Link className="btn sm" to={`/movies/${surpriseMovie.id}`}>Mở trang phim</Link>
+              <button type="button" className="btn ghost sm" onClick={() => setSurpriseMovie(null)}>
+                <Icon name="close" size={14} />
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Khu vực Chọn Phim Theo Tâm Trạng (Mood Matcher) */}
+      {/* Khu vực Chọn Phim Theo Tâm Trạng & Chọn ngẫu nhiên */}
       <div className="card" style={{ marginBottom: 20 }}>
-        <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+        <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
           <div>
-            <h3 style={{ margin: 0 }}>🎭 Hôm nay tâm trạng của bạn thế nào?</h3>
-            <span className="muted small">Chọn một tâm trạng để AI lọc ngay những tuyệt phẩm điện ảnh phù hợp nhất</span>
+            <h3 style={{ margin: 0 }}>Lọc nhanh theo mạch cảm xúc</h3>
+            <span className="muted small">Chọn nhóm chủ đề hoặc chọn ngẫu nhiên một bộ phim điểm cao trong danh mục</span>
           </div>
-          {activeMood && (
-            <button type="button" className="btn ghost sm" onClick={() => { setActiveMood(''); setMoodMovies([]) }}>
-              Đóng ✕
+          <div className="row-actions">
+            <button type="button" className="btn ghost sm" onClick={pickSurprise}>
+              <Icon name="shuffle" size={14} /> Chọn phim ngẫu nhiên
             </button>
-          )}
+            {activeMood && (
+              <button type="button" className="btn ghost sm" onClick={() => { setActiveMood(''); setMoodMovies([]) }}>
+                <Icon name="close" size={14} /> Đóng
+              </button>
+            )}
+          </div>
         </div>
-        <div className="chips" style={{ marginBottom: activeMood ? 14 : 0 }}>
+        <div className="chips" style={{ marginBottom: activeMood ? 16 : 0 }}>
           {MOODS.map(m => (
             <button
               key={m.id}
@@ -245,22 +252,24 @@ export default function Home() {
 
       {recs && (
         <div className="ai-status-bar">
-          <div>
-            <b>🤖 Trạng thái AI:</b> Đang phục vụ bằng nhánh{' '}
-            <span className={`tag ${recs.fallback ? 'warn' : 'ok'}`}>
+          <div className="row-actions">
+            <ArchivalTag dot>
               {METHOD_LABEL[recs.served_method]}{recs.fallback ? ' · Dự phòng' : ''}
-            </span>
-            {recs.model_version && <> · Phiên bản <code>{recs.model_version}</code></>}
-            <span className="muted" style={{ marginLeft: 8 }}>{recs.reason}</span>
+            </ArchivalTag>
+            {recs.model_version && <code>{recs.model_version}</code>}
+            <span className="muted">{recs.reason}</span>
           </div>
-          <Link to="/recommendations" className="btn ghost sm">🔬 Phòng thí nghiệm 3 thuật toán →</Link>
+          <Link to="/recommendations" className="btn ghost sm">So sánh 3 mô hình</Link>
         </div>
       )}
 
       <ErrorBox error={error} />
 
-      <Section title={user ? '🎯 Gợi ý cá nhân hóa dành cho bạn' : '✨ Phim nổi bật đề xuất'} link="/recommendations"
-        note={recs && <span className={`tag ${recs.fallback ? 'warn' : 'ok'}`}>{METHOD_LABEL[recs.served_method]}</span>}>
+      <Section
+        title={user ? 'Gợi ý cá nhân hóa dành cho bạn' : 'Danh mục đề xuất nổi bật'}
+        link="/recommendations"
+        note={recs && <ArchivalTag dot>{METHOD_LABEL[recs.served_method]}</ArchivalTag>}
+      >
         {recs ? (
           <div className="movie-grid">
             {recs.items.map((it, idx) => (
@@ -270,9 +279,9 @@ export default function Home() {
                 badge={`#${idx + 1}`}
                 extra={
                   <>
-                    {it.source !== 'popular'
-                      ? <div className="pred">AI dự đoán: <b>★ {it.predicted_score?.toFixed(2)}</b></div>
-                      : <div className="pred muted">Weighted: ★ {it.predicted_score?.toFixed(2)}</div>}
+                    <div className="pred">
+                      {SOURCE_CODE[it.source] || 'AI'} · {it.predicted_score?.toFixed(2)}
+                    </div>
                     {it.because?.length > 0 && (
                       <div className="because">Vì thích: {it.because.map(cleanTitle).join(', ')}</div>
                     )}
@@ -287,27 +296,27 @@ export default function Home() {
       {recent.length > 0 && (
         <section className="section">
           <div className="section-head">
-            <h2>🕒 Phim bạn vừa xem gần đây ({recent.length})</h2>
+            <h2>Phim vừa xem gần đây ({recent.length})</h2>
             <div className="row-actions">
               <button
                 type="button"
                 className="btn ghost sm"
                 onClick={() => { clearRecentlyViewed(); setRecent([]) }}
               >
-                🗑️ Xóa lịch sử xem
+                <Icon name="trash" size={14} /> Xóa lịch sử
               </button>
-              <Link to="/movies">Xem tất cả →</Link>
+              <Link to="/movies" className="muted small">Xem tất cả</Link>
             </div>
           </div>
           <Grid items={recent} />
         </section>
       )}
 
-      <Section title="🔥 Thịnh hành (Được đánh giá nhiều nhất)" link="/movies?sort=popular">
+      <Section title="Phim được đánh giá nhiều nhất" link="/movies?sort=popular">
         {popular ? <Grid items={popular} /> : <Loading />}
       </Section>
 
-      <Section title="⭐ Bảng xếp hạng Điểm cao (≥ 50 lượt đánh giá)" link="/movies?sort=rating">
+      <Section title="Phim điểm trung bình cao (từ 50 lượt đánh giá)" link="/movies?sort=rating">
         {topRated ? <Grid items={topRated} /> : <Loading />}
       </Section>
 
@@ -327,8 +336,11 @@ function Section({ title, link, note, children }) {
   return (
     <section className="section">
       <div className="section-head">
-        <h2>{title} {note}</h2>
-        {link && <Link to={link}>Xem tất cả →</Link>}
+        <div className="row-actions">
+          <h2>{title}</h2>
+          {note}
+        </div>
+        {link && <Link to={link} className="muted small">Xem tất cả</Link>}
       </div>
       {children}
     </section>
@@ -336,6 +348,6 @@ function Section({ title, link, note, children }) {
 }
 
 function Grid({ items }) {
-  if (!items.length) return <div className="empty">Chưa có dữ liệu phim. Quản trị viên cần nhập MovieLens.</div>
+  if (!items.length) return <div className="empty">Chưa có dữ liệu phim</div>
   return <div className="movie-grid">{items.map(m => <MovieCard key={m.id} movie={m} />)}</div>
 }

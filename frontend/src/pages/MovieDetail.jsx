@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import {
-  BarChart, cleanTitle, ErrorBox, extractImdbId, fetchCinemeta,
-  Loading, METHOD_LABEL, MovieCard, Poster, rememberViewed, StarInput, Stars, TrailerModal,
+  ArchivalTag, BarChart, cleanTitle, ErrorBox, extractImdbId, fetchCinemeta,
+  Icon, Loading, METHOD_LABEL, MovieCard, Poster, rememberViewed, StarInput, Stars, TrailerModal,
 } from '../components/ui'
 
 export default function MovieDetail() {
@@ -25,7 +25,7 @@ export default function MovieDetail() {
   const [watchOpen, setWatchOpen] = useState(false)
   const [lightsOff, setLightsOff] = useState(false)
   const [serverIdx, setServerIdx] = useState(1)
-  const [activeCut, setActiveCut] = useState('Bản Chiếu Rạp (Full FHD)')
+  const [activeCut, setActiveCut] = useState('Bản chiếu rạp (Full FHD)')
   const [epSearch, setEpSearch] = useState('')
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
@@ -65,7 +65,7 @@ export default function MovieDetail() {
     setBusy(true); setError('')
     try {
       await api(`/api/ratings/${id}`, { method: 'PUT', body: { score } })
-      setMsg(`Đã lưu ${score} sao! Gợi ý cá nhân hóa của bạn đã được cập nhật.`)
+      setMsg(`Đã lưu đánh giá ${score} sao — Hồ sơ gợi ý của bạn đã cập nhật`)
       load()
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
@@ -82,7 +82,7 @@ export default function MovieDetail() {
         method: 'PUT',
         body: { score: scoreToSave, comment: finalComment },
       })
-      setMsg('Đã đăng bình luận & đánh giá của bạn thành công!')
+      setMsg('Đã lưu bình luận và điểm đánh giá')
       load()
     } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
@@ -92,7 +92,7 @@ export default function MovieDetail() {
     try {
       await api(`/api/ratings/${id}`, { method: 'DELETE' })
       setCommentText('')
-      setMsg('Đã xóa đánh giá & bình luận.')
+      setMsg('Đã xóa đánh giá và bình luận')
       load()
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
@@ -101,7 +101,7 @@ export default function MovieDetail() {
     if (requireLogin()) return
     try {
       await api(`/api/watchlist/${id}`, { method: movie.in_watchlist ? 'DELETE' : 'POST' })
-      setMsg(movie.in_watchlist ? 'Đã bỏ khỏi danh sách muốn xem.' : 'Đã thêm vào danh sách muốn xem.'); load()
+      setMsg(movie.in_watchlist ? 'Đã bỏ khỏi danh sách muốn xem' : 'Đã thêm vào danh sách muốn xem'); load()
     } catch (e) { setError(e.message) }
   }
 
@@ -117,9 +117,9 @@ export default function MovieDetail() {
   const slugTag = cleanTitle(movie.title).toLowerCase().replace(/[^a-z0-9]+/g, '')
 
   const cuts = [
-    'Bản Chiếu Rạp (Full FHD)',
+    'Bản chiếu rạp (Full FHD)',
     'Bản Director’s Cut (Vietsub)',
-    'Bản Thuyết Minh chuẩn',
+    'Bản thuyết minh chuẩn',
     'Official Trailer & Teaser',
     'Hậu trường (Behind The Scenes)',
   ].filter(c => !epSearch.trim() || c.toLowerCase().includes(epSearch.trim().toLowerCase()))
@@ -141,9 +141,8 @@ export default function MovieDetail() {
         />
       )}
 
-      {/* Thanh điều hướng Breadcrumb chuẩn web phim */}
       <nav className="breadcrumb-bar">
-        <Link to="/">🏠 Trang chủ</Link>
+        <Link to="/">Trang chủ</Link>
         <span>›</span>
         <Link to="/movies">Danh mục phim</Link>
         {primaryGenre && (
@@ -164,13 +163,13 @@ export default function MovieDetail() {
             <button
               type="button"
               className="btn block"
-              style={{ marginTop: 12, background: 'linear-gradient(135deg, #ef4444, #dc2626)' }}
+              style={{ marginTop: 12 }}
               onClick={() => {
                 setWatchOpen(true)
                 setTimeout(() => document.getElementById('cinema-watch-room')?.scrollIntoView({ behavior: 'smooth' }), 80)
               }}
             >
-              ▶️ Xem Phim Ngay (FHD)
+              <Icon name="play" size={14} /> Mở phòng chiếu (FHD)
             </button>
             <button
               type="button"
@@ -178,19 +177,19 @@ export default function MovieDetail() {
               style={{ marginTop: 8 }}
               onClick={() => setShowTrailer(true)}
             >
-              🎬 Xem Trailer Chính Thức
+              Xem trailer chính thức
             </button>
           </div>
 
           <div className="detail-info">
             <div className="detail-badges">
-              <span className="tag ok">FHD 1080p · Vietsub</span>
-              <span className="tag info">PG-13</span>
+              <ArchivalTag dot>FHD 1080p · Vietsub</ArchivalTag>
+              <ArchivalTag>PG-13</ArchivalTag>
               {movie.year && <span className="hero-year">{movie.year}</span>}
-              {meta?.runtime && <span className="hero-year">⏱ {meta.runtime}</span>}
-              {meta?.country && <span className="hero-year">🌍 {meta.country}</span>}
-              {meta?.imdbRating && <span className="imdb-badge">IMDb ★ {meta.imdbRating}</span>}
-              <span className="hero-year">👁️ {estViews.toLocaleString('vi-VN')} lượt xem</span>
+              {meta?.runtime && <span className="hero-year">{meta.runtime}</span>}
+              {meta?.country && <span className="hero-year">{meta.country}</span>}
+              {meta?.imdbRating && <span className="imdb-badge">IMDb {meta.imdbRating}</span>}
+              <span className="hero-year">{estViews.toLocaleString('vi-VN')} lượt xem</span>
             </div>
 
             <h1>{cleanTitle(movie.title)}</h1>
@@ -202,10 +201,10 @@ export default function MovieDetail() {
             </div>
 
             {meta?.awards && (
-              <div className="awards-line">🏆 {meta.awards}</div>
+              <div className="awards-line">Giải thưởng: {meta.awards}</div>
             )}
 
-            {!movie.is_active && <div className="alert warn">Phim đang bị ẩn khỏi danh mục.</div>}
+            {!movie.is_active && <div className="alert warn">Phim đang bị ẩn khỏi danh mục</div>}
 
             <div className="score-boxes">
               <div className="score-box">
@@ -215,8 +214,8 @@ export default function MovieDetail() {
               </div>
               {meta?.imdbRating && (
                 <div className="score-box">
-                  <div className="label">Điểm IMDb Quốc tế</div>
-                  <div className="value" style={{ color: '#f59e0b', fontWeight: 700 }}>★ {meta.imdbRating} <span className="muted small">/ 10</span></div>
+                  <div className="label">Điểm IMDb quốc tế</div>
+                  <div className="value" style={{ color: 'var(--accent)' }}>{meta.imdbRating} <span className="muted small">/ 10</span></div>
                   <div className="muted small">Internet Movie Database</div>
                 </div>
               )}
@@ -225,13 +224,13 @@ export default function MovieDetail() {
                 <div className="value">
                   {movie.my_rating != null ? <Stars value={movie.my_rating} /> : <span className="muted">Chưa chấm</span>}
                 </div>
-                <div className="muted small">{movie.my_rating != null ? 'Đã lưu trong hồ sơ AI' : 'Chấm điểm để AI học gu'}</div>
+                <div className="muted small">{movie.my_rating != null ? 'Đã lưu trong hồ sơ AI' : 'Chấm điểm để cập nhật gợi ý'}</div>
               </div>
             </div>
 
             <div className="synopsis-box">
               <h3>Tóm tắt nội dung</h3>
-              <p>{synopsis || 'Bộ phim thuộc bộ dữ liệu chuẩn MovieLens (GroupLens Research). Hãy chấm điểm bộ phim này nếu bạn đã xem để hệ thống AI cá nhân hóa danh sách gợi ý cho bạn.'}</p>
+              <p>{synopsis || 'Bộ phim thuộc bộ dữ liệu chuẩn MovieLens (GroupLens Research). Chấm điểm bộ phim này nếu bạn đã xem để hệ thống lọc cộng tác cá nhân hóa danh sách gợi ý cho bạn.'}</p>
             </div>
 
             {(meta?.director?.length > 0 || meta?.cast?.length > 0 || meta?.writer?.length > 0) && (
@@ -264,17 +263,18 @@ export default function MovieDetail() {
                     <button className="btn ghost sm" onClick={unrate} disabled={busy}>Xóa điểm</button>
                   )}
                   <button className={`btn sm ${movie.in_watchlist ? 'ghost' : ''}`} onClick={toggleWatch}>
-                    {movie.in_watchlist ? '✓ Đã lưu trong Muốn xem' : '+ Thêm vào Muốn xem'}
+                    <Icon name={movie.in_watchlist ? 'check' : 'plus'} size={14} />
+                    <span>{movie.in_watchlist ? 'Đã lưu muốn xem' : 'Thêm vào muốn xem'}</span>
                   </button>
                   <button
                     type="button"
                     className="btn ghost sm"
                     onClick={() => {
                       navigator.clipboard?.writeText(window.location.href)
-                      setMsg('🔗 Đã sao chép đường dẫn bộ phim vào bộ nhớ tạm!')
+                      setMsg('Đã sao chép đường dẫn bộ phim vào bộ nhớ tạm')
                     }}
                   >
-                    🔗 Chia sẻ
+                    <Icon name="share" size={14} /> Chia sẻ
                   </button>
                 </div>
               </div>
@@ -288,23 +288,19 @@ export default function MovieDetail() {
                 Liên kết dữ liệu chuẩn:{' '}
                 {movie.link.imdb_id && (
                   <a href={`https://www.imdb.com/title/${movie.link.imdb_id}/`} target="_blank" rel="noreferrer">
-                    IMDb ({movie.link.imdb_id}) ↗
+                    IMDb ({movie.link.imdb_id})
                   </a>
                 )}
                 {movie.link.tmdb_id && (
-                  <> · <a href={`https://www.themoviedb.org/movie/${movie.link.tmdb_id}`} target="_blank" rel="noreferrer">TMDB (#{movie.link.tmdb_id}) ↗</a></>
+                  <> · <a href={`https://www.themoviedb.org/movie/${movie.link.tmdb_id}`} target="_blank" rel="noreferrer">TMDB (#{movie.link.tmdb_id})</a></>
                 )}
               </div>
             )}
 
-            {/* Từ khóa SEO / Hashtags học từ GhienPhim */}
             <div className="seo-tags-row">
-              <span className="muted small">Từ khóa nổi bật:</span>
+              <span className="muted small">Từ khóa:</span>
               <Link to={`/movies?q=${encodeURIComponent(cleanTitle(movie.title).split(' ')[0])}`} className="seo-tag">
                 #{slugTag}
-              </Link>
-              <Link to={`/movies?q=${encodeURIComponent(cleanTitle(movie.title).split(' ')[0])}`} className="seo-tag">
-                #{slugTag}_vietsub_fhd
               </Link>
               {movie.year && (
                 <Link to={`/movies?year_from=${movie.year}&year_to=${movie.year}`} className="seo-tag">
@@ -321,36 +317,35 @@ export default function MovieDetail() {
 
           <div className="detail-dist card">
             <h3>Phân bố điểm cộng đồng</h3>
-            <BarChart data={dist} labelKey="score" valueKey="count" color="#f59e0b" />
-            <p className="muted small" style={{ marginTop: 10 }}>
-              Tổng hợp từ dữ liệu MovieLens và đánh giá trực tiếp của người dùng trên hệ thống.
+            <BarChart data={dist} labelKey="score" valueKey="count" />
+            <p className="muted small" style={{ marginTop: 12 }}>
+              Tổng hợp từ dữ liệu MovieLens và đánh giá trực tiếp trên hệ thống.
             </p>
-            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(148,163,184,0.18)' }}>
-              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>🧮 Điểm Trọng số Bayes (Popularity WR)</div>
-              <div className="muted small" style={{ lineHeight: 1.5 }}>
+            <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+              <div className="small" style={{ fontWeight: 500, marginBottom: 4 }}>Điểm Trọng số Bayes (Popularity WR)</div>
+              <div className="muted small" style={{ lineHeight: 1.6 }}>
                 Công thức: <code>WR = (v/(v+m))·R + (m/(v+m))·C</code><br />
                 Với <code>v = {movie.rating_count}</code>, <code>R = {movie.rating_avg ?? 0}</code>, <code>m = 50</code>, <code>C = 3.50</code>:<br />
-                Điểm WR = <b style={{ color: '#f59e0b' }}>
-                  ★ {(
+                Điểm WR = <span className="mono" style={{ color: 'var(--accent)', fontWeight: 500 }}>
+                  {(
                     ((movie.rating_count / (movie.rating_count + 50)) * (movie.rating_avg || 3.5)) +
                     ((50 / (movie.rating_count + 50)) * 3.5)
                   ).toFixed(3)}
-                </b> / 5.0
+                </span> / 5.0
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Phòng Chiếu Phim Trực Tuyến (Cinema Watch Room - Đa Server & Chế độ Tắt đèn) */}
       {watchOpen && (
         <section id="cinema-watch-room" className={`section watch-room-card ${lightsOff ? 'lights-off-focus' : ''}`}>
           <div className="watch-room-head">
             <div>
-              <span className="tag ok">ĐANG PHÁT: {activeCut}</span>
-              <h2 style={{ margin: '6px 0 2px' }}>🎬 Phòng Chiếu: {cleanTitle(movie.title)} ({movie.year || '—'})</h2>
+              <ArchivalTag dot>Đang phát: {activeCut}</ArchivalTag>
+              <h2 style={{ margin: '8px 0 4px' }}>Phòng chiếu: {cleanTitle(movie.title)} ({movie.year || '—'})</h2>
               <span className="muted small">
-                Server #{serverIdx} · Chất lượng FHD 1080p · Âm thanh Dolby / Vietsub Chuẩn
+                Server #{serverIdx} · Chất lượng FHD 1080p · Vietsub chuẩn
               </span>
             </div>
             <div className="row-actions">
@@ -359,28 +354,28 @@ export default function MovieDetail() {
                 className={`btn sm ${lightsOff ? '' : 'ghost'}`}
                 onClick={() => setLightsOff(v => !v)}
               >
-                {lightsOff ? '💡 Bật đèn' : '🌙 Tắt đèn rạp phim'}
+                <Icon name={lightsOff ? 'sun' : 'moon'} size={14} />
+                <span>{lightsOff ? 'Bật đèn' : 'Tắt đèn rạp phim'}</span>
               </button>
               <button
                 type="button"
                 className="btn ghost sm"
-                onClick={() => setMsg('🚩 Đã gửi báo cáo lỗi link/phụ đề tới Quản trị viên. Bạn có thể chuyển sang Server #2 hoặc #3!')}
+                onClick={() => setMsg('Đã ghi nhận báo cáo lỗi đường truyền. Bạn có thể chuyển sang Server #2 hoặc #3')}
               >
-                🚩 Báo link hỏng
+                Báo lỗi đường truyền
               </button>
               <button type="button" className="btn ghost sm" onClick={() => { setWatchOpen(false); setLightsOff(false) }}>
-                Đóng khung chiếu ✕
+                <Icon name="close" size={14} /> Đóng
               </button>
             </div>
           </div>
 
-          {/* Thanh chọn Server kiểu GhienPhim & AnimeVietSub */}
           <div className="server-bar">
-            <span className="muted small">🌐 Chọn Server phát:</span>
+            <span className="muted small">Nguồn phát:</span>
             {[
-              { id: 1, name: '⚡ Server #1: VIP FHD (Vietsub)' },
-              { id: 2, name: '🎙️ Server #2: Thuyết Minh HD' },
-              { id: 3, name: '🎬 Server #3: YouTube Preview Backup' },
+              { id: 1, name: 'Server #1 · VIP FHD (Vietsub)' },
+              { id: 2, name: 'Server #2 · Thuyết minh HD' },
+              { id: 3, name: 'Server #3 · YouTube Preview' },
             ].map(sv => (
               <button
                 key={sv.id}
@@ -411,13 +406,12 @@ export default function MovieDetail() {
             )}
           </div>
 
-          {/* Thanh chọn Tập / Phiên bản kèm ô tìm kiếm nhanh kiểu AnimeVietSub */}
           <div className="episode-box">
             <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="small" style={{ fontWeight: 700 }}>🎞️ Chọn Phiên bản / Tập phát ({cuts.length}):</span>
+              <span className="small" style={{ fontWeight: 500 }}>Phiên bản / tập phát ({cuts.length}):</span>
               <input
-                style={{ maxWidth: 240, padding: '5px 10px', fontSize: '0.82rem' }}
-                placeholder="🔍 Tìm nhanh tập / bản chiếu..."
+                style={{ maxWidth: 240, height: 32, padding: '4px 10px', fontSize: 12 }}
+                placeholder="Lọc phiên bản"
                 value={epSearch}
                 onChange={e => setEpSearch(e.target.value)}
               />
@@ -438,33 +432,31 @@ export default function MovieDetail() {
         </section>
       )}
 
-      {/* Khu vực Bình luận & Cảm nhận từ Cộng đồng */}
       <section className="section">
         <div className="section-head">
           <div>
-            <h2>💬 Bình luận & Cảm nhận Cộng đồng ({reviews.length})</h2>
-            <span className="muted small">Chia sẻ góc nhìn của bạn về bộ phim này (Hỗ trợ ẩn Spoiler)</span>
+            <h2>Bình luận & đánh giá cộng đồng ({reviews.length})</h2>
+            <span className="muted small">Chia sẻ nhận xét về bộ phim (hỗ trợ làm mờ nội dung tiết lộ cốt truyện)</span>
           </div>
           <div className="row-actions">
             <span className="muted small">Sắp xếp:</span>
             <select value={reviewSort} onChange={e => setReviewSort(e.target.value)}>
-              <option value="newest">🕒 Mới nhất</option>
-              <option value="high">⭐ Điểm cao nhất</option>
-              <option value="low">📉 Điểm thấp nhất</option>
+              <option value="newest">Mới nhất</option>
+              <option value="high">Điểm cao nhất</option>
+              <option value="low">Điểm thấp nhất</option>
             </select>
           </div>
         </div>
 
-        {/* Bảng vinh danh "Fan cứng của bộ phim" học từ AnimeVietSub */}
         {superfans.length > 0 && (
           <div className="card superfan-bar" style={{ marginBottom: 16 }}>
-            <div className="small" style={{ fontWeight: 700, marginBottom: 8 }}>
-              🏅 Vinh danh Fan cứng bộ phim này ({superfans.length} thành viên đánh giá tâm huyết ≥ 4.0★):
+            <div className="small" style={{ fontWeight: 500, marginBottom: 8 }}>
+              Người xem đánh giá cao bộ phim này ({superfans.length} thành viên chấm từ 4.0 sao):
             </div>
             <div className="chips" style={{ marginBottom: 0 }}>
               {superfans.map(sf => (
                 <span key={sf.id} className="superfan-pill">
-                  👑 <b>{sf.full_name || sf.username}</b> <span className="muted">({sf.score.toFixed(1)}★)</span>
+                  <b>{sf.full_name || sf.username}</b> <span className="muted mono">{sf.score.toFixed(1)}</span>
                 </span>
               ))}
             </div>
@@ -474,11 +466,11 @@ export default function MovieDetail() {
         <div className="grid2" style={{ alignItems: 'start' }}>
           <form className="card" onSubmit={submitReview}>
             <h3 style={{ marginTop: 0 }}>
-              {movie.my_comment ? '✏️ Cập nhật bình luận của bạn' : '✍️ Viết đánh giá & bình luận'}
+              {movie.my_comment ? 'Cập nhật bình luận của bạn' : 'Viết đánh giá & bình luận'}
             </h3>
             {user ? (
               <>
-                <div style={{ marginBottom: 10 }}>
+                <div style={{ marginBottom: 12 }}>
                   <span className="muted small">Mức điểm chấm kèm bình luận: </span>
                   <StarInput
                     value={movie.my_rating != null ? movie.my_rating : draftScore}
@@ -488,11 +480,11 @@ export default function MovieDetail() {
                 </div>
                 <textarea
                   rows={4}
-                  placeholder="Cảm nhận của bạn về cốt truyện, diễn xuất, âm nhạc hay thông điệp của bộ phim..."
+                  placeholder="Nhận xét về cốt truyện, diễn xuất, hình ảnh hoặc âm nhạc của bộ phim"
                   value={commentText}
                   onChange={e => setCommentText(e.target.value)}
                   maxLength={1500}
-                  style={{ width: '100%', marginBottom: 10 }}
+                  style={{ width: '100%', marginBottom: 12 }}
                 />
                 <label className="spoiler-check">
                   <input
@@ -500,25 +492,25 @@ export default function MovieDetail() {
                     checked={isSpoiler}
                     onChange={e => setIsSpoiler(e.target.checked)}
                   />
-                  <span>⚠️ Bình luận có tiết lộ nội dung phim (Tự động làm mờ chống Spoiler)</span>
+                  <span>Bình luận có tiết lộ cốt truyện (tự động làm mờ chống Spoiler)</span>
                 </label>
-                <div className="row-actions" style={{ justifyContent: 'space-between', marginTop: 10 }}>
-                  <span className="muted small">{commentText.length}/1500 ký tự</span>
+                <div className="row-actions" style={{ justifyContent: 'space-between', marginTop: 12 }}>
+                  <span className="muted small mono">{commentText.length}/1500</span>
                   <button className="btn" disabled={busy}>
-                    {movie.my_rating != null ? 'Lưu cập nhật đánh giá' : 'Đăng đánh giá & bình luận'}
+                    {movie.my_rating != null ? 'Lưu cập nhật' : 'Đăng đánh giá'}
                   </button>
                 </div>
               </>
             ) : (
               <div className="empty" style={{ padding: 20 }}>
-                Bạn cần <Link to="/login"><b>Đăng nhập</b></Link> để chấm điểm và viết bình luận cho bộ phim này.
+                <Link to="/login"><b>Đăng nhập</b></Link> để chấm điểm và viết bình luận cho bộ phim này.
               </div>
             )}
           </form>
 
           <div className="list">
             {sortedReviews.length === 0 ? (
-              <div className="empty">Chưa có bình luận nào trên web cho phim này. Hãy là người đầu tiên chia sẻ cảm nhận!</div>
+              <div className="empty">Chưa có bình luận nào trên hệ thống cho bộ phim này</div>
             ) : (
               sortedReviews.map(rv => {
                 const raw = rv.comment || ''
@@ -526,21 +518,23 @@ export default function MovieDetail() {
                 const cleanRvText = raw.replace(/^\[SPOILER\]\s*/, '')
                 const isRevealed = !!revealedSpoilers[rv.id]
                 return (
-                  <div key={rv.id} className="card" style={{ padding: '14px 16px' }}>
-                    <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                      <div className="row-actions" style={{ gap: 8 }}>
+                  <div key={rv.id} className="card" style={{ padding: 16 }}>
+                    <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+                      <div className="row-actions" style={{ gap: 10 }}>
                         <span
+                          className="mono"
                           style={{
                             width: 32,
                             height: 32,
-                            borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                            borderRadius: 8,
+                            background: 'var(--bg-raised)',
+                            border: '1px solid var(--border-strong)',
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontWeight: 700,
-                            fontSize: 13,
-                            color: '#fff',
+                            fontWeight: 500,
+                            fontSize: 12,
+                            color: 'var(--text-secondary)',
                           }}
                         >
                           {(rv.full_name || rv.username || 'U').slice(0, 2).toUpperCase()}
@@ -549,9 +543,9 @@ export default function MovieDetail() {
                           <b>{rv.full_name || rv.username}</b>{' '}
                           <span className="muted small">@{rv.username}</span>
                           {rv.score >= 4.0 && cleanRvText.length >= 10 && (
-                            <span className="tag warn" style={{ marginLeft: 6 }}>👑 Fan cứng</span>
+                            <span className="tag warn" style={{ marginLeft: 8 }}>Fan cứng</span>
                           )}
-                          <div className="muted small">
+                          <div className="muted small mono">
                             {new Date(rv.updated_at + 'Z').toLocaleString('vi-VN')}
                           </div>
                         </div>
@@ -567,18 +561,18 @@ export default function MovieDetail() {
                             className="btn ghost sm"
                             onClick={() => setRevealedSpoilers(prev => ({ ...prev, [rv.id]: true }))}
                           >
-                            👁️ Bình luận chứa Spoiler — Nhấn để xem
+                            <Icon name="eye" size={14} /> Hiện nội dung Spoiler
                           </button>
                         </div>
                       ) : (
-                        <p style={{ margin: '6px 0 0', lineHeight: 1.55 }}>
-                          {hasSpoiler && <span className="tag warn" style={{ marginRight: 6 }}>⚠️ Spoiler</span>}
+                        <p style={{ margin: '8px 0 0', lineHeight: 1.6 }}>
+                          {hasSpoiler && <span className="tag warn" style={{ marginRight: 8 }}>Spoiler</span>}
                           {cleanRvText}
                         </p>
                       )
                     ) : (
-                      <p className="muted small" style={{ margin: '4px 0 0', fontStyle: 'italic' }}>
-                        Đã chấm {rv.score.toFixed(1)} ★ (không kèm nhận xét văn bản)
+                      <p className="muted small" style={{ margin: '4px 0 0' }}>
+                        Đã chấm {rv.score.toFixed(1)} sao
                       </p>
                     )}
                   </div>
@@ -591,15 +585,15 @@ export default function MovieDetail() {
 
       <section className="section">
         <div className="section-head">
-          <h2>
-            🔗 Phim tương tự cùng gu{' '}
-            {similar && <span className="tag ok">{METHOD_LABEL[similar.source]}</span>}
-          </h2>
+          <div className="row-actions">
+            <h2>Phim tương tự cùng mẫu đánh giá</h2>
+            {similar && <ArchivalTag dot>{METHOD_LABEL[similar.source]}</ArchivalTag>}
+          </div>
           <span className="muted small">
             Tính từ ma trận tương đồng Adjusted Cosine giữa các vector đánh giá phim
           </span>
         </div>
-        {!similar ? <Loading /> : similar.items.length === 0 ? <div className="empty">Chưa đủ dữ liệu để tìm phim tương tự.</div> : (
+        {!similar ? <Loading /> : similar.items.length === 0 ? <div className="empty">Chưa đủ dữ liệu để tìm phim tương tự</div> : (
           <div className="movie-grid">
             {similar.items.map(({ movie: m, similarity }) => (
               <MovieCard
@@ -608,7 +602,7 @@ export default function MovieDetail() {
                 extra={
                   similarity != null && (
                     <div className="pred">
-                      Độ tương đồng: <b>{Math.round(similarity * 100)}%</b> ({similarity.toFixed(2)})
+                      Sim · {Math.round(similarity * 100)}% ({similarity.toFixed(2)})
                     </div>
                   )
                 }
@@ -668,22 +662,22 @@ function MovieComparator({ movieA, similarItems }) {
 
   return (
     <section className="section">
-      <div className="card" style={{ border: '1px solid rgba(99, 102, 241, 0.35)' }}>
+      <div className="card">
         <div className="section-head" style={{ marginTop: 0 }}>
           <div>
-            <h2 style={{ margin: 0 }}>⚖️ Đối chiếu AI giữa 2 Bộ Phim & Tìm Phim Giao Thoa (Double Feature)</h2>
+            <h2 style={{ margin: 0 }}>Đối chiếu 2 bộ phim & tìm phim giao thoa (Double Feature)</h2>
             <p className="muted small" style={{ margin: '4px 0 0' }}>
-              Chọn một bộ phim thứ 2 để tính độ tương đồng Adjusted Cosine, số khán giả cùng xem và tìm 6 bộ phim giao thoa cho người thích cả hai!
+              Chọn bộ phim thứ 2 để tính độ tương đồng Adjusted Cosine, số khán giả cùng chấm và tìm 6 bộ phim giao thoa
             </p>
           </div>
         </div>
 
-        <div className="row-actions" style={{ flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+        <div className="row-actions" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <input
-            placeholder="🔍 Gõ tên bộ phim thứ 2 để so sánh với phim này..."
+            placeholder="Tìm bộ phim thứ 2 để đối chiếu"
             value={searchQ}
             onChange={e => setSearchQ(e.target.value)}
-            style={{ minWidth: 280, flex: 1 }}
+            style={{ minWidth: 260, flex: 1 }}
           />
           {similarItems.slice(0, 4).map(({ movie: sm }) => (
             <button
@@ -691,24 +685,23 @@ function MovieComparator({ movieA, similarItems }) {
               type="button"
               className="chip"
               onClick={() => runCompare(sm.id)}
-              title="Bấm để so sánh nhanh"
             >
-              ⚡ So sánh với: {cleanTitle(sm.title).slice(0, 22)}
+              So sánh: {cleanTitle(sm.title).slice(0, 22)}
             </button>
           ))}
         </div>
 
         {candidates.length > 0 && (
-          <div className="list" style={{ marginBottom: 14 }}>
+          <div className="list" style={{ marginBottom: 16 }}>
             {candidates.map(c => (
-              <div key={c.id} className="list-row" style={{ padding: '6px 10px' }}>
+              <div key={c.id} className="list-row" style={{ padding: '8px 12px' }}>
                 <Poster movie={c} size="sm" />
                 <div className="grow">
-                  <b>{cleanTitle(c.title)}</b> <span className="muted small">({c.year || '—'})</span>
+                  <b>{cleanTitle(c.title)}</b> <span className="muted small mono">({c.year || '—'})</span>
                   <div className="muted small">{c.genres.map(g => g.name).join(', ')}</div>
                 </div>
                 <button type="button" className="btn sm" onClick={() => runCompare(c.id)}>
-                  ⚖️ Chọn đối chiếu
+                  Chọn đối chiếu
                 </button>
               </div>
             ))}
@@ -720,20 +713,20 @@ function MovieComparator({ movieA, similarItems }) {
         {cmp && !loading && (
           <div style={{ marginTop: 12 }}>
             <div className="stat-grid" style={{ marginBottom: 16 }}>
-              <div className="stat card" style={{ background: 'rgba(15, 23, 42, 0.7)' }}>
-                <div className="stat-value" style={{ color: '#10b981' }}>
+              <div className="stat card" style={{ background: 'var(--bg-raised)' }}>
+                <div className="stat-value" style={{ color: 'var(--accent)' }}>
                   {Math.round((cmp.effective_similarity || 0) * 100)}%
                 </div>
                 <div className="muted small">
                   {cmp.knn_similarity != null ? 'Độ tương đồng Item-KNN' : 'Độ giao thoa thể loại (Jaccard)'}
                 </div>
               </div>
-              <div className="stat card" style={{ background: 'rgba(15, 23, 42, 0.7)' }}>
-                <div className="stat-value" style={{ color: '#f59e0b' }}>{cmp.co_raters}</div>
+              <div className="stat card" style={{ background: 'var(--bg-raised)' }}>
+                <div className="stat-value">{cmp.co_raters}</div>
                 <div className="muted small">Khán giả đã cùng chấm cả 2 phim</div>
               </div>
-              <div className="stat card" style={{ background: 'rgba(15, 23, 42, 0.7)' }}>
-                <div className="stat-value" style={{ color: '#8b5cf6' }}>{cmp.shared_genres.length}</div>
+              <div className="stat card" style={{ background: 'var(--bg-raised)' }}>
+                <div className="stat-value">{cmp.shared_genres.length}</div>
                 <div className="muted small">
                   Thể loại chung ({cmp.shared_genres.join(', ') || 'Không trùng'})
                 </div>
@@ -749,13 +742,13 @@ function MovieComparator({ movieA, similarItems }) {
                   <Link to={`/movies/${m.id}`}><Poster movie={m} size="sm" /></Link>
                   <div className="grow">
                     <span className="muted small">{label}</span>
-                    <div><Link to={`/movies/${m.id}`} className="movie-title">{cleanTitle(m.title)}</Link></div>
+                    <div><Link to={`/movies/${m.id}`} className="movie-title" style={{ minHeight: 'auto' }}>{cleanTitle(m.title)}</Link></div>
                     <div className="muted small">
-                      Năm: <b>{m.year || '—'}</b> · Điểm TB: <Stars value={m.rating_avg} /> ({m.rating_count} lượt)
+                      Năm: <span className="mono">{m.year || '—'}</span> · Điểm TB: <Stars value={m.rating_avg} /> ({m.rating_count} lượt)
                     </div>
                     {coAvg != null && (
-                      <div className="small" style={{ color: '#38bdf8', marginTop: 2 }}>
-                        Nhóm khán giả xem cả 2 phim chấm: <b>★ {coAvg}</b>
+                      <div className="small" style={{ color: 'var(--accent)', marginTop: 4 }}>
+                        Nhóm khán giả xem cả 2 phim chấm: <span className="mono">{coAvg}</span>
                       </div>
                     )}
                   </div>
@@ -765,15 +758,15 @@ function MovieComparator({ movieA, similarItems }) {
 
             {cmp.joint_recommendations?.length > 0 && (
               <div>
-                <h3 style={{ marginBottom: 10 }}>
-                  🎯 Gợi ý Giao Thoa: Nếu bạn thích cả “{cleanTitle(cmp.movie_a.title)}” và “{cleanTitle(cmp.movie_b.title)}”
+                <h3 style={{ marginBottom: 12 }}>
+                  Gợi ý giao thoa cho người thích cả “{cleanTitle(cmp.movie_a.title)}” và “{cleanTitle(cmp.movie_b.title)}”
                 </h3>
                 <div className="movie-grid">
                   {cmp.joint_recommendations.map(({ movie: jm, predicted_score }) => (
                     <MovieCard
                       key={jm.id}
                       movie={jm}
-                      extra={<div className="pred">Điểm kết hợp AI: <b>★ {predicted_score?.toFixed(2)}</b></div>}
+                      extra={<div className="pred">KNN · {predicted_score?.toFixed(2)}</div>}
                     />
                   ))}
                 </div>
