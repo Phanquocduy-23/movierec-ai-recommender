@@ -116,17 +116,16 @@ def build_weekly_report() -> Path:
     body.append(_p("Sinh viên thực hiện: Phan Quốc Duy  —  MSSV: 235019  —  Lớp: DH23TIN05", bold=False, size_half_pt=26, align="left", space_after=80))
     body.append(_p("Kho mã nguồn GitHub: https://github.com/Phanquocduy-23/movierec-ai-recommender", bold=False, size_half_pt=26, align="left", color="1D4ED8", space_after=180))
 
-    # Bảng tổng hợp các đầu việc đã hoàn thành trên Sheet 08_235019_Duy
-    body.append(_h1("PHẦN MỞ ĐẦU: TỔNG HỢP TIẾN ĐỘ ĐÃ CẬP NHẬT TRÊN SỔ THEO DÕI (08_235019_Duy)"))
+    # Bảng tổng hợp các đầu việc Tuần 1 & Tuần 2 đã hoàn thành trên Sheet 08_235019_Duy
+    body.append(_h1("PHẦN MỞ ĐẦU: TỔNG HỢP TIẾN ĐỘ TUẦN 1 & TUẦN 2 TRÊN SỔ THEO DÕI (08_235019_Duy)"))
     body.append(_table(
-        ["Mã CV", "Giai đoạn", "Nội dung công việc chi tiết", "Sản phẩm đầu ra đạt được", "Trạng thái"],
+        ["Mã CV", "Tuần & Hạn chót", "Nội dung công việc chi tiết trên Sheet", "Sản phẩm đầu ra đạt được (Deliverable)", "Trạng thái"],
         [
-            ["G1.1", "GĐ 1: Khởi động & Tổng quan", "Xác định bài toán, biến mục tiêu, chỉ số đánh giá và lập đề cương", "Đã nộp Đề cương Mẫu C1 & hoàn thiện Chương 1", "Hoàn thành (100%)"],
-            ["G1.2", "GĐ 1: Khởi động & Tổng quan", "Nghiên cứu lý thuyết thuật toán (Popularity, Item-based KNN, SVD)", "Hoàn thành tài liệu tổng quan lý thuyết Chương 2", "Hoàn thành (100%)"],
-            ["G1.3", "GĐ 1: Khởi động & Tổng quan", "Khảo sát nguồn dữ liệu, dựng môi trường Python/Jupyter và kho Git", "Môi trường chạy + Repo GitHub movierec-ai-recommender", "Hoàn thành (100%)"],
-            ["G2.1", "GĐ 2: Dữ liệu & Tiền xử lý", "Thu thập dữ liệu MovieLens và phân tích khám phá dữ liệu (EDA)", "Notebook 01_EDA_and_Preprocessing_MovieLens.ipynb + 3 biểu đồ EDA", "Hoàn thành (100%)"],
-            ["G2.2", "GĐ 2: Dữ liệu & Tiền xử lý", "Làm sạch dữ liệu, xử lý trùng lặp, chia tập theo thời gian 70/15/15", "Module recsys/data.py + Tập dữ liệu sạch train/val/test.csv", "Hoàn thành (100%)"],
-            ["G2.3", "GĐ 2: Dữ liệu & Tiền xử lý", "Chuẩn hóa đặc trưng người dùng/phim & xây dựng mô hình Baseline", "Mô hình PopularityRecommender (Weighted Rating) trong recsys/algorithms.py", "Hoàn thành (100%)"],
+            ["G1.1", "Tuần 1 (23/11/2026)", "Xác định bài toán, biến mục tiêu, chỉ số đánh giá và lập đề cương", "Đã nộp Đề cương Mẫu C1 & hoàn thiện Chương 1 (Giới thiệu)", "Hoàn thành (100%)"],
+            ["G1.2", "Tuần 1 (25/11/2026)", "Nghiên cứu lý thuyết thuật toán (Popularity, Item-based KNN, SVD)", "Tài liệu tổng quan lý thuyết thuật toán (Chương 2)", "Hoàn thành (100%)"],
+            ["G1.3", "Tuần 1 (26/11/2026)", "Khảo sát nguồn dữ liệu, dựng môi trường Python/Jupyter và kho Git", "Môi trường chạy + Link GitHub: github.com/Phanquocduy-23/movierec-ai-recommender", "Hoàn thành (100%)"],
+            ["G2.1", "Tuần 2 (01/12/2026)", "Thu thập dữ liệu MovieLens và phân tích khám phá dữ liệu (EDA)", "Notebook 01_EDA_and_Preprocessing_MovieLens.ipynb + 3 biểu đồ phân phối (Chương 3)", "Hoàn thành (100%)"],
+            ["G2.2", "Tuần 2 (05/12/2026)", "Làm sạch dữ liệu (xử lý missing/outlier, chuẩn hóa đặc trưng, chia tập)", "Pipeline tiền xử lý recsys/data.py + Dataset sạch train/val/test.csv (Chương 3)", "Hoàn thành (100%)"],
         ],
     ))
 
