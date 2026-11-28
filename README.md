@@ -31,25 +31,51 @@
 
 ---
 
+## 📋 Bảng Đối Chiếu Sản Phẩm Đầu Ra Theo Sổ Theo Dõi (`G1.1` → `G3.3`)
+
+| Mã CV | Giai đoạn / Tuần | Nội dung công việc chi tiết (Checklist) | Sản phẩm đầu ra (Deliverable) trên GitHub |
+| :---: | :---: | :--- | :--- |
+| **`G1.1`** | GĐ 1 · Tuần 1 | Xác định bài toán ML, biến mục tiêu, chỉ số đánh giá và lập đề cương | [docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan1_GD1.docx](docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan1_GD1.docx)<br>[docs/DAC_TA_10_TIEU_CHI_DE_TAI_VO_VAN_PHUC.md](docs/DAC_TA_10_TIEU_CHI_DE_TAI_VO_VAN_PHUC.md) |
+| **`G1.2`** | GĐ 1 · Tuần 1 | Nghiên cứu lý thuyết thuật toán (Collaborative Filtering, KNN, SVD...) | [docs/SYSTEM_DESIGN_UML_AND_DB.md](docs/SYSTEM_DESIGN_UML_AND_DB.md)<br>[docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
+| **`G1.3`** | GĐ 1 · Tuần 1 | Khảo sát nguồn dữ liệu, dựng môi trường Python/Jupyter và kho mã nguồn Git | [backend/requirements.txt](backend/requirements.txt) · [ml/download_data.py](ml/download_data.py) · [notebooks/](notebooks/) |
+| **`G2.1`** | GĐ 2 · Tuần 2 | Thu thập dữ liệu MovieLens và phân tích khám phá dữ liệu (EDA) | [notebooks/01_EDA_and_Preprocessing_MovieLens.ipynb](notebooks/01_EDA_and_Preprocessing_MovieLens.ipynb)<br>[data/raw/ml-latest-small/](data/raw/ml-latest-small/) · [data/processed/figures/](data/processed/figures/) |
+| **`G2.2`** | GĐ 2 · Tuần 2 | Làm sạch dữ liệu, xử lý missing/outlier, chuẩn hóa & chia tập 70/15/15 | [ml/prepare_data.py](ml/prepare_data.py) · [data/processed/train.csv](data/processed/train.csv) · [val.csv](data/processed/val.csv) · [test.csv](data/processed/test.csv) |
+| **`G2.3`** | GĐ 2 · Tuần 3 | Trích xuất đặc trưng (Feature Engineering/Embedding) & xây dựng mô hình Baseline | [ml/extract_features_and_baseline.py](ml/extract_features_and_baseline.py) · [data/processed/movie_features.csv](data/processed/movie_features.csv)<br>[data/processed/user_features.csv](data/processed/user_features.csv) · [data/processed/svd_embeddings.npz](data/processed/svd_embeddings.npz)<br>[artifacts/baseline/baseline_report.md](artifacts/baseline/baseline_report.md) · [baseline_grid_results.csv](artifacts/baseline/baseline_grid_results.csv) |
+| **`G3.1`** | GĐ 3 · Tuần 4 | Huấn luyện mô hình chính (`SVD`) và so sánh với 3 thuật toán đối chứng (`Popularity`, `User-KNN`, `Item-KNN`) | [notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb)<br>[artifacts/models/svd_best_model.pkl](artifacts/models/svd_best_model.pkl) · [item_knn_best_model.pkl](artifacts/models/item_knn_best_model.pkl)<br>[user_knn_best_model.pkl](artifacts/models/user_knn_best_model.pkl) · [popular_best_model.pkl](artifacts/models/popular_best_model.pkl) |
+| **`G3.2`** | GĐ 3 · Tuần 5 | Tinh chỉnh siêu tham số (`GridSearch`), chống Overfitting (`3-Fold Cross-Validation`) | [artifacts/experiments/20261109-224136/before_after_optimization.md](artifacts/experiments/20261109-224136/before_after_optimization.md)<br>[before_after_optimization.csv](artifacts/experiments/20261109-224136/before_after_optimization.csv) · [cv_results.csv](artifacts/experiments/20261109-224136/cv_results.csv) · [val_results.csv](artifacts/experiments/20261109-224136/val_results.csv) |
+| **`G3.3`** | GĐ 3 · Tuần 6 | Xây dựng Web/App Demo trực quan hóa kết quả dự báo/gợi ý (FastAPI + React) | [backend/app/](backend/app/) · [frontend/src/](frontend/src/) · [run_web.bat](run_web.bat) |
+
+---
+
 ## 📊 Kết quả Thực nghiệm trên MovieLens (`ml-latest-small`)
 
 - **Quy mô dữ liệu:** `100.836` đánh giá · `610` người dùng · `9.742` bộ phim (Độ thưa ma trận: `98.30%`).
 - **Giao thức chia tập:** Chia theo thứ tự thời gian của từng người dùng (**70% Train** = `70.580` / **15% Validation** = `15.145` / **15% Test** = `15.111`, kiểm tra chồng lấn = `0`).
 
-| Phương pháp | Tham số | RMSE ↓ | MAE ↓ | Precision@10 ↑ | Recall@10 ↑ |
-|---|---|---:|---:|---:|---:|
-| **Popularity (Baseline)** | `m = 5` | 0.9743 | 0.7545 | 0.0191 | 0.0214 |
-| **Item-based KNN** | `k = 20, shrink = 0.0` | 0.9720 | 0.7270 | 0.0165 | 0.0245 |
-| **SVD (Matrix Factorization)** | `factors = 20, epochs = 20` | **0.8713** | **0.6706** | **0.0294** | **0.0274** |
+### 1. Bảng Đối Sánh Mô Hình Chính (`Biased SVD`) Với 3 Thuật Toán Đối Chứng (`G3.1`)
+| Phương pháp | Vai trò | Tham số tối ưu (`GridSearch`) | RMSE ↓ | MAE ↓ | 3-Fold CV RMSE | File Model |
+|---|---|---|---:|---:|---:|---|
+| **Popularity WR** | Đối chứng 1 (Baseline) | `m = 5` | 0.9743 | 0.7545 | `0.9726 ± 0.0005` | `artifacts/models/popular_best_model.pkl` |
+| **User-based KNN** | Đối chứng 2 (User-CF) | `k = 40, shrink = 2.0` | 0.9200 | 0.7090 | `0.9163 ± 0.0017` | `artifacts/models/user_knn_best_model.pkl` |
+| **Item-based KNN** | Đối chứng 3 (Item-CF) | `k = 60, shrink = 2.0` | 0.9120 | 0.6969 | `0.9036 ± 0.0029` | `artifacts/models/item_knn_best_model.pkl` |
+| **Biased SVD** | **Mô hình chính (Main)** | `factors = 15, epochs = 20, reg = 0.02` | **0.8721** | **0.6710** | **`0.8787 ± 0.0014`** | `artifacts/models/svd_best_model.pkl` |
+
+### 2. Bảng So Sánh Kết Quả Trước & Sau Tối Ưu Siêu Tham Số & Chống Overfitting (`G3.2`)
+| Mô hình | Cấu hình Trước tối ưu | Cấu hình Sau tối ưu | RMSE Trước | RMSE Sau ↓ | Cải thiện RMSE | Độ lệch Overfit Trước | Độ lệch Overfit Sau ↓ |
+|---|---|---|---:|---:|---:|---:|---:|
+| **Popularity WR** | `m = 100` | `m = 5` | 1.0220 | **0.9743** | `+4.66%` | 0.0401 | 0.0712 |
+| **User-based KNN** | `k = 10, shrink = 0.0` | `k = 40, shrink = 2.0` | 0.9666 | **0.9200** | `+4.81%` | 0.1063 | **0.0734** |
+| **Item-based KNN** | `k = 10, shrink = 0.0` | `k = 60, shrink = 2.0` | 0.9710 | **0.9120** | `+6.07%` | 0.2871 | **0.2856** |
+| **Biased SVD** | `f = 80, ep = 10, reg = 0.0` | `f = 15, ep = 20, reg = 0.02` | 0.8741 | **0.8721** | `+0.23%` | 0.3992 | **0.1729** *(giảm 56.7% Overfit)* |
 
 ### Trực quan hóa Dữ liệu (EDA) & Kết quả Thực nghiệm
 | Phân bố điểm đánh giá | Phân phối đuôi dài (Long-tail) |
 |---|---|
 | ![Rating Distribution](data/processed/figures/rating_distribution.png) | ![Long Tail](data/processed/figures/long_tail.png) |
 
-| So sánh RMSE & MAE trên tập Test | So sánh Precision@10 & Recall@10 trên tập Test |
+| So sánh RMSE & MAE trên tập Test (`G3.1`) | Đối sánh Trước vs. Sau Tối ưu & Chống Overfitting (`G3.2`) |
 |---|---|
-| ![Rating Metrics](artifacts/experiments/20261109-224136/figures/rating_metrics.png) | ![Ranking Metrics](artifacts/experiments/20261109-224136/figures/ranking_metrics.png) |
+| ![Rating Metrics](artifacts/experiments/20261109-224136/figures/rating_metrics.png) | ![Before After Optimization](artifacts/experiments/20261109-224136/figures/before_after_optimization.png) |
 
 ---
 
