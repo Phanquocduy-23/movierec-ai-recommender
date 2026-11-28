@@ -371,3 +371,99 @@ class SVDRecommender:
         idx = np.where(mask)[0]
         order = idx[np.argsort(-scores[idx], kind="stable")[:n]]
         return [(self.items[j], float(scores[j])) for j in order]
+
+
+# ---------------------------------------------------------------------------
+# 4. User-based Collaborative Filtering dùng KNN (Thuật toán đối chứng thứ 3)
+# ---------------------------------------------------------------------------
+class UserKNNRecommender:
+    """User-based CF (KNNWithMeans user_based=True).
+
+    - Tương đồng: Pearson / Mean-centered Cosine giữa các vector người dùng.
+    - Dự đoán: r̂(u,i) = μ_u + Σ_{v ∈ N_k(u)} s_uv (r_vi − μ_v) / (Σ |s_uv| + shrink).
+    """
+
+    name = "user_knn"
+
+    def __init__(self, k: int = 40, shrink: float = 1.0):
+        self.k = int(k)
+        self.shrink = float(shrink)
+
+    def get_params(self):
+        return {"k": self.k, "shrink": self.shrink}
+
+    def fit(self, df: pd.DataFrame):
+        from sklearn.neighbors import NearestNeighbors
+
+        self.global_mean = float(df["rating"].mean())
+        self.users = np.array(sorted(df["user"].unique()))
+        self.items = np.array(sorted(df["item"].unique()))
+        self.user_index = {u: idx for idx, u in enumerate(self.users)}
+        self.item_index = {it: idx for idx, it in enumerate(self.items)}
+
+        u_mean_s = df.groupby("user")["rating"].mean()
+        self.user_means = u_mean_s.reindex(self.users).fillna(self.global_mean).to_numpy(float)
+        i_mean_s = df.groupby("item")["rating"].mean()
+        self.item_means = i_mean_s.reindex(self.items).fillna(self.global_mean).to_numpy(float)
+
+        uu = df["user"].map(self.user_index).to_numpy()
+        ii = df["item"].map(self.item_index).to_numpy()
+        centered = (df["rating"] - df["user"].map(u_mean_s)).to_numpy(float)
+        n_users, n_items = len(self.users), len(self.items)
+
+        self.R_centered = sparse.csr_matrix((centered, (uu, ii)), shape=(n_users, n_items))
+        self.R_mask = sparse.csr_matrix((np.ones_like(centered), (uu, ii)), shape=(n_users, n_items))
+
+        k_query = min(self.k + 1, n_users)
+        nn = NearestNeighbors(n_neighbors=k_query, metric="cosine", algorithm="brute")
+        nn.fit(self.R_centered)
+        dist, ind = nn.kneighbors(self.R_centered, return_distance=True)
+        sim = 1.0 - dist
+        rows = np.repeat(np.arange(n_users), k_query)
+        cols, vals = ind.ravel(), sim.ravel()
+        keep = (cols != rows) & (vals > 1e-9)
+        self.U_sim = sparse.csr_matrix((vals[keep], (rows[keep], cols[keep])), shape=(n_users, n_users))
+        # Ma trận điểm dự đoán trước (n_users x n_items) để tra cứu nhanh
+        num = (self.U_sim @ self.R_centered).toarray()
+        den = (abs(self.U_sim) @ self.R_mask).toarray()
+        with np.errstate(divide="ignore", invalid="ignore"):
+            delta = np.where(den > 0, num / (den + self.shrink), 0.0)
+        self.pred_matrix = _clip(self.user_means[:, None] + delta)
+        return self
+
+    def predict_many(self, users, items) -> np.ndarray:
+        out = np.empty(len(users), dtype=float)
+        for idx, (u, it) in enumerate(zip(users, items)):
+            ui = self.user_index.get(u)
+            ii = self.item_index.get(it)
+            if ui is not None and ii is not None:
+                out[idx] = self.pred_matrix[ui, ii]
+            elif ui is not None:
+                out[idx] = self.user_means[ui]
+            elif ii is not None:
+                out[idx] = self.item_means[ii]
+            else:
+                out[idx] = self.global_mean
+        return _clip(out)
+
+    def recommend(self, user, n: int = 10, exclude=(), candidates=None):
+        ui = self.user_index.get(user)
+        if ui is None:
+            return []
+        scores = self.pred_matrix[ui].copy()
+        mask = np.ones(len(self.items), bool)
+        for it in exclude:
+            j = self.item_index.get(it)
+            if j is not None:
+                mask[j] = False
+        if candidates is not None:
+            cmask = np.zeros(len(self.items), bool)
+            for it in candidates:
+                j = self.item_index.get(it)
+                if j is not None:
+                    cmask[j] = True
+            mask &= cmask
+        idx = np.where(mask)[0]
+        order = idx[np.argsort(-scores[idx], kind="stable")[:n]]
+        return [(self.items[j], float(scores[j])) for j in order]
+

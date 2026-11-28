@@ -105,6 +105,72 @@ python ml/train_evaluate.py`}
                 </p>
               </div>
 
+              {current.before_after_optimization?.length > 0 && (
+                <div className="section">
+                  <h2>Bảng so sánh kết quả Trước & Sau tối ưu siêu tham số (G3.2 — GridSearch & Regularization)</h2>
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Phương pháp</th>
+                        <th>Cấu hình Trước tối ưu</th>
+                        <th>Cấu hình Sau tối ưu (GridSearch)</th>
+                        <th>RMSE Trước</th>
+                        <th>RMSE Sau ↓</th>
+                        <th>Cải thiện</th>
+                        <th>Độ lệch Overfit Trước</th>
+                        <th>Độ lệch Overfit Sau ↓</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {current.before_after_optimization.map(r => (
+                        <tr key={r.method}>
+                          <td><b>{METHOD_LABEL[r.method] || r.label || r.method}</b></td>
+                          <td><code className="small">{r.params_before}</code></td>
+                          <td><code className="small">{r.params_after}</code></td>
+                          <td className="mono">{Number(r.rmse_before).toFixed(4)}</td>
+                          <td className="mono"><b>{Number(r.rmse_after).toFixed(4)}</b></td>
+                          <td className="mono">+{Number(r.rmse_improvement_pct).toFixed(2)}%</td>
+                          <td className="mono">{Number(r.overfit_gap_before).toFixed(4)}</td>
+                          <td className="mono"><b>{Number(r.overfit_gap_after).toFixed(4)}</b></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {current.cv_results?.length > 0 && (
+                <div className="section">
+                  <h2>Kiểm định K-Fold Cross-Validation chống Overfitting (3-Fold CV)</h2>
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Phương pháp</th>
+                        <th>Cấu hình tối ưu</th>
+                        <th>Số Fold</th>
+                        <th>CV RMSE Trung bình ↓</th>
+                        <th>Độ lệch chuẩn CV RMSE</th>
+                        <th>CV MAE Trung bình ↓</th>
+                        <th>Độ lệch chuẩn CV MAE</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {current.cv_results.map(r => (
+                        <tr key={r.method}>
+                          <td><b>{METHOD_LABEL[r.method] || r.method}</b></td>
+                          <td><code className="small">{r.params}</code></td>
+                          <td className="mono">{r.n_folds}</td>
+                          <td className="mono"><b>{Number(r.cv_rmse_mean).toFixed(4)}</b></td>
+                          <td className="mono">± {Number(r.cv_rmse_std).toFixed(4)}</td>
+                          <td className="mono"><b>{Number(r.cv_mae_mean).toFixed(4)}</b></td>
+                          <td className="mono">± {Number(r.cv_mae_std).toFixed(4)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
               {current.figures?.length > 0 && (
                 <div className="section">
                   <h2>Biểu đồ trực quan hóa (Matplotlib)</h2>

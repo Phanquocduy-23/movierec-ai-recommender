@@ -1,0 +1,5 @@
+method,label,params_before,params_after,train_rmse_before,rmse_before,overfit_gap_before,mae_before,precision@10_before,train_rmse_after,rmse_after,overfit_gap_after,mae_after,precision@10_after,rmse_improvement_pct
+popular,Popularity (Baseline),"{""m"": 100}","{""m"": 5}",0.9819,1.022,0.0401,0.7983,0.0438,0.9031,0.9743,0.0712,0.7545,0.0191,4.66
+user_knn,User-based KNN,"{""k"": 10, ""shrink"": 0.0}","{""k"": 40, ""shrink"": 2.0}",0.8604,0.9666,0.1063,0.7376,0.012,0.8465,0.92,0.0734,0.709,0.0552,4.83
+item_knn,Item-based KNN,"{""k"": 10, ""shrink"": 0.0}","{""k"": 60, ""shrink"": 2.0}",0.6839,0.971,0.2871,0.7338,0.0246,0.6264,0.912,0.2856,0.6969,0.0435,6.08
+svd,Biased SVD (Main),"{""n_factors"": 80, ""n_epochs"": 10, ""reg_all"": 0.0}","{""n_factors"": 15, ""n_epochs"": 20, ""reg_all"": 0.02}",0.4749,0.8741,0.3992,0.6736,0.0294,0.6992,0.8721,0.1729,0.671,0.0284,0.23

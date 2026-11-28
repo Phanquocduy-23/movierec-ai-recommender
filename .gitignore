@@ -15,12 +15,11 @@ frontend/dist/
 backend/.env
 frontend/.env
 
-# Dữ liệu lớn, Database cục bộ & Mô hình nặng (tái tạo bằng script)
+# Dữ liệu lớn, Database cục bộ (tái tạo bằng script)
 *.db
 *.sqlite
 *.sqlite3
 data/raw/*.zip
 data/uploads/
-artifacts/models/
 backups/*.sql
 backups/*.dump

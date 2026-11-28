@@ -1,0 +1,21 @@
+rank,movieId,title,genres,rating_count,weighted_rating
+1,318,"Shawshank Redemption, The (1994)",Crime|Drama,293,4.3881
+2,858,"Godfather, The (1972)",Crime|Drama,178,4.2505
+3,2959,Fight Club (1999),Action|Crime|Drama|Thriller,204,4.2341
+4,48516,"Departed, The (2006)",Crime|Drama|Thriller,93,4.2193
+5,1204,Lawrence of Arabia (1962),Adventure|Drama|War,41,4.2076
+6,1197,"Princess Bride, The (1987)",Action|Adventure|Comedy|Fantasy|Romance,132,4.2048
+7,1213,Goodfellas (1990),Crime|Drama,113,4.1999
+8,260,Star Wars: Episode IV - A New Hope (1977),Action|Adventure|Sci-Fi,241,4.1996
+9,750,Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb (1964),Comedy|War,91,4.1939
+10,1221,"Godfather: Part II, The (1974)",Crime|Drama,117,4.1936
+11,527,Schindler's List (1993),Drama|War,196,4.1897
+12,50,"Usual Suspects, The (1995)",Crime|Mystery|Thriller,187,4.1883
+13,58559,"Dark Knight, The (2008)",Action|Crime|Drama|IMAX,132,4.1872
+14,1196,Star Wars: Episode V - The Empire Strikes Back (1980),Action|Adventure|Sci-Fi,199,4.1822
+15,296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller,283,4.1692
+16,912,Casablanca (1942),Drama|Romance,91,4.1692
+17,1198,Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981),Action|Adventure,181,4.1628
+18,1089,Reservoir Dogs (1992),Crime|Mystery|Thriller,120,4.1584
+19,2571,"Matrix, The (1999)",Action|Sci-Fi|Thriller,269,4.158
+20,2329,American History X (1998),Crime|Drama,114,4.158

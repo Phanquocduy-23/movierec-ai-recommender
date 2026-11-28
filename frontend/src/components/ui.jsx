@@ -418,8 +418,9 @@ export function BarChart({ data, labelKey, valueKey, format = v => v }) {
 }
 
 export const METHOD_LABEL = {
-  svd: 'SVD',
+  svd: 'Biased SVD (Main)',
   item_knn: 'Item-based KNN',
+  user_knn: 'User-based KNN',
   popular: 'Popularity WR',
   auto: 'Tự động',
   genre_popular: 'Cùng thể loại',
