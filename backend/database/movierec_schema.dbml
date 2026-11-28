@@ -1,0 +1,243 @@
+// ======================================================================================
+// MovieRec AI Platform — Database Schema (DBML for dbdiagram.io)
+// Sinh viên thực hiện: Phan Quốc Duy | MSSV: 235019 | Lớp: DH23TIN05
+// Giảng viên hướng dẫn: ThS. Võ Văn Phúc
+// Database Engine: PostgreSQL 16+ / SQLite 3 (SQLAlchemy 2.0 ORM)
+// Kiến trúc chuẩn hóa 3NF: 14 bảng chia thành 6 phân hệ nghiệp vụ,
+// tách biệt hoàn toàn không gian định danh người dùng MovieLens ("ml:<id>") và Web ("web:<id>").
+// ======================================================================================
+
+Project MovieRec {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # Hệ thống Gợi ý Phim Cá nhân hóa Ứng dụng Trí tuệ Nhân tạo (MovieRec)
+    Đề tài Đồ án Cơ sở 2 — Phan Quốc Duy (235019 - DH23TIN05)
+    Bao gồm 14 bảng chuẩn hóa 3NF chia thành 6 phân hệ chính:
+    1. Authentication & Accounts (roles, users)
+    2. Movie Catalog & Metadata (genres, movies, movie_genres, movie_links)
+    3. User Interactions & Library (ratings, watchlist_items)
+    4. Source Datasets & Ingestion (dataset_versions, dataset_ratings, import_jobs)
+    5. Model Registry & Training (model_versions, training_runs)
+    6. Evaluation & Telemetry (evaluation_results, recommendation_events)
+  '''
+}
+
+// ======================================================================================
+// 1. AUTHENTICATION & ACCOUNTS
+// ======================================================================================
+
+Table roles {
+  id int [pk, increment]
+  name varchar(20) [unique, not null, note: 'user | admin']
+  description varchar(200) [note: 'Mô tả vai trò trong hệ thống']
+
+  Note: 'Danh mục phân quyền truy cập hệ thống (User / Admin)'
+}
+
+Table users {
+  id int [pk, increment]
+  email varchar(255) [unique, not null, note: 'Địa chỉ email đăng nhập duy nhất']
+  username varchar(50) [unique, not null, note: 'Tên tài khoản (@username)']
+  full_name varchar(120) [note: 'Họ và tên hiển thị']
+  password_hash varchar(255) [not null, note: 'Mã băm mật khẩu chuẩn Bcrypt']
+  role_id int [not null, ref: > roles.id, note: 'FK -> roles.id']
+  is_active boolean [not null, default: true, note: 'Trạng thái kích hoạt tài khoản']
+  created_at timestamp [not null, default: `now()`]
+  ratings_updated_at timestamp [note: 'Thời điểm chấm điểm gần nhất để kiểm tra độ tươi với phiên bản mô hình SVD']
+
+  Note: 'Tài khoản người dùng đăng ký trên Web (mang namespace "web:<id>" khi huấn luyện AI)'
+}
+
+// ======================================================================================
+// 2. MOVIE CATALOG & METADATA
+// ======================================================================================
+
+Table genres {
+  id int [pk, increment]
+  name varchar(50) [unique, not null, note: 'Tên thể loại điện ảnh (Action, Sci-Fi, Drama...)']
+
+  Note: 'Danh mục 19+ thể loại phim chuẩn MovieLens'
+}
+
+Table movies {
+  id int [pk, increment]
+  movielens_id int [unique, note: 'Mã movieId gốc trong bộ dữ liệu MovieLens']
+  title varchar(300) [not null, note: 'Tiêu đề bộ phim']
+  year int [note: 'Năm phát hành đã trích xuất từ tiêu đề']
+  overview text [note: 'Tóm tắt nội dung phim']
+  poster_url varchar(500) [note: 'Đường dẫn ảnh bìa Poster (TMDB / Cinemeta CDN)']
+  is_active boolean [not null, default: true]
+  rating_count int [not null, default: 0, note: 'Tổng số lượt đánh giá (MovieLens + Web)']
+  rating_sum float [not null, default: 0.0, note: 'Tổng điểm đánh giá phục vụ tính nhanh trung bình và Bayesian WR']
+  created_at timestamp [not null, default: `now()`]
+
+  Note: 'Danh mục 9.742+ bộ phim phục vụ khám phá và gợi ý'
+}
+
+Table movie_genres {
+  movie_id int [pk, ref: > movies.id, note: 'FK -> movies.id (ON DELETE CASCADE)']
+  genre_id int [pk, ref: > genres.id, note: 'FK -> genres.id (ON DELETE CASCADE)']
+
+  Note: 'Bảng trung gian N-N ánh xạ phim và các thể loại'
+}
+
+Table movie_links {
+  movie_id int [pk, ref: - movies.id, note: 'PK & FK 1-1 -> movies.id']
+  imdb_id varchar(20) [note: 'Mã định danh IMDb (ttXXXXXXX)']
+  tmdb_id int [note: 'Mã định danh The Movie Database (TMDB)']
+
+  Note: 'Liên kết mã phim nội bộ sang kho metadata công khai IMDb và TMDB'
+}
+
+// ======================================================================================
+// 3. USER INTERACTIONS & LIBRARY
+// ======================================================================================
+
+Table ratings {
+  id int [pk, increment]
+  user_id int [not null, ref: > users.id, note: 'FK -> users.id (ON DELETE CASCADE)']
+  movie_id int [not null, ref: > movies.id, note: 'FK -> movies.id (ON DELETE CASCADE)']
+  score float [not null, note: 'Điểm đánh giá từ 0.5 đến 5.0 (bước nhảy 0.5 sao)']
+  comment text [note: 'Nhận xét / bình luận văn bản của người dùng (hỗ trợ Spoiler Guard)']
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+
+  indexes {
+    (user_id, movie_id) [unique, name: 'uq_rating_user_movie']
+  }
+
+  Note: 'Đánh giá và bình luận của người dùng Web thực tế'
+}
+
+Table watchlist_items {
+  id int [pk, increment]
+  user_id int [not null, ref: > users.id, note: 'FK -> users.id (ON DELETE CASCADE)']
+  movie_id int [not null, ref: > movies.id, note: 'FK -> movies.id (ON DELETE CASCADE)']
+  note varchar(300) [note: 'Ghi chú cá nhân cho bộ phim muốn xem']
+  added_at timestamp [not null, default: `now()`]
+
+  indexes {
+    (user_id, movie_id) [unique, name: 'uq_watchlist_user_movie']
+  }
+
+  Note: 'Danh sách phim muốn xem (Watchlist) của từng người dùng'
+}
+
+// ======================================================================================
+// 4. SOURCE DATASETS & INGESTION
+// ======================================================================================
+
+Table dataset_versions {
+  id int [pk, increment]
+  name varchar(100) [not null, note: 'Tên phiên bản bộ dữ liệu (vd: ml-latest-small)']
+  source varchar(300) [note: 'Nguồn tải hoặc đường dẫn gói dữ liệu']
+  file_sha256 varchar(64) [unique, not null, note: 'Mã băm SHA-256 của ratings.csv chống nhập trùng lặp']
+  n_movies int [not null, default: 0]
+  n_ratings int [not null, default: 0]
+  n_users int [not null, default: 0]
+  imported_at timestamp [not null, default: `now()`]
+
+  Note: 'Quản lý phiên bản và chữ ký SHA-256 của các bộ dữ liệu MovieLens đã nhập'
+}
+
+Table dataset_ratings {
+  id int [pk, increment]
+  dataset_version_id int [not null, ref: > dataset_versions.id, note: 'FK -> dataset_versions.id']
+  source_user_id int [not null, note: 'Mã userId ẩn danh trong MovieLens (namespace "ml:<id>")']
+  movie_id int [not null, ref: > movies.id, note: 'FK -> movies.id']
+  score float [not null, note: 'Điểm đánh giá gốc trong MovieLens (0.5 - 5.0)']
+  rated_at timestamp [note: 'Thời điểm đánh giá quy đổi từ Unix timestamp']
+
+  indexes {
+    (dataset_version_id, source_user_id, movie_id) [unique, name: 'uq_dsrating']
+  }
+
+  Note: '100.836+ lượt đánh giá gốc từ MovieLens, tách biệt hoàn toàn với bảng users của Web'
+}
+
+Table import_jobs {
+  id int [pk, increment]
+  status varchar(20) [not null, default: 'pending', note: 'pending | running | succeeded | failed']
+  source varchar(300)
+  dataset_version_id int [ref: > dataset_versions.id]
+  rows_ok int [not null, default: 0, note: 'Số bản ghi hợp lệ đã làm sạch và nạp']
+  rows_error int [not null, default: 0, note: 'Số bản ghi lỗi bị loại bỏ']
+  message text [note: 'Nhật ký chi tiết quá trình làm sạch dữ liệu']
+  created_by int [ref: > users.id]
+  created_at timestamp [not null, default: `now()`]
+  finished_at timestamp
+
+  Note: 'Nhật ký các tiến trình nhập và làm sạch dữ liệu chạy nền'
+}
+
+// ======================================================================================
+// 5. MODEL REGISTRY & TRAINING
+// ======================================================================================
+
+Table model_versions {
+  id int [pk, increment]
+  version varchar(40) [unique, not null, note: 'Mã phiên bản mô hình (vd: v20261109-154147)']
+  path varchar(500) [not null, note: 'Đường dẫn gói trọng số bundle.joblib trên ổ đĩa']
+  status varchar(20) [not null, default: 'ready', note: 'ready | active | archived']
+  params json [note: 'Siêu tham số huấn luyện (svd_factors, svd_epochs, knn_k, pop_m...)']
+  validation json [note: 'Kết quả kiểm định đầu ra trước khi kích hoạt (validate_bundle)']
+  n_users int [not null, default: 0]
+  n_items int [not null, default: 0]
+  n_ratings int [not null, default: 0]
+  trained_at timestamp [not null, default: `now()`]
+  activated_at timestamp
+
+  Note: 'Kho lưu trữ phiên bản mô hình AI (Model Registry) hỗ trợ kích hoạt và Rollback tức thời'
+}
+
+Table training_runs {
+  id int [pk, increment]
+  status varchar(20) [not null, default: 'pending', note: 'pending | running | succeeded | failed']
+  params json [note: 'Cấu hình siêu tham số yêu cầu huấn luyện']
+  auto_activate boolean [not null, default: true]
+  message text [note: 'Thông báo kết quả hoặc lỗi huấn luyện']
+  model_version_id int [ref: > model_versions.id]
+  created_by int [ref: > users.id]
+  created_at timestamp [not null, default: `now()`]
+  started_at timestamp
+  finished_at timestamp
+
+  Note: 'Lịch sử các công việc huấn luyện mô hình chạy nền bất đồng bộ'
+}
+
+// ======================================================================================
+// 6. EVALUATION & TELEMETRY
+// ======================================================================================
+
+Table evaluation_results {
+  id int [pk, increment]
+  run_id varchar(40) [not null, note: 'Mã lần chạy thực nghiệm']
+  method varchar(20) [not null, note: 'popular | user_knn | item_knn | svd']
+  split varchar(10) [not null, default: 'test', note: 'val | test | cv']
+  params json
+  rmse float [note: 'Root Mean Squared Error']
+  mae float [note: 'Mean Absolute Error']
+  precision_at_10 float [note: 'Precision@10 (ngưỡng thích >= 4.0)']
+  recall_at_10 float [note: 'Recall@10']
+  extra json [note: 'Coverage, Overfitting Gap, K-Fold CV std...']
+  created_at timestamp [not null, default: `now()`]
+
+  indexes {
+    (run_id, method, split) [unique, name: 'uq_eval_run_method']
+  }
+
+  Note: 'Lưu trữ kết quả thực nghiệm định lượng phục vụ đối sánh học thuật'
+}
+
+Table recommendation_events {
+  id int [pk, increment]
+  user_id int [ref: > users.id, note: 'Người dùng nhận gợi ý']
+  requested_method varchar(20) [not null, note: 'auto | svd | item_knn | popular']
+  served_method varchar(20) [not null, note: 'Thuật toán thực tế đã phục vụ sau điều phối']
+  model_version varchar(40) [note: 'Phiên bản mô hình đã phục vụ']
+  fallback boolean [not null, default: false, note: 'Cờ báo hiệu có chuyển nhánh dự phòng Cold-start hay không']
+  n_items int [not null, default: 0]
+  created_at timestamp [not null, default: `now()`]
+
+  Note: 'Nhật ký Telemetry AI ghi nhận mọi lượt phục vụ gợi ý theo thời gian thực'
+}

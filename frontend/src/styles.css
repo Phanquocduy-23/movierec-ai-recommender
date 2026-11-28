@@ -1890,6 +1890,145 @@ label.inline {
   overflow-y: auto;
 }
 
+/* ============================================================================
+   Motion System, AI Notification Dropdown & Mobile Bottom Navigation
+   (Adapted for MovieRec Warm Graphite & Projector Amber Design System)
+   ============================================================================ */
+
+.app-route-stage {
+  min-width: 0;
+  animation: mr-route-enter 280ms var(--ease) both;
+}
+
+@keyframes mr-route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.btn:active,
+.chip:active,
+.tab:active,
+.method-card:active,
+.mobile-nav-item:active {
+  transform: scale(0.97);
+}
+
+/* AI Notification Center Dropdown */
+.notif-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.notif-btn {
+  position: relative;
+  padding: 0 10px;
+}
+
+.notif-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: #141413;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  z-index: 120;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.notif-head-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background-color 150ms var(--ease);
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.notif-item:hover {
+  background: var(--bg-raised);
+}
+
+.notif-item.unread {
+  background: rgba(229, 160, 13, 0.05);
+}
+
+.notif-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notif-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+/* Mobile Bottom Navigation (Hidden on Desktop, Fixed on <= 900px) */
+.mobile-bottom-nav {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .detail { grid-template-columns: 1fr; }
   .admin { grid-template-columns: 1fr; }
@@ -1901,5 +2040,53 @@ label.inline {
   .detail-shell { padding: 20px; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
   .nav-search { display: none; }
-  .container { padding: 20px; }
+  .navbar nav { display: none; }
+  .container { padding: 20px 20px 84px; }
+  .floating-assistant-wrap { bottom: 76px; left: 16px; }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border-strong);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    z-index: 98;
+    padding: 0 8px;
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  }
+
+  .mobile-nav-item.active,
+  .mobile-nav-item:hover {
+    color: var(--accent);
+    background: var(--bg-raised);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

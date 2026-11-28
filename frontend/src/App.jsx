@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { useAuth } from './auth'
 import { RequireAdmin, RequireAuth } from './components/Guards'
-import { cleanTitle, Icon, Poster, Stars } from './components/ui'
+import { ArchivalTag, cleanTitle, Icon, METHOD_LABEL, Poster, Stars } from './components/ui'
 import AdminData from './pages/admin/AdminData'
 import AdminExperiments from './pages/admin/AdminExperiments'
 import AdminGenres from './pages/admin/AdminGenres'
@@ -21,6 +21,209 @@ import MyRatings from './pages/MyRatings'
 import Profile from './pages/Profile'
 import Recommendations from './pages/Recommendations'
 import Watchlist from './pages/Watchlist'
+
+function NotificationDropdown() {
+  const { user, isAdmin } = useAuth()
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [readIds, setReadIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('movierec_notif_read') || '[]')
+    } catch {
+      return []
+    }
+  })
+  const [items, setItems] = useState([])
+  const wrapRef = useRef(null)
+
+  useEffect(() => {
+    const baseNotifs = [
+      {
+        id: 'cv-benchmark',
+        tag: 'SVD · 0.8721',
+        title: 'Mô hình Biased SVD đạt RMSE 0.8721 trên tập Test',
+        desc: 'Kiểm định 3-Fold Cross-Validation hoàn tất (0.8787 ± 0.0014), giảm 56.7% độ lệch Overfitting.',
+        to: isAdmin ? '/admin/experiments' : '/recommendations',
+        time: 'Hệ thống AI',
+      },
+      {
+        id: 'feature-eng',
+        tag: 'G2.3 · 9.742 phim',
+        title: 'Đã đồng bộ ma trận đặc trưng 19 thể loại & Latent Embedding',
+        desc: 'Không gian nhúng nhân tố ẩn P (610×25) và Q (8983×25) sẵn sàng phục vụ gợi ý thời gian thực.',
+        to: '/movies',
+        time: 'Kho lưu trữ',
+      },
+    ]
+
+    if (!user) {
+      setItems([
+        {
+          id: 'guest-coldstart',
+          tag: 'WR · Baseline',
+          title: 'Đang phục vụ gợi ý theo nhánh Popularity Weighted Rating',
+          desc: 'Đăng nhập và chấm điểm từ 1–5 bộ phim để kích hoạt Lọc cộng tác Item-KNN và Biased SVD.',
+          to: '/login',
+          time: 'Điều phối 3 pha',
+        },
+        ...baseNotifs,
+      ])
+      return
+    }
+
+    api('/api/recommendations?method=auto&n=6')
+      .then(rec => {
+        const servedLabel = METHOD_LABEL[rec.served_method] || rec.served_method
+        const topTitle = rec.items?.[0]?.movie?.title ? cleanTitle(rec.items[0].movie.title) : null
+        const topScore = rec.items?.[0]?.predicted_score
+        const dynamicList = [
+          {
+            id: `rec-stage-${user.id}-${rec.served_method}`,
+            tag: `${rec.served_method.toUpperCase()} · ${rec.model_version || 'active'}`,
+            title: `Nhánh gợi ý đang kích hoạt: ${servedLabel}`,
+            desc: topTitle
+              ? `Đề xuất hàng đầu cho @${user.username}: "${topTitle}" (điểm dự đoán ${Number(topScore || 0).toFixed(2)}).`
+              : (rec.reason || 'Danh sách gợi ý cá nhân hóa đã sẵn sàng.'),
+            to: '/recommendations',
+            time: 'Vừa cập nhật',
+          },
+          ...baseNotifs,
+        ]
+        setItems(dynamicList)
+      })
+      .catch(() => setItems(baseNotifs))
+  }, [user?.id, isAdmin])
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const saveRead = (next) => {
+    setReadIds(next)
+    try {
+      localStorage.setItem('movierec_notif_read', JSON.stringify(next))
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const unreadCount = items.filter(it => !readIds.includes(it.id)).length
+
+  const markAllRead = () => {
+    saveRead(Array.from(new Set([...readIds, ...items.map(i => i.id)])))
+  }
+
+  const handleSelect = (it) => {
+    if (!readIds.includes(it.id)) {
+      saveRead([...readIds, it.id])
+    }
+    setOpen(false)
+    if (it.to) nav(it.to)
+  }
+
+  return (
+    <div className="notif-wrap" ref={wrapRef}>
+      <button
+        type="button"
+        className="btn ghost sm notif-btn"
+        onClick={() => setOpen(v => !v)}
+        aria-label="Thông báo hệ thống AI"
+        title="Thông báo điều phối AI"
+      >
+        <Icon name="bell" size={15} />
+        {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
+      </button>
+
+      {open && (
+        <div className="notif-dropdown">
+          <div className="notif-head">
+            <div>
+              <div className="notif-head-title">Trung tâm thông báo AI</div>
+              <div className="muted small">Trạng thái mô hình & điều phối gợi ý</div>
+            </div>
+            {unreadCount > 0 && (
+              <button type="button" className="btn ghost sm" onClick={markAllRead}>
+                Đánh dấu đã đọc
+              </button>
+            )}
+          </div>
+          <div className="notif-list">
+            {items.map(it => {
+              const isUnread = !readIds.includes(it.id)
+              return (
+                <button
+                  key={it.id}
+                  type="button"
+                  className={`notif-item ${isUnread ? 'unread' : ''}`}
+                  onClick={() => handleSelect(it)}
+                >
+                  <div className="notif-item-top">
+                    <ArchivalTag dot={isUnread}>{it.tag}</ArchivalTag>
+                    <span className="muted small mono">{it.time}</span>
+                  </div>
+                  <div className="notif-item-title">{it.title}</div>
+                  <div className="muted small">{it.desc}</div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MobileBottomNav() {
+  const { user, isAdmin } = useAuth()
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Điều hướng di động">
+      <NavLink to="/" end className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+        <Icon name="home" size={18} />
+        <span>Trang chủ</span>
+      </NavLink>
+      <NavLink to="/movies" className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+        <Icon name="compass" size={18} />
+        <span>Khám phá</span>
+      </NavLink>
+      <NavLink to="/recommendations" className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+        <Icon name="sparkle" size={18} />
+        <span>Gợi ý AI</span>
+      </NavLink>
+      <NavLink to="/leaderboard" className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+        <Icon name="trophy" size={18} />
+        <span>Xếp hạng</span>
+      </NavLink>
+      {isAdmin ? (
+        <NavLink to="/admin" className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+          <Icon name="chart" size={18} />
+          <span>Quản trị</span>
+        </NavLink>
+      ) : user ? (
+        <NavLink to="/watchlist" className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+          <Icon name="bookmark" size={18} />
+          <span>Muốn xem</span>
+        </NavLink>
+      ) : (
+        <NavLink to="/login" className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}>
+          <Icon name="user" size={18} />
+          <span>Đăng nhập</span>
+        </NavLink>
+      )}
+    </nav>
+  )
+}
 
 function QuickSearch() {
   const [q, setQ] = useState('')
@@ -136,6 +339,7 @@ function Navbar({ theme, onToggleTheme }) {
       </div>
       <QuickSearch />
       <div className="nav-right">
+        <NotificationDropdown />
         <button
           type="button"
           className="btn ghost sm"
@@ -167,6 +371,7 @@ function Navbar({ theme, onToggleTheme }) {
 
 export default function App() {
   const { ready } = useAuth()
+  const location = useLocation()
   const [theme, setTheme] = useState(() => localStorage.getItem('movierec_theme') || 'dark')
   const [showTop, setShowTop] = useState(false)
 
@@ -185,7 +390,7 @@ export default function App() {
   return (
     <>
       <Navbar theme={theme} onToggleTheme={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))} />
-      <main className="container">
+      <main className="container app-route-stage" key={location.pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/movies" element={<Movies />} />
@@ -209,6 +414,7 @@ export default function App() {
           <Route path="*" element={<div className="empty">Không tìm thấy trang</div>} />
         </Routes>
       </main>
+      <MobileBottomNav />
       <FloatingMovieAssistant />
       {showTop && (
         <button
