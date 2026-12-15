@@ -17,11 +17,12 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: backend/requirements.txt
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
-      - name: Run 16 Pytest Unit & Integration Tests
+      - name: Run API, report and recommendation tests
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
         run: pytest backend/tests -q
@@ -42,3 +43,27 @@ jobs:
         run: |
           npm ci
           npm run build
+
+
+  report:
+    name: Reproduce the report and notebooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            requirements-docs.txt
+            requirements-notebooks.txt
+      - run: python -m pip install -r requirements-notebooks.txt -r requirements-docs.txt
+      - run: python scripts/generate_qd309_reports.py
+      - run: python scripts/check_notebooks.py
+        env:
+          OPENBLAS_NUM_THREADS: "2"
+      - run: python ml/train_evaluate.py --quick
+      - run: python scripts/verify_experiments.py --include-quick
+      - run: git diff --exit-code -- artifacts data/processed

@@ -11,7 +11,6 @@ import argparse
 import json
 import pickle
 import platform
-import shutil
 import sys
 import time
 from datetime import datetime
@@ -242,15 +241,13 @@ def lib_versions():
         "pandas": pd.__version__,
         "scikit-learn": sklearn.__version__,
     }
-    try:
-        import surprise
-        out["scikit-surprise"] = surprise.__version__
-    except Exception:
-        out["scikit-surprise"] = None
+    import scipy
+    out["scipy"] = scipy.__version__
+    out["svd_backend"] = "scipy.sparse.linalg.svds"
     return out
 
 
-def main():
+def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -259,7 +256,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "artifacts/experiments"))
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--methods", default="popular,user_knn,item_knn,svd")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     cfg = json.loads(Path(args.config).read_text("utf-8"))
     k, thr, seed = cfg["k"], cfg["relevance_threshold"], cfg["seed"]
@@ -270,9 +267,9 @@ def main():
     test = to_uir(pd.read_csv(data / "test.csv"))
     trval = pd.concat([train, val], ignore_index=True)
 
-    run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
+    run_id = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = Path(args.out) / run_id
-    out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=False)
     t0 = time.time()
     methods = [m.strip() for m in args.methods.split(",") if m.strip()]
 
@@ -305,7 +302,7 @@ def main():
 
     test_rows = []
     before_after_rows = []
-    models_dir = ROOT / "artifacts" / "models"
+    models_dir = out / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
     saved_model_files = {}
 
@@ -346,7 +343,7 @@ def main():
                 },
                 f,
             )
-        saved_model_files[method] = f"artifacts/models/{pkl_name}"
+        saved_model_files[method] = f"models/{pkl_name}"
 
         gap_before = r_before["rmse"] - train_rmse_before
         gap_after = r_after["rmse"] - train_rmse_after
@@ -415,11 +412,11 @@ def main():
         )
     (out / "before_after_optimization.md").write_text(ba_md, encoding="utf-8")
 
-    # Lưu manifest cho thư mục artifacts/models/
+    # File paths are relative to this run, including for --quick.
     manifest = {
         "generated_at": run_id,
-        "main_model": "svd",
-        "benchmark_models": ["popular", "user_knn", "item_knn"],
+        "main_model": "svd" if "svd" in methods else None,
+        "benchmark_models": [m for m in methods if m != "svd"],
         "files": saved_model_files,
         "chosen_hyperparameters": chosen,
         "test_summary": test_rows,
@@ -446,19 +443,12 @@ def main():
         "cv_results": cv_df.to_dict("records"),
         "saved_models": saved_model_files,
     }
-    (out / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), "utf-8")
+    pending = out / "run_info.tmp"
+    pending.write_text(json.dumps(info, indent=2, ensure_ascii=False), "utf-8")
+    pending.replace(out / "run_info.json")
 
-    # Đồng bộ sang thư mục cố định 20261109-224136 để mọi đường dẫn cũ và mới đều có đủ dữ liệu GridSearch
-    legacy_dir = Path(args.out) / "20261109-224136"
-    if legacy_dir != out:
-        if legacy_dir.exists():
-            shutil.rmtree(legacy_dir)
-        shutil.copytree(out, legacy_dir)
-        # Giữ run_id trong bản copy hoặc cập nhật run_info
-        shutil.rmtree(out)
-        out = legacy_dir
-
-    print(f"\nĐã lưu toàn bộ kết quả thực nghiệm G3.1 & G3.2 vào {out} và models vào {models_dir}")
+    print(f"\nĐã lưu toàn bộ kết quả thực nghiệm G3.1 & G3.2 vào {out} và mô hình vào {models_dir}")
+    return out
 
 
 if __name__ == "__main__":

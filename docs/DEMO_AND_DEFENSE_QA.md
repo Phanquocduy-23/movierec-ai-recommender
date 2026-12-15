@@ -25,14 +25,14 @@
 1. Đăng xuất và đăng nhập lần lượt:
    - `demo_action` (`Demo@123` — thích *Action/Sci-Fi*, ghét *Romance*).
    - `demo_romance` (`Demo@123` — thích *Romance/Drama*, ghét *Horror*).
-2. Mở trang **Gợi ý cho bạn**: chỉ rõ hai tài khoản nhận hai danh sách Top-10 hoàn toàn khác nhau, được phục vụ bởi mô hình **`SVD`** đã học vector ẩn sở thích, và không có bộ phim nào đã chấm bị lặp lại trong danh sách gợi ý.
+2. Mở trang Gợi ý cho bạn. So sánh thứ tự phim, những phim chung và những phim riêng của từng tài khoản. Kiểm tra các phim đã chấm đều được loại khỏi danh sách.
 
 ### Phút 5–6: Quản trị hệ thống, Huấn luyện nền & Kết quả thực nghiệm
 1. Đăng nhập tài khoản Quản trị (`admin` / `Admin@123`), vào mục **Quản trị (`/admin`)**:
    - **Thống kê:** Xem tổng số phim, số đánh giá MovieLens vs Web, biểu đồ phân bố điểm, biểu đồ thể loại, thống kê số lượt gọi từng nhánh AI và bấm **Xuất báo cáo phim (CSV)**.
    - **Người dùng (Form Chính – Chi tiết):** Bấm vào một người dùng ở bảng bên trái để xem ngay lịch sử đánh giá chi tiết ở khung bên phải.
    - **Huấn luyện & Mô hình (`/admin/models`):** Bấm chạy thử job huấn luyện hoặc bấm **Phát hành / Rollback** giữa các phiên bản mô hình.
-   - **Kết quả thực nghiệm (`/admin/experiments`):** Trình bày bảng so sánh `Popular`, `Item-based KNN`, `SVD` trên 4 chỉ số `RMSE`, `MAE`, `Precision@10`, `Recall@10` và các biểu đồ Matplotlib.
+   - Mở /admin/experiments và chọn lần chạy đầy đủ. Đối chiếu bốn phương pháp trên tập kiểm tra, bảng trước và sau tối ưu, kết quả kiểm định chéo và biểu đồ.
 
 ---
 
@@ -50,14 +50,14 @@
   - Đề tài chọn **Item-based CF** vì: (1) Ma trận tương đồng giữa các phim ổn định hơn nhiều so với sở thích người dùng; (2) Giải quyết được bài toán **tài khoản web mới vừa chấm vài điểm**: chỉ cần nhân vector hồ sơ điểm mới với ma trận tương đồng phim đã tính sẵn là ra ngay gợi ý cá nhân hóa mà không phải huấn luyện lại toàn bộ mô hình; (3) Giải thích trực quan được lý do gợi ý (*"Vì bạn đã chấm điểm cao phim X tương đồng với phim này"*).
 
 **Câu 3: Trong đồ án, độ tương đồng giữa hai phim của Item-based KNN được tính như thế nào?**
-- **Trả lời:** Em sử dụng **Adjusted Cosine Similarity** (Cosine trên điểm đã trừ trung bình của từng người dùng $\tilde{r}_{ui} = r_{ui} - \mu_u$) nhằm khử độ lệch thang chấm dễ/khó giữa các người dùng khác nhau. Sau đó dùng `NearestNeighbors(metric="cosine", algorithm="brute")` của `scikit-learn` để giữ lại $k$ láng giềng có tương đồng dương lớn nhất cho mỗi phim, và dự đoán theo công thức:
+- Em trừ trung bình điểm của từng người dùng trước khi tính độ tương đồng cosine giữa các phim. Hệ số co bằng 2 hạn chế ảnh hưởng của các cặp ít người cùng chấm. Item-KNN dùng tối đa 60 láng giềng.
   $$\hat{r}_{ui} = \mu_u + \frac{\sum_{j \in N_k(i) \cap I_u} s_{ij} (r_{uj} - \mu_u)}{\sum_{j \in N_k(i) \cap I_u} |s_{ij}| + \text{shrink}}$$
 
 **Câu 4: Thuật toán SVD học những tham số nào và tối ưu hàm mục tiêu gì?**
-- **Trả lời:** SVD (Funk-SVD trong `scikit-surprise`) xấp xỉ điểm đánh giá bằng:
+- Biased SVD trong thực nghiệm dùng SciPy để phân rã ma trận phần dư sau khi ước lượng độ lệch theo người dùng và phim. Điểm dự đoán được tính theo công thức dưới đây.
   $$\hat{r}_{ui} = \mu + b_u + b_i + p_u^T q_i$$
-  Trong đó $\mu$ là trung bình toàn cục, $b_u$ là độ lệch của người dùng $u$, $b_i$ là độ lệch của phim $i$, và $p_u, q_i \in \mathbb{R}^f$ là vector nhân tố ẩn (latent factors) biểu diễn sở thích người dùng và đặc trưng ẩn của phim. Các tham số $(b_u, b_i, p_u, q_i)$ được học bằng **Stochastic Gradient Descent (SGD)** tối thiểu hóa sai số bình phương có điều chuẩn $L_2$:
-  $$\min \sum_{(u,i) \in \mathcal{K}} \left(r_{ui} - \hat{r}_{ui}\right)^2 + \lambda \left(b_u^2 + b_i^2 + \|p_u\|_2^2 + \|q_i\|_2^2\right)$$
+- Các vectơ nhân tố được tạo từ các giá trị kỳ dị đã điều chỉnh. Mô hình chính dùng 15 nhân tố, tham số lặp 20 và hệ số điều chuẩn 0,02.
+
 
 ---
 

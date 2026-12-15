@@ -95,16 +95,6 @@ Trước khi áp dụng skill **`unslop`**, giao diện `MovieRec` mang nhiều 
 
 ---
 
-## 5. Tổng Hợp Các Sản Phẩm Đồ Án Trong Kho Mã Nguồn
+## 5. Kết quả kiểm tra
 
-| Hạng mục | Đường dẫn trong Repository | Mô tả |
-| :--- | :--- | :--- |
-| **Dữ liệu gốc (Raw Data)** | `data/raw/ml-latest-small/*.csv` | Bộ dữ liệu MovieLens (`9.742` phim, `100.836` đánh giá, `610` người dùng). |
-| **Dữ liệu đã xử lý (Processed)** | `data/processed/train.csv`, `val.csv`, `test.csv`, `cleaning_report.json` | Dữ liệu sạch chia theo thời gian từng người dùng (`70% Train / 15% Val / 15% Test`). |
-| **Pipeline Học máy (ML)** | `ml/download_data.py`, `ml/prepare_data.py`, `ml/train_evaluate.py` | Huấn luyện & đánh giá `Weighted Rating`, `Item-based KNN`, `SVD` (`RMSE = 0.8806`). |
-| **Jupyter Notebooks** | `notebooks/01_EDA_and_Preprocessing_MovieLens.ipynb`<br>`notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb` | 2 Notebook phục vụ thuyết trình EDA, làm sạch dữ liệu và thực nghiệm mô hình. |
-| **Backend API** | `backend/app/` (`main.py`, `recommender.py`, `models.py`, ...) | Hệ thống RESTful API FastAPI + SQLite + kiểm thử tự động `18/18 pytest passed`. |
-| **Frontend Web App** | `frontend/src/` | Ứng dụng React + Vite đã tinh chỉnh theo chuẩn **`unslop`**. |
-| **Báo cáo Tuần 1 & Tuần 2** | `docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan1.docx`<br>`docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan2.docx` | File Word báo cáo tiến độ hằng tuần gửi GVHD. |
-| **Báo cáo Tổng kết 6 Chương** | `docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx` | Báo cáo học thuật 6 chương kèm 11 sơ đồ UML/ERD và biểu đồ thực nghiệm. |
-| **Slide Bảo vệ PDF** | `docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf` | Bộ slide thuyết trình 12 trang phục vụ bảo vệ đồ án. |
+Tham khảo [hướng dẫn tái lập và kết quả thực nghiệm](../README.md).

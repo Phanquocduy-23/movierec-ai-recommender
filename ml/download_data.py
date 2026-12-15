@@ -4,10 +4,7 @@ Chạy:  python ml/download_data.py
 (Nếu không có mạng, tải thủ công ZIP từ grouplens.org và giải nén vào data/raw/ml-latest-small)
 """
 import json
-import shutil
-import ssl
 import sys
-import urllib.error
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -28,12 +25,7 @@ def main():
     zip_path = RAW / "ml-latest-small.zip"
     if not zip_path.exists():
         print(f"Đang tải {URL} ...")
-        try:
-            urllib.request.urlretrieve(URL, zip_path)
-        except urllib.error.URLError:
-            ctx = ssl._create_unverified_context()
-            with urllib.request.urlopen(URL, context=ctx) as resp, open(zip_path, "wb") as out_f:
-                shutil.copyfileobj(resp, out_f)
+        urllib.request.urlretrieve(URL, zip_path)
     with zipfile.ZipFile(zip_path) as z:
         z.extractall(RAW)
     manifest = {

@@ -1,12 +1,9 @@
 """Kiểm thử rủi ro thực tế (Bước 20) - chạy: cd backend && pytest -q"""
-import importlib.util
 import time
 
 import pytest
 
 from conftest import login, register
-
-HAS_SURPRISE = importlib.util.find_spec("surprise") is not None
 
 
 def test_health(client):
@@ -185,4 +182,3 @@ def test_admin_telemetry_and_review_moderation(client):
     assert del_res.status_code == 204
     recent_after = client.get("/api/admin/recent-reviews", headers=admin).json()
     assert not any(r["id"] == target["id"] for r in recent_after)
-

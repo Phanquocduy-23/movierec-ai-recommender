@@ -1,0 +1,7 @@
+# SHA-256 for the published split is based on Windows CSV newlines.
+data/processed/train.csv text eol=crlf
+data/processed/val.csv text eol=crlf
+data/processed/test.csv text eol=crlf
+run_web.bat text eol=crlf
+
+push_github.bat text eol=crlf

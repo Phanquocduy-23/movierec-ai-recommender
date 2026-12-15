@@ -25,13 +25,13 @@ from recsys.data import to_uir  # noqa: E402
 from recsys.metrics import catalog_coverage, mae, precision_recall_at_k, rmse  # noqa: E402
 
 
-def main():
+def main(proc_dir=None, base_dir=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
     raw_dir = ROOT / "data" / "raw" / "ml-latest-small"
-    proc_dir = ROOT / "data" / "processed"
-    base_dir = ROOT / "artifacts" / "baseline"
+    proc_dir = proc_dir or ROOT / "data" / "processed"
+    base_dir = base_dir or ROOT / "artifacts" / "baseline"
     base_dir.mkdir(parents=True, exist_ok=True)
 
     movies = pd.read_csv(raw_dir / "movies.csv")
@@ -130,8 +130,9 @@ def main():
     base_res_df = pd.DataFrame(rows)
     base_res_df.to_csv(base_dir / "baseline_grid_results.csv", index=False)
 
-    # Top 20 phim Baseline (m=10)
-    best_base = PopularityRecommender(m=10).fit(trval)
+    validation = base_res_df.query("split == 'validation'")
+    best_m = int(validation.loc[validation["rmse"].idxmin(), "m"])
+    best_base = PopularityRecommender(m=best_m).fit(trval)
     top20_ids = best_base.recommend(n=20)
     movie_map = movies.set_index("movieId")[["title", "genres"]].to_dict("index")
     top20_rows = []
@@ -149,7 +150,7 @@ def main():
     top20_df.to_csv(base_dir / "baseline_top20_movies.csv", index=False)
 
     # Báo cáo Markdown cho G2.3
-    test_m10 = base_res_df[(base_res_df["split"] == "test") & (base_res_df["m"] == 10)].iloc[0]
+    test_best = base_res_df[(base_res_df["split"] == "test") & (base_res_df["m"] == best_m)].iloc[0]
     report_md = f"""# Báo Cáo G2.3: Trích Xuất Đặc Trưng (Feature Engineering / Embedding) & Mô Hình Baseline
 
 ## 1. Trích xuất đặc trưng (Feature Engineering & Latent Embedding)
@@ -173,10 +174,10 @@ với trung bình toàn cục $C = {global_mean:.4f}$.
         )
 
     report_md += f"""
-## 3. Nhận xét Kết quả Baseline (`m = 10` trên tập Test)
-- **Sai số dự đoán điểm:** `RMSE = {test_m10['rmse']:.4f}`, `MAE = {test_m10['mae']:.4f}`.
-- **Chất lượng xếp hạng Top-10:** `Precision@10 = {test_m10['precision@10']:.4f}`, `Recall@10 = {test_m10['recall@10']:.4f}`.
-- **Giới hạn của Baseline:** Độ phủ danh mục thấp (`Coverage = {test_m10['coverage']*100:.2f}%`) do mô hình không cá nhân hóa theo lịch sử riêng của từng người dùng. Đây là mốc tham chiếu chuẩn (benchmark) để đối sánh với các mô hình Lọc cộng tác (`User-based KNN`, `Item-based KNN`, `Biased SVD`) ở Giai đoạn 3 (`G3.1` & `G3.2`).
+## 3. Nhận xét Kết quả Baseline (`m = {best_m}` trên tập Test)
+- **Sai số dự đoán điểm:** `RMSE = {test_best['rmse']:.4f}`, `MAE = {test_best['mae']:.4f}`.
+- **Chất lượng xếp hạng Top-10:** `Precision@10 = {test_best['precision@10']:.4f}`, `Recall@10 = {test_best['recall@10']:.4f}`.
+- **Giới hạn của Baseline:** Độ phủ danh mục thấp (`Coverage = {test_best['coverage']*100:.2f}%`) do mô hình không cá nhân hóa theo lịch sử riêng của từng người dùng. Đây là mốc tham chiếu chuẩn (benchmark) để đối sánh với các mô hình Lọc cộng tác (`User-based KNN`, `Item-based KNN`, `Biased SVD`) ở Giai đoạn 3 (`G3.1` & `G3.2`).
 """
     (base_dir / "baseline_report.md").write_text(report_md, encoding="utf-8")
     print("Hoàn tất trích xuất đặc trưng và đánh giá mô hình Baseline (G2.3).")

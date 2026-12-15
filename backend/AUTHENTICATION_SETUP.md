@@ -18,12 +18,12 @@ Tài liệu này mô tả cơ chế xác thực JWT, mã hóa mật khẩu Bcryp
 
 ## 2. Cơ chế Chuyển Pha Gợi Ý Theo Trạng Thái Tài Khoản (`3-Stage Adaptive Routing`)
 
-Hệ thống kết hợp trạng thái xác thực và độ dày lịch sử đánh giá của tài khoản (`users.id` & `users.ratings_updated_at`) để điều phối thuật toán tối ưu:
+Chế độ tự động xét thời điểm cập nhật điểm của tài khoản so với lần huấn luyện gần nhất. Khi mô hình hoạt động, hồ sơ có điểm mới được xử lý bằng Item-KNN.
 
 ```text
-[Khách hoặc User = 0 điểm] ──> Nhánh 1: Popularity Weighted Rating (Cold-start Baseline)
-[User mới chấm 1..4 phim]  ──> Nhánh 2: Item-based KNN (Adjusted Cosine, chấm tức thời từ hồ sơ)
-[User đã chấm >= 5 phim]   ──> Nhánh 3: Biased SVD (Matrix Factorization) hoặc Item-KNN nếu vừa cập nhật điểm mới
+Chưa có mô hình hoặc chưa chấm điểm  → Xếp hạng phổ biến
+Hồ sơ mới hoặc vừa sửa điểm           → Item-KNN khi mô hình đã sẵn sàng
+Hồ sơ đã được học và chưa đổi điểm    → Biased SVD
 ```
 
 ---

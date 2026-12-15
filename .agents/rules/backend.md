@@ -11,7 +11,7 @@ Tài liệu này quy định các nguyên tắc bắt buộc khi phát triển h
   - `recommender.py`: Điều phối gợi ý 3 pha (*Popularity WR* $\rightarrow$ *Item-based KNN* $\rightarrow$ *Biased SVD*), giải thích kết quả AI và ghi nhận nhật ký Telemetry (`recommendation_events`).
   - `training.py`: Huấn luyện bất đồng bộ trong luồng nền, kiểm định gói mô hình (`validate_bundle`), kích hoạt hoặc Rollback phiên bản mô hình.
   - `importer.py`: Kiểm tra chữ ký `SHA-256`, làm sạch dữ liệu MovieLens và nạp vào `dataset_ratings`.
-- **`backend/app/models.py`**: Quản lý 14 bảng chuẩn hóa 3NF theo đúng đặc tả trong `backend/ENTITY_OWNERSHIP.md` và `backend/database/movierec_schema.dbml`.
+- **`backend/app/models.py`**: Quản lý 15 bảng chuẩn hóa 3NF theo đúng đặc tả trong `backend/ENTITY_OWNERSHIP.md` và `backend/database/movierec_schema.dbml`.
 
 ---
 

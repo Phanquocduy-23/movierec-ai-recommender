@@ -31,7 +31,7 @@ def eda(df, movies, fig_dir: Path):
     stats = {
         "n_ratings": int(len(df)), "n_users": int(n_users), "n_movies_rated": int(n_items),
         "n_movies_catalog": int(len(movies)),
-        "sparsity": float(1 - len(df) / (n_users * n_items)),
+        "sparsity": float(1 - len(df) / (n_users * len(movies))),
         "rating_mean": float(df["rating"].mean()), "rating_std": float(df["rating"].std()),
         "rating_distribution": {str(k): int(v) for k, v in df["rating"].value_counts().sort_index().items()},
         "ratings_per_user": per_user.describe().round(2).to_dict(),
@@ -65,13 +65,13 @@ def eda(df, movies, fig_dir: Path):
     return stats
 
 
-def main():
+def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=str(ROOT / "data/raw/ml-latest-small"))
     ap.add_argument("--out", default=str(ROOT / "data/processed"))
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     raw, out = Path(args.raw), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -85,7 +85,7 @@ def main():
 
     split = temporal_split_per_user(clean)
     for name in ["train", "val", "test"]:
-        split[split["split"] == name].drop(columns="split").to_csv(out / f"{name}.csv", index=False)
+        split[split["split"] == name].drop(columns="split").to_csv(out / f"{name}.csv", index=False, lineterminator="\r\n")
 
     # Kiểm tra không chồng lấn cặp (user, movie) giữa các tập
     keys = {s: set(map(tuple, split[split["split"] == s][["userId", "movieId"]].to_numpy()))

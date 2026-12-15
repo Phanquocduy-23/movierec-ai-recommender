@@ -34,7 +34,7 @@ def create_user(db, email, username, password, role="user", full_name=None):
              role_id=role_id)
     db.add(u)
     db.commit()
-    print(f"+ Tạo {role}: {email} / {password}")
+    print(f"+ Đã tạo tài khoản {role}")
     return u
 
 
@@ -65,7 +65,9 @@ def cmd_import(db):
         dv = import_movielens_dir(db, Path(src))
         print(f"+ Đã nhập {dv.n_ratings} đánh giá, {dv.n_movies} phim từ {src}")
     except ValueError as e:
-        print(f"- {e}")
+        if "SHA-256" not in str(e):
+            raise
+        print("Dữ liệu MovieLens đã có trong cơ sở dữ liệu.")
 
 
 def cmd_admin(db):
@@ -76,6 +78,8 @@ def cmd_demo(db):
     a = create_user(db, "action@movierec.local", "demo_action", "Demo@123", full_name="Fan phim hành động")
     r = create_user(db, "romance@movierec.local", "demo_romance", "Demo@123", full_name="Fan phim tình cảm")
     create_user(db, "newbie@movierec.local", "demo_new", "Demo@123", full_name="Người dùng mới (chưa chấm)")
+    if db.scalar(select(Rating.id).where(Rating.user_id.in_([a.id, r.id])).limit(1)):
+        return
     print("  demo_action:", rate_genre(db, a, "Action", 5.0, 8) + rate_genre(db, a, "Sci-Fi", 4.5, 8)
           + rate_genre(db, a, "Romance", 1.5, 4), "điểm")
     print("  demo_romance:", rate_genre(db, r, "Romance", 5.0, 8) + rate_genre(db, r, "Drama", 4.5, 6)
@@ -91,6 +95,8 @@ def cmd_train(db):
     run_training(run.id)
     db.expire_all()
     run = db.get(TrainingRun, run.id)
+    if run.status != "succeeded":
+        raise RuntimeError(run.message)
     print(f"{'+' if run.status == 'succeeded' else '-'} {run.status}: {run.message}")
 
 

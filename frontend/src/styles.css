@@ -2090,3 +2090,23 @@ label.inline {
     scroll-behavior: auto !important;
   }
 }
+
+.experiment-table { max-width: 100%; overflow-x: auto; font-variant-numeric: tabular-nums; }
+.experiment-table td code { overflow-wrap: anywhere; }
+
+.admin-main, .admin-main .two-col > *, .admin-main .filters label { min-width: 0; }
+.admin-main .filters select { max-width: 100%; }
+.admin-main .two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.admin-main .small { overflow-wrap: anywhere; }
+
+@media (max-width: 620px) {
+  .navbar { padding-inline: 10px; gap: 4px; }
+  .nav-right { gap: 4px; }
+  .nav-right .user-chip span, .nav-right button[title] > span { display: none; }
+  .nav-right .btn, .nav-right .user-chip { padding-inline: 6px; }
+  .admin-main h1 { font-size: 23px; }
+  .admin-main .filters label { flex-direction: column; align-items: stretch !important; }
+  .admin-main .two-col { grid-template-columns: minmax(0,1fr); }
+  .admin-side { padding: 6px; gap: 2px; }
+  .admin-side a { padding-inline: 8px; }
+}

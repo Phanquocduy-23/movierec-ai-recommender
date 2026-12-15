@@ -231,7 +231,7 @@ erDiagram
   MOVIES ||--o{ WATCHLIST_ITEMS : "nằm trong"
   MOVIES ||--o| MOVIE_LINKS : "ánh xạ IMDb/TMDB"
   MOVIES ||--o{ MOVIE_GENRES : "thuộc"
-  GENRES ||--o{ MOVIE_GENRES : "분 loại"
+  GENRES ||--o{ MOVIE_GENRES : "phân loại"
 
   DATASET_VERSIONS ||--o{ DATASET_RATINGS : "chứa"
   DATASET_VERSIONS ||--o{ IMPORT_JOBS : "tạo bởi"
@@ -327,7 +327,7 @@ erDiagram
 ### 5.2. Chứng minh Chuẩn hóa CSDL (1NF → 2NF → 3NF)
 1. **Dạng chuẩn 1 (1NF):**
    - Trong file gốc `movies.csv` của MovieLens, cột `genres` lưu chuỗi đa trị dạng `"Action|Adventure|Sci-Fi"`.
-   - Khi đưa vào PostgreSQL, thuộc tính đa trị này được tách thành bảng `genres(id, name)` và bảng liên kết nhiều–nhiều `movie_genres(movie_id, genre_id)`. Mọi thuộc tính trong tất cả 14 bảng đều nguyên tố (atomic) $\Rightarrow$ **Đạt 1NF**.
+   - Khi đưa vào PostgreSQL, thuộc tính đa trị này được tách thành bảng `genres(id, name)` và bảng liên kết nhiều–nhiều `movie_genres(movie_id, genre_id)`. Mọi thuộc tính trong tất cả 15 bảng đều nguyên tố (atomic) $\Rightarrow$ **Đạt 1NF**.
 2. **Dạng chuẩn 2 (2NF):**
    - Bảng có khóa chính ghép là `movie_genres(movie_id, genre_id)` không có thuộc tính phi khóa nào phụ thuộc bộ phận vào một phần khóa chính. Tên thể loại nằm ở `genres`, tiêu đề phim nằm ở `movies`.
    - Các bảng `ratings`, `watchlist_items`, `dataset_ratings` có khóa chính đơn `id` và ràng buộc duy nhất `UNIQUE(user_id, movie_id)` $\Rightarrow$ **Đạt 2NF**.

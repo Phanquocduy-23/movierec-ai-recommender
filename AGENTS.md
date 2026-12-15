@@ -12,7 +12,7 @@ movie-recommender/
 │   └── rules/
 │       ├── backend.md        # Quy chuẩn kiến trúc FastAPI, SQLAlchemy 2.0 & RecSys AI
 │       └── frontend.md       # Quy chuẩn giao diện unslop (Warm Graphite & Projector Amber)
-├── backend/                  # FastAPI, SQLAlchemy 2.0, 14 bảng chuẩn hóa 3NF, 18/18 Pytest
+├── backend/                  # FastAPI, SQLAlchemy 2.0, 15 bảng chuẩn hóa 3NF, Kiểm thử Pytest
 │   ├── database/             # movierec_schema.dbml (dbdiagram.io) & schema_movierec.sql
 │   ├── AUTHENTICATION_SETUP.md
 │   └── ENTITY_OWNERSHIP.md
@@ -44,5 +44,5 @@ Mọi thay đổi mã nguồn trong dự án phải tuân thủ nghiêm ngặt 2
 2. **Bước 2 — Triển khai Backend & AI:** Đảm bảo không khóa luồng phục vụ chính khi huấn luyện mô hình (`BackgroundTasks`), kiểm tra tính hợp lệ (`validate_bundle`) trước khi kích hoạt mô hình mới.
 3. **Bước 3 — Triển khai Frontend:** Không dùng gradient tím/neon, không dùng emoji trang trí làm icon UI, mọi số liệu thống kê và điểm dự đoán $\hat{r}_{u,i}$ bắt buộc dùng font `JetBrains Mono` (`tabular-nums`).
 4. **Bước 4 — Kiểm định Tự động:**
-   - Backend: `pytest -v` (đảm bảo `18/18 passed`).
+   - Backend: `pytest -v`.
    - Frontend: `npm run build` (`vite build` `0 errors`).

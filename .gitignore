@@ -23,3 +23,16 @@ data/raw/*.zip
 data/uploads/
 backups/*.sql
 backups/*.dump
+
+# Private notes and per-run outputs. Keep the original published benchmark.
+docs/BAN_GIAO_*.md
+docs/LICH_SU_CHAT_*.md
+artifacts/experiments/*
+!artifacts/experiments/20261109-224136/
+artifacts/models/v*/
+.ipynb_checkpoints/
+~$*.docx
+
+artifacts/notebooks/
+
+/exports/

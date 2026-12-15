@@ -140,7 +140,7 @@ def build_weekly_report() -> Path:
     body.append(_p("Theo Sarwar và cộng sự (2001), mỗi mục trong đề tài là một bộ phim. Để giảm ảnh hưởng từ sự khác biệt trong cách cho điểm giữa các người dùng, điểm đánh giá của mỗi người dùng được trừ đi mức điểm trung bình của chính người dùng đó trước khi tính độ tương đồng Cosine giữa hai bộ phim (Adjusted Cosine). Mô hình chọn k bộ phim tương đồng nhất mà người dùng đã chấm để ước lượng mức độ phù hợp của bộ phim chưa xem."))
 
     body.append(_h2("1.3. Phân rã ma trận SVD"))
-    body.append(_p("Theo Koren, Bell và Volinsky (2009), phương pháp phân rã ma trận biểu diễn người dùng và bộ phim bằng các vector đặc trưng tiềm ẩn học từ dữ liệu đánh giá. Điểm dự đoán được tính theo công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng, b_i là độ lệch của phim, p_u và q_i là hai vector đặc trưng tiềm ẩn được huấn luyện bằng thuật toán tối ưu có điều chuẩn trong thư viện Scikit-surprise."))
+    body.append(_p("Theo Koren, Bell và Volinsky (2009), phương pháp phân rã ma trận biểu diễn người dùng và bộ phim bằng các vector đặc trưng tiềm ẩn học từ dữ liệu đánh giá. Điểm dự đoán được tính theo công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng, b_i là độ lệch của phim, p_u và q_i là hai vector đặc trưng tiềm ẩn được ước lượng bằng cách phân rã ma trận phần dư với hàm svds của SciPy."))
 
     body.append(_h2("1.4. Các chỉ số đánh giá thực nghiệm"))
     body.append(_bullet("RMSE và MAE: Đánh giá sai số dự đoán điểm của KNN theo phim, SVD và phương pháp theo độ phổ biến trên các bản ghi của tập kiểm tra."))

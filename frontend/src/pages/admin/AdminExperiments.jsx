@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../../api'
+import { api, assetUrl } from '../../api'
 import { ErrorBox, Loading, METHOD_LABEL } from '../../components/ui'
 
 export default function AdminExperiments() {
@@ -20,7 +20,7 @@ export default function AdminExperiments() {
     <div>
       <h1>Kết quả thực nghiệm & Đánh giá mô hình</h1>
       <p className="muted">
-        Đánh giá độc lập theo giao thức chia tập theo thời gian từng người dùng (70% Train / 15% Validation / 15% Test). Chọn siêu tham số trên Validation, sau đó huấn luyện lại trên Train+Val và đo trên Test đúng một lần.
+        Đánh giá độc lập theo giao thức chia tập theo thời gian từng người dùng (70% Train / 15% Validation / 15% Test). Chọn siêu tham số trên Validation, sau đó huấn luyện lại trên Train+Val và đánh giá trên Test. Chế độ nhanh chỉ thử cấu hình đầu tiên của từng thuật toán.
       </p>
 
       {runs.length === 0 ? (
@@ -69,8 +69,8 @@ python ml/train_evaluate.py`}
               </div>
 
               <div className="section">
-                <h2>Bảng so sánh trên tập Test</h2>
-                <table className="table">
+                <h2>Kết quả trên tập kiểm tra</h2>
+                <div className="experiment-table"><table className="table">
                   <thead>
                     <tr>
                       <th>Phương pháp</th>
@@ -99,7 +99,7 @@ python ml/train_evaluate.py`}
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
                 <p className="muted small">
                   Ghi chú: Nhãn thích được định nghĩa là đánh giá thật trong tập Test ≥ 4.0. Người dùng không có phim thích trong tập giữ lại được loại khỏi trung bình Recall@10.
                 </p>
@@ -107,8 +107,8 @@ python ml/train_evaluate.py`}
 
               {current.before_after_optimization?.length > 0 && (
                 <div className="section">
-                  <h2>Bảng so sánh kết quả Trước & Sau tối ưu siêu tham số (G3.2 — GridSearch & Regularization)</h2>
-                  <table className="table">
+                  <h2>So sánh trước và sau tối ưu siêu tham số</h2>
+                  <div className="experiment-table"><table className="table">
                     <thead>
                       <tr>
                         <th>Phương pháp</th>
@@ -129,20 +129,20 @@ python ml/train_evaluate.py`}
                           <td><code className="small">{r.params_after}</code></td>
                           <td className="mono">{Number(r.rmse_before).toFixed(4)}</td>
                           <td className="mono"><b>{Number(r.rmse_after).toFixed(4)}</b></td>
-                          <td className="mono">+{Number(r.rmse_improvement_pct).toFixed(2)}%</td>
+                          <td className="mono">{Number(r.rmse_improvement_pct) > 0 ? '+' : ''}{Number(r.rmse_improvement_pct).toFixed(2)}%</td>
                           <td className="mono">{Number(r.overfit_gap_before).toFixed(4)}</td>
                           <td className="mono"><b>{Number(r.overfit_gap_after).toFixed(4)}</b></td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </table></div>
                 </div>
               )}
 
               {current.cv_results?.length > 0 && (
                 <div className="section">
-                  <h2>Kiểm định K-Fold Cross-Validation chống Overfitting (3-Fold CV)</h2>
-                  <table className="table">
+                  <h2>Kiểm định chéo 3 phần</h2>
+                  <div className="experiment-table"><table className="table">
                     <thead>
                       <tr>
                         <th>Phương pháp</th>
@@ -167,17 +167,17 @@ python ml/train_evaluate.py`}
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </table></div>
                 </div>
               )}
 
               {current.figures?.length > 0 && (
                 <div className="section">
-                  <h2>Biểu đồ trực quan hóa (Matplotlib)</h2>
+                  <h2>Biểu đồ thực nghiệm</h2>
                   <div className="fig-grid">
                     {current.figures.map(src => (
                       <div key={src} className="card fig-card">
-                        <img src={src} alt={src} style={{ width: '100%', borderRadius: 8 }} />
+                        <img src={assetUrl(src)} alt={'Biểu đồ thực nghiệm ' + src.split('/').pop()} style={{ width: '100%', borderRadius: 8 }} />
                         <div className="muted small" style={{ marginTop: 6 }}>{src.split('/').pop()}</div>
                       </div>
                     ))}

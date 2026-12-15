@@ -1,20 +1,39 @@
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-SQLAlchemy==2.0.36
-psycopg2-binary==2.9.10
-alembic==1.14.0
-pydantic==2.10.4
-pydantic-settings==2.7.1
-email-validator==2.2.0
-python-multipart==0.0.20
-PyJWT==2.10.1
-bcrypt==4.2.1
-numpy==1.26.4
-pandas==2.2.3
-scipy==1.13.1
-scikit-learn==1.5.2
-scikit-surprise==1.1.4
-matplotlib==3.9.4
-joblib==1.4.2
-pytest==8.3.4
+# Python 3.11 for CI/Docker, 3.14 for the report environment.
+python-dotenv>=1.0,<2
+fastapi==0.115.6 ; python_version < "3.14"
+fastapi==0.162.2 ; python_version >= "3.14"
+uvicorn[standard]==0.34.0 ; python_version < "3.14"
+uvicorn[standard]==0.54.0 ; python_version >= "3.14"
+SQLAlchemy==2.0.36 ; python_version < "3.14"
+SQLAlchemy==2.1.8 ; python_version >= "3.14"
+psycopg2-binary==2.9.10 ; python_version < "3.14"
+psycopg2-binary==2.9.13 ; python_version >= "3.14"
+alembic==1.14.0 ; python_version < "3.14"
+alembic==1.20.1 ; python_version >= "3.14"
+pydantic==2.10.4 ; python_version < "3.14"
+pydantic==2.14.3 ; python_version >= "3.14"
+pydantic-settings==2.7.1 ; python_version < "3.14"
+pydantic-settings==2.16.2 ; python_version >= "3.14"
+email-validator==2.2.0 ; python_version < "3.14"
+email-validator==2.3.0 ; python_version >= "3.14"
+python-multipart==0.0.20 ; python_version < "3.14"
+python-multipart==0.0.33 ; python_version >= "3.14"
+PyJWT==2.10.1 ; python_version < "3.14"
+PyJWT==2.15.1 ; python_version >= "3.14"
+bcrypt==4.2.1 ; python_version < "3.14"
+bcrypt==5.0.0 ; python_version >= "3.14"
+numpy==1.26.4 ; python_version < "3.14"
+numpy==2.5.3 ; python_version >= "3.14"
+pandas==2.2.3 ; python_version < "3.14"
+pandas==3.0.5 ; python_version >= "3.14"
+scipy==1.13.1 ; python_version < "3.14"
+scipy==1.18.1 ; python_version >= "3.14"
+scikit-learn==1.5.2 ; python_version < "3.14"
+scikit-learn==1.9.1 ; python_version >= "3.14"
+matplotlib==3.9.4 ; python_version < "3.14"
+matplotlib==3.11.2 ; python_version >= "3.14"
+joblib==1.4.2 ; python_version < "3.14"
+joblib==1.6.0 ; python_version >= "3.14"
+pytest==8.3.4 ; python_version < "3.14"
+pytest==9.2.0 ; python_version >= "3.14"
 httpx==0.28.1

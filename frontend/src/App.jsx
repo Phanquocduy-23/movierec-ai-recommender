@@ -39,10 +39,10 @@ function NotificationDropdown() {
   useEffect(() => {
     const baseNotifs = [
       {
-        id: 'cv-benchmark',
-        tag: 'SVD · 0.8721',
-        title: 'Mô hình Biased SVD đạt RMSE 0.8721 trên tập Test',
-        desc: 'Kiểm định 3-Fold Cross-Validation hoàn tất (0.8787 ± 0.0014), giảm 56.7% độ lệch Overfitting.',
+        id: 'offline-report-20261128',
+        tag: 'SVD · Chương 5',
+        title: 'Biased SVD đạt RMSE 0,8721 trên tập kiểm tra',
+        desc: 'Thực nghiệm MovieLens ngày 28/11/2026. RMSE kiểm định chéo 3 phần là 0,8585 ± 0,0027.',
         to: isAdmin ? '/admin/experiments' : '/recommendations',
         time: 'Hệ thống AI',
       },
@@ -50,7 +50,7 @@ function NotificationDropdown() {
         id: 'feature-eng',
         tag: 'G2.3 · 9.742 phim',
         title: 'Đã đồng bộ ma trận đặc trưng 19 thể loại & Latent Embedding',
-        desc: 'Không gian nhúng nhân tố ẩn P (610×25) và Q (8983×25) sẵn sàng phục vụ gợi ý thời gian thực.',
+        desc: 'Các đặc trưng mô tả thể loại, năm phát hành và lịch sử chấm điểm trong MovieLens.',
         to: '/movies',
         time: 'Kho lưu trữ',
       },
@@ -62,7 +62,7 @@ function NotificationDropdown() {
           id: 'guest-coldstart',
           tag: 'WR · Baseline',
           title: 'Đang phục vụ gợi ý theo nhánh Popularity Weighted Rating',
-          desc: 'Đăng nhập và chấm điểm từ 1–5 bộ phim để kích hoạt Lọc cộng tác Item-KNN và Biased SVD.',
+          desc: 'Đăng nhập và chấm điểm phim để nhận gợi ý theo sở thích khi mô hình hoạt động.',
           to: '/login',
           time: 'Điều phối 3 pha',
         },
@@ -351,7 +351,7 @@ function Navbar({ theme, onToggleTheme }) {
         </button>
         {user ? (
           <>
-            <NavLink to="/profile" className="user-chip">
+            <NavLink to="/profile" className="user-chip" aria-label="Hồ sơ của tôi">
               <Icon name="user" size={14} />
               <span>{user.username}</span>
               {isAdmin && <span className="role-pill">Admin</span>}

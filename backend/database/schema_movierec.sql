@@ -1,5 +1,5 @@
 -- ======================================================================================
--- MovieRec AI Platform — Core PostgreSQL DDL Schema (14 Normalized 3NF Tables)
+-- MovieRec AI Platform — Core PostgreSQL DDL Schema (15 Normalized 3NF Tables)
 -- Sinh viên thực hiện: Phan Quốc Duy | MSSV: 235019 | Lớp: DH23TIN05
 -- Giảng viên hướng dẫn: ThS. Võ Văn Phúc
 -- ======================================================================================

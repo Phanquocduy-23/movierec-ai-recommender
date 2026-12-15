@@ -3,7 +3,7 @@
 // Sinh viên thực hiện: Phan Quốc Duy | MSSV: 235019 | Lớp: DH23TIN05
 // Giảng viên hướng dẫn: ThS. Võ Văn Phúc
 // Database Engine: PostgreSQL 16+ / SQLite 3 (SQLAlchemy 2.0 ORM)
-// Kiến trúc chuẩn hóa 3NF: 14 bảng chia thành 6 phân hệ nghiệp vụ,
+// Kiến trúc chuẩn hóa 3NF: 15 bảng chia thành 6 phân hệ nghiệp vụ,
 // tách biệt hoàn toàn không gian định danh người dùng MovieLens ("ml:<id>") và Web ("web:<id>").
 // ======================================================================================
 
@@ -12,7 +12,7 @@ Project MovieRec {
   Note: '''
     # Hệ thống Gợi ý Phim Cá nhân hóa Ứng dụng Trí tuệ Nhân tạo (MovieRec)
     Đề tài Đồ án Cơ sở 2 — Phan Quốc Duy (235019 - DH23TIN05)
-    Bao gồm 14 bảng chuẩn hóa 3NF chia thành 6 phân hệ chính:
+    Bao gồm 15 bảng chuẩn hóa 3NF chia thành 6 phân hệ chính:
     1. Authentication & Accounts (roles, users)
     2. Movie Catalog & Metadata (genres, movies, movie_genres, movie_links)
     3. User Interactions & Library (ratings, watchlist_items)

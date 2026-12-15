@@ -3,13 +3,12 @@ import { api } from '../../api'
 import { ErrorBox, Loading } from '../../components/ui'
 
 const DEFAULT_PARAMS = {
-  svd_factors: 50,
+  svd_factors: 15,
   svd_epochs: 20,
-  svd_lr: 0.005,
   svd_reg: 0.02,
-  knn_k: 40,
-  knn_shrink: 0.0,
-  pop_m: 10,
+  knn_k: 60,
+  knn_shrink: 2.0,
+  pop_m: 5,
   auto_activate: true,
 }
 
@@ -41,7 +40,6 @@ export default function AdminModels() {
       const body = {
         svd_factors: Number(form.svd_factors),
         svd_epochs: Number(form.svd_epochs),
-        svd_lr: Number(form.svd_lr),
         svd_reg: Number(form.svd_reg),
         knn_k: Number(form.knn_k),
         knn_shrink: Number(form.knn_shrink),
@@ -85,12 +83,8 @@ export default function AdminModels() {
           <input type="number" min={5} max={300} value={form.svd_factors} onChange={num('svd_factors')} />
         </label>
         <label>
-          SVD - Số vòng lặp (n_epochs)
+          SVD - Tham số lặp (n_epochs)
           <input type="number" min={5} max={200} value={form.svd_epochs} onChange={num('svd_epochs')} />
-        </label>
-        <label>
-          SVD - Tốc độ học (lr_all)
-          <input type="number" step="0.001" min={0.0005} max={0.1} value={form.svd_lr} onChange={num('svd_lr')} />
         </label>
         <label>
           SVD - Điều chuẩn (reg_all)
@@ -158,7 +152,7 @@ export default function AdminModels() {
                   </td>
                   <td className="small">
                     <code>
-                      SVD(f={m.params?.svd_factors ?? 50}, e={m.params?.svd_epochs ?? 20}) · KNN(k={m.params?.knn_k ?? 40})
+                      SVD(f={m.params?.svd_factors ?? '—'}, E={m.params?.svd_epochs ?? '—'}) · KNN(k={m.params?.knn_k ?? '—'})
                     </code>
                   </td>
                   <td className="small">

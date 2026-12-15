@@ -130,7 +130,7 @@ def build_tuan1_report() -> Path:
     body.append(_p("Mỗi đánh giá r(u, i) được chuẩn hóa bằng cách trừ đi điểm trung bình mu_u của người dùng u: r_tilde(u, i) = r(u, i) - mu_u nhằm loại bỏ sự chênh lệch thang chấm dễ hoặc khó giữa các người dùng. Độ tương đồng Adjusted Cosine s_ij giữa hai phim i và j được tính trên tập người dùng cùng chấm cả hai phim. Mô hình chọn k phim láng giềng có độ tương đồng lớn nhất N_k(i) và dự đoán điểm theo công thức: r_hat(u, i) = mu_u + [sum_{j in N_k(i)} s_ij * (r_uj - mu_u)] / [sum_{j in N_k(i)} |s_ij| + shrink]."))
 
     body.append(_h2("3.4. Phân rã ma trận SVD (Matrix Factorization)"))
-    body.append(_p("Mô hình SVD trong Scikit-surprise xấp xỉ điểm đánh giá bằng công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng u, b_i là độ lệch của phim i, và p_u, q_i thuộc R^f là hai vector nhân tố tiềm ẩn biểu diễn sở thích ẩn của người dùng và đặc trưng ẩn của bộ phim. Các tham số được học bằng thuật toán Stochastic Gradient Descent (SGD) có điều chuẩn L2."))
+    body.append(_p("Mô hình Biased SVD xấp xỉ điểm đánh giá bằng công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng u, b_i là độ lệch của phim i, và p_u, q_i thuộc R^f là hai vector nhân tố tiềm ẩn biểu diễn sở thích ẩn của người dùng và đặc trưng ẩn của bộ phim. Sau khi ước lượng các độ lệch, chương trình dùng hàm svds của SciPy để phân rã ma trận phần dư."))
 
     # Nội dung G1.3 -> Khảo sát nguồn dữ liệu, môi trường & GitHub
     body.append(_h1("4. NỘI DUNG G1.3: KHẢO SÁT NGUỒN DỮ LIỆU, DỰNG MÔI TRƯỜNG & KHO GITHUB"))
@@ -146,7 +146,7 @@ def build_tuan1_report() -> Path:
     ))
 
     body.append(_h2("4.2. Thiết lập môi trường phát triển và kho mã nguồn Git/GitHub"))
-    body.append(_bullet("Môi trường Python & Thực nghiệm AI: Đã cài đặt và cấu hình Python, Pandas, NumPy, SciPy, Scikit-learn, Scikit-surprise, Matplotlib và Jupyter Notebook."))
+    body.append(_bullet("Môi trường Python & Thực nghiệm AI: Đã cài đặt và cấu hình Python, Pandas, NumPy, SciPy, Scikit-learn, Matplotlib và Jupyter Notebook."))
     body.append(_bullet("Môi trường Web & Cơ sở dữ liệu: Đã khởi tạo cấu trúc dự án gồm Backend (FastAPI, SQLAlchemy, Alembic, PostgreSQL, JWT/Bcrypt) và Frontend (ReactJS, HTML, CSS, JavaScript)."))
     body.append(_bullet("Kho mã nguồn Git/GitHub: Đã khởi tạo repository quản lý phiên bản tại địa chỉ https://github.com/Phanquocduy-23/movierec-ai-recommender"))
 

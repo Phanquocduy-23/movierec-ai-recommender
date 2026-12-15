@@ -22,7 +22,7 @@ với trung bình toàn cục $C = 3.5087$.
 | `test` | `25` | `0.9964` | `0.7750` | `0.0409` | `0.0473` | `0.78%` |
 | `test` | `50` | `1.0094` | `0.7869` | `0.0440` | `0.0531` | `0.84%` |
 
-## 3. Nhận xét Kết quả Baseline (`m = 10` trên tập Test)
-- **Sai số dự đoán điểm:** `RMSE = 0.9816`, `MAE = 0.7614`.
-- **Chất lượng xếp hạng Top-10:** `Precision@10 = 0.0326`, `Recall@10 = 0.0372`.
-- **Giới hạn của Baseline:** Độ phủ danh mục thấp (`Coverage = 0.65%`) do mô hình không cá nhân hóa theo lịch sử riêng của từng người dùng. Đây là mốc tham chiếu chuẩn (benchmark) để đối sánh với các mô hình Lọc cộng tác (`User-based KNN`, `Item-based KNN`, `Biased SVD`) ở Giai đoạn 3 (`G3.1` & `G3.2`).
+## 3. Nhận xét Kết quả Baseline (`m = 5` trên tập Test)
+- **Sai số dự đoán điểm:** `RMSE = 0.9743`, `MAE = 0.7545`.
+- **Chất lượng xếp hạng Top-10:** `Precision@10 = 0.0191`, `Recall@10 = 0.0214`.
+- **Giới hạn của Baseline:** Độ phủ danh mục thấp (`Coverage = 0.43%`) do mô hình không cá nhân hóa theo lịch sử riêng của từng người dùng. Đây là mốc tham chiếu chuẩn (benchmark) để đối sánh với các mô hình Lọc cộng tác (`User-based KNN`, `Item-based KNN`, `Biased SVD`) ở Giai đoạn 3 (`G3.1` & `G3.2`).

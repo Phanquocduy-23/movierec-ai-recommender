@@ -20,10 +20,10 @@
 
 ---
 
-## 3. Yêu cầu chi tiết của đề tài (20 yêu cầu — Đã hoàn thành 20/20 trong đồ án)
+## 3. Yêu cầu chi tiết của đề tài
 1. **Khảo sát & phân tích yêu cầu:** Khảo sát các nền tảng tra cứu/xem phim trực tuyến và phân tích bài toán gợi ý phim cá nhân hóa cho 3 tác nhân (Khách truy cập, Người dùng, Quản trị viên).
 2. **Thiết kế kiến trúc tổng thể:** Thiết kế kiến trúc 3 tầng (*ReactJS Frontend – FastAPI Backend & RecSys AI Service – PostgreSQL Database*).
-3. **Thiết kế Cơ sở dữ liệu quan hệ:** Thiết kế và chuẩn hóa 14 bảng CSDL đạt chuẩn 3NF (theo quy trình `CDM` $\rightarrow$ `LDM` $\rightarrow$ `PDM` & `Alembic Migration`), tách biệt dữ liệu MovieLens gốc (`ml:<id>`) và tài khoản thực trên web (`web:<id>`).
+3. **Thiết kế Cơ sở dữ liệu quan hệ:** Thiết kế và chuẩn hóa 15 bảng CSDL đạt chuẩn 3NF (theo quy trình `CDM` $\rightarrow$ `LDM` $\rightarrow$ `PDM` & `Alembic Migration`), tách biệt dữ liệu MovieLens gốc (`ml:<id>`) và tài khoản thực trên web (`web:<id>`).
 4. **Xây dựng hệ thống xác thực & phân quyền:** Đăng ký, đăng nhập xác thực bằng token **JWT**, băm mật khẩu một chiều bằng **Bcrypt**, phân quyền theo vai trò người dùng (`user`) và quản trị viên (`admin`).
 5. **Quản lý danh mục phim & thể loại (CRUD):** Cho phép Quản trị viên thêm, sửa, ẩn an toàn bộ phim và quản lý 20 thể loại phim chuẩn.
 6. **Quản lý tài khoản người dùng (Form Master–Detail):** Quản lý danh sách người dùng kết hợp tra cứu chi tiết lịch sử chấm điểm và danh sách muốn xem trên cùng giao diện Chính – Phụ.
@@ -34,13 +34,13 @@
 11. **Chuẩn hóa & tiền xử lý dữ liệu MovieLens:** Kiểm tra mã băm toàn vẹn `SHA-256`, làm sạch `100.836` lượt đánh giá trên `9.742` bộ phim và chia tập dữ liệu theo thời gian từng người dùng (`70% Train / 15% Validation / 15% Test`).
 12. **Xây dựng mô hình gợi ý theo độ phổ biến (Popularity Baseline):** Cài đặt công thức Trọng số Bayes kiểu IMDb ($\text{WR}$) làm mốc đối sánh thực nghiệm và phục vụ khách vãng lai chưa có lịch sử chấm điểm.
 13. **Xây dựng mô hình Lọc cộng tác theo phim (Item-based KNN):** Áp dụng độ tương đồng **Adjusted Cosine** (chuẩn hóa độ lệch trung bình người dùng) với `Scikit-learn`, hỗ trợ gợi ý tức thời cho tài khoản mới chấm điểm và sinh lời giải thích *"Vì bạn thích..."*.
-14. **Xây dựng mô hình Phân rã ma trận SVD:** Huấn luyện không gian nhân tố tiềm ẩn bằng `Scikit-surprise` (`SVD`) để dự đoán điểm và xếp hạng chính xác trên ma trận đánh giá có độ thưa `98.30%`.
-15. **Huấn luyện, tinh chỉnh siêu tham số & đánh giá mô hình AI:** Thực hiện Grid Search trên tập Validation và đo lường độc lập trên tập Test bằng `RMSE`, `MAE`, `Precision@10`, `Recall@10` và `Catalog Coverage`.
-16. **Tích hợp bộ điều phối gợi ý 3 nhánh & Phòng thí nghiệm đối sánh:** Tự động điều phối giữa `Popularity` $\rightarrow$ `Item-based KNN` $\rightarrow$ `SVD`; cung cấp màn hình đối sánh trực tiếp 3 mô hình song song và công cụ đối chiếu AI giữa 2 bộ phim (*Double Feature*).
+14. **Biased SVD.** Ước lượng độ lệch của từng người dùng và phim rồi dùng hàm svds của SciPy trên ma trận phần dư.
+15. **Đánh giá.** So sánh trọng số Bayes, User-KNN, Item-KNN và Biased SVD. Chọn tham số trên tập xác thực, kiểm định chéo ba phần và đánh giá trên tập kiểm tra.
+16. **Gợi ý tự động.** Dùng độ phổ biến khi chưa có điểm, Item-KNN khi có điểm mới và Biased SVD khi mô hình đã học hồ sơ hiện tại.
 17. **Quản lý vòng đời mô hình & huấn luyện nền:** Cho phép Quản trị viên kích hoạt huấn luyện lại mô hình bất đồng bộ (`BackgroundTasks`), tự động kiểm định đầu ra (`validate_bundle`) và hỗ trợ khôi phục (**Rollback**) phiên bản mô hình.
 18. **Trực quan hóa dữ liệu & Dashboard thống kê:** Vẽ biểu đồ thực nghiệm bằng `Matplotlib` và hiển thị biểu đồ thống kê hệ thống, biểu đồ phân tích gu cá nhân trên giao diện Web.
 19. **Ghi log hoạt động AI & xuất báo cáo (Report CSV):** Lưu nhật ký phục vụ gợi ý thời gian thực (`recommendation_events`), kiểm duyệt bình luận và xuất báo cáo CSV (danh mục phim, lịch sử đánh giá, danh sách gợi ý AI).
-20. **Kiểm thử chức năng & đề xuất hướng mở rộng:** Kiểm thử theo phân vùng tương đương, phân tích giá trị biên và bộ **18/18 kịch bản kiểm thử tự động `pytest`**; đề xuất hướng kết hợp Content-based Filtering.
+20. **Kiểm thử.** Kiểm tra giá trị biên, cách chọn mô hình, phân quyền và các bảng kết quả trên trang quản trị.
 
 ---
 
@@ -49,7 +49,7 @@
 - **Backend:** `Python`, `FastAPI`; giao tiếp qua `RESTful API` (JSON)
 - **Cơ sở dữ liệu & ORM:** `PostgreSQL` (hỗ trợ `SQLite` chạy thử nhanh), `SQLAlchemy 2.0 ORM`, `Alembic Migration`
 - **Bảo mật & Phân quyền:** Xác thực bằng token `JWT (HS256)`, băm mật khẩu `Bcrypt`, phân quyền theo vai trò (`Role-Based Access Control`: `user` / `admin`)
-- **AI & Xử lý dữ liệu:** `Pandas`, `NumPy`, `SciPy`, `Scikit-learn` (`NearestNeighbors`), `Scikit-surprise` (`SVD`)
+- Xử lý dữ liệu và huấn luyện bằng NumPy, pandas và SciPy. Vẽ biểu đồ bằng Matplotlib.
 - **Dữ liệu thực nghiệm:** Bộ dữ liệu chuẩn **MovieLens (`ml-latest-small`)** của GroupLens Research
 - **Trực quan hóa & Quản lý mã nguồn:** `Matplotlib`, `Pytest`, `Docker Compose`, `Git / GitHub`
 
@@ -93,14 +93,14 @@
 ---
 
 ## 9. Tính khả thi
-- **Tính kỹ thuật (Rất cao):** Các công nghệ sử dụng (`ReactJS`, `FastAPI`, `PostgreSQL`, `SQLAlchemy`, `Scikit-learn`, `Scikit-surprise`) đều là chuẩn công nghiệp mã nguồn mở, ổn định, tài liệu phong phú và tương thích tốt.
+- Có thể chạy trên máy cá nhân với Python, Node.js và SQLite hoặc dùng PostgreSQL đã cấp quyền.
 - **Tính dữ liệu (Rất cao):** Bộ dữ liệu **MovieLens** của GroupLens Research là dữ liệu thật, sạch, minh bạch, có sẵn mã ánh xạ `IMDb`/`TMDB` để hiển thị Poster và Trailer thực tế mà không cần thu thập thủ công.
-- **Tính triển khai & kiểm chứng (Đã hoàn thiện 100%):** Hệ thống đã được xây dựng hoàn chỉnh cả thực nghiệm AI lẫn ứng dụng Web, thời gian phản hồi gợi ý $< 100\text{ ms}$ trên máy tính cá nhân và vượt qua **18/18 kịch bản kiểm thử tự động `pytest`**.
+- Các notebook tạo lại dữ liệu đã chia, mô hình và chỉ số từ MovieLens. Mỗi lần chạy có thư mục riêng.
 
 ---
 
 ## 10. Điểm mạnh của đề tài
-- ✔ **Kết hợp trọn vẹn Web Full-Stack + AI + Khoa học Dữ liệu:** Không chỉ dừng ở chạy notebook thực nghiệm mà đóng gói thành sản phẩm Web hoàn chỉnh có phân quyền, quản trị mô hình, huấn luyện nền và khôi phục phiên bản (**Rollback**).
-- ✔ **Giải quyết triệt để bài toán thực tế (Cold-Start & Real-time Update):** Nhờ kiến trúc điều phối 3 nhánh (`Popularity` $\rightarrow$ `Item-based KNN` $\rightarrow$ `SVD`), người dùng mới vừa chấm điểm trên web nhận được ngay gợi ý cá nhân hóa tức thời mà không phải chờ huấn luyện lại mô hình SVD.
-- ✔ **AI có khả năng giải thích (Explainable AI):** Mỗi bộ phim gợi ý đều đi kèm lý do minh bạch (*"Vì bạn đã thích bộ phim X, Y"*) và công cụ **Phòng thí nghiệm đối sánh 3 mô hình song song** trực tiếp trên giao diện.
-- ✔ **Độ tin cậy & tính tái lập khoa học cao:** Chia tập dữ liệu theo đúng trình tự thời gian của từng người dùng (chống rò rỉ dữ liệu tương lai), kiểm tra mã băm `SHA-256` và tự động hóa kiểm thử `18/18 test cases`.
+- Có thể đối chiếu các bảng trong báo cáo với tệp kết quả, mô hình và giao diện quản trị.
+- Người mới được gợi ý phim phổ biến và có thể nhận gợi ý theo lịch sử sau khi chấm phim.
+- Item-KNN có thể nêu các phim tương tự mà người dùng đã chấm.
+- Tách dữ liệu theo thời gian cho từng người dùng và kiểm tra các cặp trùng giữa ba tập.

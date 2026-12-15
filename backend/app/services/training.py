@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from recsys.algorithms import ItemKNNRecommender, PopularityRecommender, SVDRecommender
 
 from ..config import settings
+from ..schemas import TrainIn
 from ..database import SessionLocal
 from ..models import DatasetRating, ModelVersion, Movie, Rating, TrainingRun, utcnow
 
@@ -90,17 +91,18 @@ def run_training(run_id: int):
         run = db.get(TrainingRun, run_id)
         run.status, run.started_at = "running", utcnow()
         db.commit()
-        p = run.params or {}
+        p = TrainIn.model_validate(run.params or {}).model_dump(exclude={"auto_activate"})
+        run.params = p
 
         df = load_training_frame(db)
         if len(df) < 100:
             raise ValueError("Chưa đủ dữ liệu đánh giá để huấn luyện (cần nhập MovieLens trước)")
         trained_at = utcnow()
         version = trained_at.strftime("v%Y%m%d-%H%M%S")
-        pop = PopularityRecommender(m=p.get("pop_m", 10)).fit(df)
-        knn = ItemKNNRecommender(k=p.get("knn_k", 40), shrink=p.get("knn_shrink", 0.0)).fit(df)
-        svd = SVDRecommender(n_factors=p.get("svd_factors", 50), n_epochs=p.get("svd_epochs", 20),
-                             lr_all=p.get("svd_lr", 0.005), reg_all=p.get("svd_reg", 0.02)).fit(df)
+        pop = PopularityRecommender(m=p["pop_m"]).fit(df)
+        knn = ItemKNNRecommender(k=p["knn_k"], shrink=p["knn_shrink"]).fit(df)
+        svd = SVDRecommender(n_factors=p["svd_factors"], n_epochs=p["svd_epochs"],
+                             reg_all=p["svd_reg"]).fit(df)
 
         settings.models_dir.mkdir(parents=True, exist_ok=True)
         tmp_dir = settings.models_dir / f"{version}.tmp"

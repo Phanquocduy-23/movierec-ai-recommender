@@ -13,11 +13,12 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..database import get_db
 from ..deps import require_admin
-from ..models import (DatasetRating, DatasetVersion, EvaluationResult, Genre, ImportJob, ModelVersion,
+from ..models import (DatasetRating, DatasetVersion, Genre, ImportJob, ModelVersion,
                       Movie, MovieLink, Rating, RecommendationEvent, Role, TrainingRun, User,
                       WatchlistItem, utcnow, movie_genres)
 from ..schemas import (GenreOut, ImportJobOut, ModelVersionOut, MovieDetail, MovieIn, MovieOut,
                        RatingOut, TrainIn, TrainingRunOut, UserAdminUpdate, UserOut)
+from ..services.experiments import sync_results
 from ..services.importer import default_dataset_dir, extract_upload, run_import_job
 from ..services.training import activate_model, is_training_running, run_training
 
@@ -297,24 +298,18 @@ def experiments(db: Session = Depends(get_db)):
             if not info_path.exists():
                 continue
             info = json.loads(info_path.read_text("utf-8"))
-            for r in info.get("test_results", []):
-                exists = db.scalar(select(EvaluationResult).where(
-                    EvaluationResult.run_id == info["run_id"], EvaluationResult.method == r["method"],
-                    EvaluationResult.split == "test"))
-                if not exists:
-                    db.add(EvaluationResult(
-                        run_id=info["run_id"], method=r["method"], split="test", params=json.loads(r["params"]),
-                        rmse=r["rmse"], mae=r["mae"], precision_at_10=r.get("precision@10"),
-                        recall_at_10=r.get("recall@10"),
-                        extra={k: r.get(k) for k in ("coverage", "n_pairs_eligible", "n_users_ranked")}))
+            sync_results(db, info)
             figs = sorted(p.name for p in (d / "figures").glob("*.png")) if (d / "figures").exists() else []
             runs.append({"run_id": info["run_id"], "quick": info.get("quick"), "chosen": info.get("chosen"),
                          "duration_seconds": info.get("duration_seconds"), "libraries": info.get("libraries"),
                          "split": (info.get("split") or {}).get("split_version"),
                          "results": info.get("test_results", []),
+                         "before_after_optimization": info.get("before_after_optimization") or [],
+                         "cv_results": info.get("cv_results") or [],
                          "figures": [f"/static/experiments/{d.name}/figures/{f}" for f in figs]})
         db.commit()
-    return runs
+    runs.sort(key=lambda r: r["run_id"], reverse=True)
+    return sorted(runs, key=lambda r: bool(r["quick"]))
 
 
 # ---------------------------------------------------------------- Nhật ký gợi ý & Kiểm duyệt bình luận

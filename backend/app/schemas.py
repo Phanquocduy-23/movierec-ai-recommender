@@ -153,13 +153,12 @@ class UserAdminUpdate(BaseModel):
 
 
 class TrainIn(BaseModel):
-    svd_factors: int = Field(50, ge=5, le=300)
+    svd_factors: int = Field(15, ge=5, le=300)
     svd_epochs: int = Field(20, ge=5, le=200)
-    svd_lr: float = Field(0.005, gt=0, le=0.1)
     svd_reg: float = Field(0.02, ge=0, le=1)
-    knn_k: int = Field(40, ge=5, le=200)
-    knn_shrink: float = Field(0.0, ge=0, le=100)
-    pop_m: float = Field(10, ge=0, le=1000)
+    knn_k: int = Field(60, ge=5, le=200)
+    knn_shrink: float = Field(2.0, ge=0, le=100)
+    pop_m: float = Field(5, ge=0, le=1000)
     auto_activate: bool = True
 
 

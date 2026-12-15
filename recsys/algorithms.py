@@ -8,7 +8,7 @@ Quy ước dữ liệu đầu vào: DataFrame có các cột ``user``, ``item``,
 2. ItemKNNRecommender     - lọc cộng tác dựa trên phim (Item-based CF) dùng KNN
                             (scikit-learn NearestNeighbors, độ đo cosine trên điểm đã trừ
                             trung bình người dùng = adjusted cosine).
-3. SVDRecommender         - phân rã ma trận SVD (scikit-surprise).
+3. SVDRecommender         - phân rã ma trận SVD (SciPy svds).
 
 ItemKNN chấm điểm trực tiếp từ một "hồ sơ" {item: rating}, vì vậy dùng được cho cả tài khoản
 web mới chưa có trong mô hình (không cần train lại).
@@ -231,56 +231,28 @@ class ItemKNNRecommender:
 
 
 # ---------------------------------------------------------------------------
-# 3. SVD (scikit-surprise)
+# 3. SVD (SciPy svds)
 # ---------------------------------------------------------------------------
 class SVDRecommender:
-    """Phân rã ma trận: r̂(u,i) = μ + b_u + b_i + p_u·q_i, học bằng SGD trong scikit-surprise.
+    """Ước lượng độ lệch người dùng và phim rồi phân rã ma trận phần dư.
 
-    Sau khi fit, các tham số (μ, b_u, b_i, P, Q) được tách ra mảng NumPy để:
-    - chấm điểm hàng loạt nhanh khi lấy Top-N;
-    - file mô hình phục vụ web không phụ thuộc đối tượng trainset của Surprise.
-    Người dùng không có trong mô hình không có vector p_u -> SVD không cá nhân hóa được cho họ
-    (web sẽ chuyển sang nhánh Item-based hoặc phổ biến).
+    Luôn dùng SciPy như thí nghiệm trong Chương 5, kể cả khi máy có Surprise.
     """
 
     name = "svd"
 
-    def __init__(self, n_factors: int = 50, n_epochs: int = 20, lr_all: float = 0.005,
+    def __init__(self, n_factors: int = 15, n_epochs: int = 20,
                  reg_all: float = 0.02, random_state: int = 42):
         self.n_factors = int(n_factors)
         self.n_epochs = int(n_epochs)
-        self.lr_all = float(lr_all)
         self.reg_all = float(reg_all)
         self.random_state = int(random_state)
 
     def get_params(self):
-        return {"n_factors": self.n_factors, "n_epochs": self.n_epochs, "lr_all": self.lr_all,
+        return {"n_factors": self.n_factors, "n_epochs": self.n_epochs,
                 "reg_all": self.reg_all, "random_state": self.random_state}
 
     def fit(self, df: pd.DataFrame):
-        try:
-            from surprise import SVD, Dataset, Reader
-
-            reader = Reader(rating_scale=(RATING_MIN, RATING_MAX))
-            data = Dataset.load_from_df(df[["user", "item", "rating"]], reader)
-            ts = data.build_full_trainset()
-            algo = SVD(n_factors=self.n_factors, n_epochs=self.n_epochs, lr_all=self.lr_all,
-                       reg_all=self.reg_all, random_state=self.random_state)
-            algo.fit(ts)
-            self.mu = float(ts.global_mean)
-            self.bu, self.bi = np.asarray(algo.bu), np.asarray(algo.bi)
-            self.pu, self.qi = np.asarray(algo.pu), np.asarray(algo.qi)
-            self.user_index = {ts.to_raw_uid(i): i for i in range(ts.n_users)}
-            self.items = np.array([ts.to_raw_iid(i) for i in range(ts.n_items)])
-            self.item_index = {it: i for i, it in enumerate(self.items)}
-            self.backend = "scikit-surprise"
-            return self
-        except ImportError:
-            # Dự phòng khi chạy trên Python 3.13/3.14 Windows chưa có wheel Cython cho scikit-surprise:
-            # huấn luyện cùng công thức Funk-SVD bằng SGD (r̂_ui = μ + b_u + b_i + p_u·q_i).
-            return self._fit_numpy_sgd(df)
-
-    def _fit_numpy_sgd(self, df: pd.DataFrame):
         from scipy.sparse.linalg import svds
 
         rng = np.random.default_rng(self.random_state)
@@ -299,7 +271,7 @@ class SVDRecommender:
         bu = np.zeros(n_u, dtype=np.float64)
         bi = np.zeros(n_i, dtype=np.float64)
 
-        # Ước lượng có điều chuẩn b_u, b_i (tương đương bước bias của Funk-SVD)
+        # Ước lượng có điều chuẩn b_u, b_i
         shrink_b = max(5.0, self.reg_all * 250.0)
         u_cnt = np.bincount(u_idx, minlength=n_u) + shrink_b
         i_cnt = np.bincount(i_idx, minlength=n_i) + shrink_b
@@ -328,7 +300,7 @@ class SVDRecommender:
             self.qi = np.zeros((n_i, 1))
 
         self.bu, self.bi = bu, bi
-        self.backend = "scipy-svds-funk"
+        self.backend = "scipy-svds"
         return self
 
     def has_user(self, user) -> bool:
@@ -466,4 +438,3 @@ class UserKNNRecommender:
         idx = np.where(mask)[0]
         order = idx[np.argsort(-scores[idx], kind="stable")[:n]]
         return [(self.items[j], float(scores[j])) for j in order]
-

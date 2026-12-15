@@ -1,4 +1,4 @@
-# MovieRec Entity Ownership (14 Normalized 3NF Tables)
+# MovieRec Entity Ownership (15 Normalized 3NF Tables)
 
 Tài liệu này quy định phân hệ (module) sở hữu duy nhất đối với từng bảng dữ liệu và thực thể SQLAlchemy 2.0 trong hệ thống **MovieRec** (`backend/app/models.py`).
 

@@ -1,4 +1,4 @@
-"""Initial schema - 14 tables across 6 functional groups.
+"""Initial schema - 15 tables across 6 functional groups.
 
 Revision ID: 0001_initial
 Revises:
