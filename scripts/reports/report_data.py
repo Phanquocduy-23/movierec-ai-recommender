@@ -3,7 +3,7 @@ import csv
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 FULL = DOCS / "Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx"
 SHORT = DOCS / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx"

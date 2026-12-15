@@ -79,13 +79,6 @@ class MovieIn(BaseModel):
     tmdb_id: int | None = None
 
 
-class Page(BaseModel):
-    items: list
-    total: int
-    page: int
-    size: int
-
-
 # ---------------------------------------------------------------- Ratings & watchlist
 class RatingIn(BaseModel):
     score: float

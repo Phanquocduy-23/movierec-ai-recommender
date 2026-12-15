@@ -1,0 +1,21 @@
+# Only the API, shared algorithms and pipeline belong in this image.
+**
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**
+!backend/alembic.ini
+!backend/alembic/
+!backend/alembic/**
+!recsys/
+!recsys/**
+!ml/
+!ml/**
+!scripts/
+!scripts/**
+**/.env*
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/*.db
+**/*.sqlite*

@@ -21,7 +21,13 @@ movie-recommender/
 ├── ml/                       # Pipeline dữ liệu, trích xuất đặc trưng, GridSearch & 3-Fold CV
 ├── notebooks/                # Jupyter Notebooks EDA & Huấn luyện thực nghiệm
 ├── artifacts/                # Kết quả Baseline, GridSearch CV, Biểu đồ & File Model (.pkl)
-└── docs/                     # Báo cáo Đồ án 6 chương, Slide PDF & Báo cáo Tiến độ Tuần 1-6
+├── data/                     # MovieLens gốc, dữ liệu xử lý và hình minh họa
+├── scripts/                  # Cài đặt, kiểm tra notebook và thực nghiệm
+│   └── reports/              # Xuất và kiểm tra báo cáo, sơ đồ, slide
+└── docs/                     # Hai bản Word chính và slide PDF
+    ├── weekly/               # Báo cáo tuần 1–6
+    ├── design/               # Đặc tả, UML và thiết kế CSDL
+    └── defense/              # Demo, ghi chú thuyết trình và đóng gói
 ```
 
 ---

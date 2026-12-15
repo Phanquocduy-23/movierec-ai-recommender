@@ -6,7 +6,7 @@ Tài liệu này mô tả cơ chế xác thực JWT, mã hóa mật khẩu Bcryp
 
 ## 1. Kiến trúc Xác thực & Phân quyền (`JWT + Bcrypt`)
 
-- **Mã hóa mật khẩu:** Sử dụng thuật toán băm `Bcrypt` (`passlib` / `bcrypt`) trong `backend/app/security.py`. Không bao giờ lưu mật khẩu dạng văn bản thuần.
+- **Mã hóa mật khẩu:** Sử dụng thuật toán băm `Bcrypt` (`bcrypt`) trong `backend/app/security.py`. Không bao giờ lưu mật khẩu dạng văn bản thuần.
 - **Cấp phát Access Token (`JWT`):**
   - Khi đăng nhập thành công tại `POST /api/auth/login`, hệ thống phát hành chuỗi JWT ký bằng thuật toán `HS256` với khóa bí mật `JWT_SECRET`.
   - Payload chứa: `sub` (mã `user.id`), `role` (`user` hoặc `admin`), và `exp` (thời hạn hiệu lực).
@@ -37,4 +37,4 @@ Khi chạy `python scripts/setup_and_seed.py`, hệ thống tự động khởi 
 | `admin` | `admin@movierec.local` | `Admin@123` | `admin` | Quản trị hệ thống, nhập dữ liệu MovieLens, huấn luyện & Rollback mô hình |
 | `demo_action` | `action@movierec.local` | `Demo@123` | `user` | Đã chấm 20 phim Action/Sci-Fi $\rightarrow$ Minh họa gợi ý cá nhân hóa bằng **Biased SVD** |
 | `demo_romance` | `romance@movierec.local` | `Demo@123` | `user` | Đã chấm 18 phim Romance/Drama $\rightarrow$ Đối chứng danh sách gợi ý SVD theo gu khác biệt |
-| `demo_new` | `new@movierec.local` | `Demo@123` | `user` | Tài khoản mới `0` lượt chấm $\rightarrow$ Minh họa **Cold-start Fallback** sang Popularity WR |
+| `demo_new` | `newbie@movierec.local` | `Demo@123` | `user` | Tài khoản mới `0` lượt chấm $\rightarrow$ Minh họa **Cold-start Fallback** sang Popularity WR |

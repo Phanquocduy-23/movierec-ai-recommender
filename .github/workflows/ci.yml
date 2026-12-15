@@ -60,7 +60,7 @@ jobs:
             requirements-docs.txt
             requirements-notebooks.txt
       - run: python -m pip install -r requirements-notebooks.txt -r requirements-docs.txt
-      - run: python scripts/generate_qd309_reports.py
+      - run: python scripts/reports/generate_qd309_reports.py
       - run: python scripts/check_notebooks.py
         env:
           OPENBLAS_NUM_THREADS: "2"

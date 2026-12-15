@@ -11,8 +11,8 @@ try:
 except Exception:
     pass
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT_DOCX = ROOT / "docs" / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan2.docx"
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DOCX = ROOT / "docs" / "weekly" / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan2.docx"
 EDA_FIG_DIR = ROOT / "data" / "processed" / "figures"
 
 
@@ -179,16 +179,6 @@ def build_weekly_report() -> Path:
             ["3", "Phân tích, thiết kế hệ thống và cơ sở dữ liệu (Nội dung 3)", "23/11/2026 – 06/12/2026", "Kế hoạch tuần tiếp theo", "Xây dựng sơ đồ Use Case, Activity, Sequence, ERD và lược đồ CSDL PostgreSQL"],
         ],
     ))
-
-    # Chữ ký cuối trang giống Mẫu C1
-    sig_left = "<w:tc>" + _p("", space_after=20) + "</w:tc>"
-    sig_right = (
-        "<w:tc>"
-        + _p("Sinh viên thực hiện", bold=True, size_half_pt=24, align="center", space_after=120)
-        + _p("Phan Quốc Duy", bold=True, size_half_pt=24, align="center", space_after=40)
-        + "</w:tc>"
-    )
-    body.append(f'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tr>{sig_left}{sig_right}</w:tr></w:tbl>')
 
     document_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

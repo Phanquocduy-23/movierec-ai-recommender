@@ -105,7 +105,8 @@ def build(week):
         line(doc, "Nguồn dữ liệu MovieLens Latest Small, GroupLens. Kết quả thực nghiệm của tác giả.", size=11, align=Align.CENTER)
     line(doc, "Sinh viên thực hiện", True, 12, Align.RIGHT, 12)
     line(doc, "Phan Quốc Duy", True, 12, Align.RIGHT)
-    output = DOCS / f"DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan{week}.docx"
+    output = DOCS / "weekly" / f"DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan{week}.docx"
+    output.parent.mkdir(parents=True, exist_ok=True)
     doc.save(output)
     return output
 

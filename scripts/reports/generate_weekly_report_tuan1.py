@@ -15,8 +15,8 @@ try:
 except Exception:
     pass
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT_DOCX = ROOT / "docs" / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan1_GD1.docx"
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DOCX = ROOT / "docs" / "weekly" / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan1_GD1.docx"
 
 
 def _p(text: str, bold: bool = False, italic: bool = False, size_half_pt: int = 26,
@@ -37,10 +37,6 @@ def _h1(text: str) -> str:
 
 def _h2(text: str) -> str:
     return _p(text, bold=True, size_half_pt=28, align="left", color="0F172A", space_after=130)
-
-
-def _h3(text: str) -> str:
-    return _p(text, bold=True, italic=True, size_half_pt=26, align="left", color="1E293B", space_after=100)
 
 
 def _bullet(text: str) -> str:

@@ -8,6 +8,12 @@
 
 [Báo cáo 6 chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) · [Chương 1–2](docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx) · [Slide thuyết trình](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) · [Sản phẩm từng tuần](PROGRESS.md)
 
+## Tìm tài liệu và mã nguồn
+
+- [Báo cáo tuần 1–6](docs/weekly/) · [Đặc tả, UML và CSDL](docs/design/) · [Hướng dẫn demo và đóng gói](docs/defense/) · [Ghi chú thuyết trình](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md)
+- [Giao diện React](frontend/src/) và [API FastAPI](backend/app/) dùng các mô hình do [thư viện gợi ý](recsys/) triển khai. [Quy trình thực nghiệm](ml/) và [notebook](notebooks/) dùng cùng thư viện.
+- [Dữ liệu](data/) và [kết quả tham chiếu](artifacts/) phục vụ kiểm tra Chương 5. Bản chạy web lưu riêng trong `artifacts/models/v*/`. Khi chuyển sang máy khác, chạy bước khởi tạo để đăng ký đường dẫn mô hình trên máy mới.
+
 ## Chạy thử trên Windows
 
 Dùng Python 3.14 và Node.js 20 trở lên. Bản thực nghiệm trong báo cáo dùng Python 3.14.7. Các lệnh PowerShell sau chạy tại thư mục gốc sau khi tải mã nguồn. Bộ dữ liệu đã có sẵn trong repo.
@@ -29,7 +35,19 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-**PostgreSQL.** Chuẩn bị cơ sở dữ liệu và tài khoản riêng có quyền tạo bảng. Đặt `DATABASE_URL` trong môi trường hoặc `backend/.env`. Chạy `python scripts/setup_and_seed.py --database postgresql`. Chương trình không tự tạo tài khoản PostgreSQL. Với Docker Compose, chạy `docker compose up -d --build` rồi `docker compose exec backend python -m app.scripts.seed all` khi PostgreSQL đã sẵn sàng. Môi trường Compose dùng Python 3.11 và Node.js 20.
+**PostgreSQL.** Chuẩn bị cơ sở dữ liệu và tài khoản riêng có quyền tạo bảng. Đặt `DATABASE_URL` trong môi trường hoặc `backend/.env`. Chạy `python scripts/setup_and_seed.py --database postgresql`. Chương trình không tự tạo tài khoản PostgreSQL.
+
+### Chạy bằng Docker Compose
+
+Docker dùng PostgreSQL 16, Python 3.11 và Node.js 20. Lần đầu, tạo tệp `.env` ở thư mục gốc dựa theo [mẫu Docker](.env.example). Lệnh dưới đây tạo hai giá trị ngẫu nhiên và dừng nếu tệp đã tồn tại. Khi đã có `.env`, giữ lại mật khẩu của ổ dữ liệu PostgreSQL hiện tại và bổ sung biến còn thiếu. Tệp `backend/.env` chỉ dùng cho cách chạy trực tiếp.
+
+```sh
+python -c "import secrets; open('.env','x').write('POSTGRES_PASSWORD='+secrets.token_hex(24)+'\nJWT_SECRET='+secrets.token_hex(32)+'\n')"
+docker compose up -d --build --wait
+docker compose exec backend python -m app.scripts.seed all
+```
+
+Mở [trang demo](http://127.0.0.1:5173). Các cổng mặc định trên máy là 5173 cho giao diện, 8000 cho API và 55432 cho PostgreSQL. Nếu trùng cổng, chỉnh các biến trong mẫu rồi chạy lại Compose. Dùng `docker compose down` để dừng và giữ dữ liệu. Các lần chạy sau chỉ cần `docker compose up -d --wait`.
 
 ## Kịch bản demo
 
@@ -43,7 +61,7 @@ npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 Ở chế độ tự động, hồ sơ đã được SVD học và chưa thay đổi sẽ dùng SVD. Khi người dùng thêm hoặc sửa điểm, Item-KNN xử lý hồ sơ mới đến lần huấn luyện kế tiếp. Người chưa chấm hoặc hệ thống chưa phát hành mô hình dùng độ phổ biến. Không có ngưỡng cố định 5 phim.
 
-Web học từ MovieLens cùng điểm của tài khoản demo. Chương 5 đo riêng trên dữ liệu MovieLens đã chia theo thời gian. [Mô tả luồng gợi ý](backend/app/services/recommender.py) · [Hướng dẫn trình diễn](docs/DEMO_AND_DEFENSE_QA.md)
+Web học từ MovieLens cùng điểm của tài khoản demo. Chương 5 đo riêng trên dữ liệu MovieLens đã chia theo thời gian. [Mô tả luồng gợi ý](backend/app/services/recommender.py) · [Hướng dẫn trình diễn](docs/defense/DEMO_AND_DEFENSE_QA.md)
 
 ## Tái lập Chương 5
 
@@ -89,11 +107,13 @@ Biased SVD ước lượng độ lệch người dùng và phim, sau đó dùng 
 python -m pytest backend/tests -q
 npm --prefix frontend run build
 python -m pip install -r requirements-docs.txt
-python scripts/generate_qd309_reports.py
-python scripts/generate_weekly_reports_g23_to_g33.py
-python scripts/generate_slides_pdf.py
+python scripts/reports/generate_qd309_reports.py
+python scripts/reports/generate_weekly_report_tuan1.py
+python scripts/reports/generate_weekly_report_tuan2.py
+python scripts/reports/generate_weekly_reports_g23_to_g33.py
+python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ghi nhận 18 bài gốc. Bộ hiện tại có 22 bài, gồm 4 bài bổ sung về cấu hình, tham số và dữ liệu trên trang quản trị. Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, các bảng 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần và slide cập nhật trực tiếp tệp tương ứng trong `docs/`.
+Bảng 5.5 ghi nhận 18 bài gốc. Bộ hiện tại có 22 bài, gồm 4 bài bổ sung về cấu hình, tham số và dữ liệu trên trang quản trị. Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, các bảng 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 
-Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)
+Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/design/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)

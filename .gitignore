@@ -14,6 +14,8 @@ frontend/dist/
 .env
 backend/.env
 frontend/.env
+.env.*
+!**/.env.example
 
 # Dữ liệu lớn, Database cục bộ (tái tạo bằng script)
 *.db

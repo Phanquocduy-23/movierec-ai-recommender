@@ -2,7 +2,7 @@
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 export const assetUrl = path => BASE + path
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status }
 }
 

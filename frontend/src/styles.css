@@ -100,8 +100,7 @@ code,
   border: 1px solid var(--border);
 }
 
-kbd,
-.keycap {
+kbd {
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 16px;
@@ -132,12 +131,6 @@ kbd,
   flex-shrink: 0;
   stroke-width: 1.5;
   vertical-align: -3px;
-}
-
-.icon-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* Signature Detail: Archival Film Monospace Tag */
@@ -1176,13 +1169,6 @@ label.inline {
 }
 
 /* Tabs */
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
 .tab {
   background: var(--bg-card);
   color: var(--text-secondary);

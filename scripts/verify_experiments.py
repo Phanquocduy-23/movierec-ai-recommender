@@ -3,9 +3,8 @@ import argparse
 import csv
 import hashlib
 import json
-from pathlib import Path
 
-from report_data import METHODS, RUN, SOURCE, ROOT
+from reports.report_data import METHODS, RUN, SOURCE, ROOT
 
 
 def require(ok, reason):

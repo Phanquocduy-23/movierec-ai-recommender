@@ -1,7 +1,6 @@
 """Kiểm thử rủi ro thực tế (Bước 20) - chạy: cd backend && pytest -q"""
 import time
 
-import pytest
 
 from conftest import login, register
 

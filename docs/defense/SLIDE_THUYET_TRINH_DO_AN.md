@@ -1,6 +1,6 @@
 # Ghi chú thuyết trình MovieRec
 
-[Slide PDF](Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) dùng cùng nguồn số liệu với [báo cáo sáu chương](Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx).
+[Slide PDF](../Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) dùng cùng nguồn số liệu với [báo cáo sáu chương](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx).
 
 | Trang | Nội dung và điểm cần giải thích |
 |---|---|
@@ -13,4 +13,4 @@
 | 10–11 | Minh họa danh sách phổ biến, chấm điểm, huấn luyện lại rồi sửa điểm. Mở cả ba bảng kết quả và bốn biểu đồ trên trang quản trị. |
 | 12 | Nêu giới hạn ở các phim mới và hướng bổ sung thông tin nội dung. |
 
-[Trình tự demo](DEMO_AND_DEFENSE_QA.md) · [Tạo slide](../scripts/generate_slides_pdf.py)
+[Trình tự demo](DEMO_AND_DEFENSE_QA.md) · [Tạo slide](../../scripts/reports/generate_slides_pdf.py)
