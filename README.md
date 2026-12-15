@@ -56,7 +56,11 @@ Sau khi đối chiếu thành công, mở `run_web.bat`. Nếu chuyển thất b
 
 ### Chạy bằng Docker Compose
 
-Cấu hình Docker riêng dùng PostgreSQL 16, Python 3.11 và Node.js 20. Các số liệu kiểm thử trong Bảng 5.5 lấy từ PostgreSQL 17.11 trên máy Windows. Lần đầu, tạo tệp `.env` ở thư mục gốc dựa theo [mẫu Docker](.env.example). Lệnh dưới đây tạo hai giá trị ngẫu nhiên và dừng nếu tệp đã tồn tại. Khi đã có `.env`, giữ lại mật khẩu của ổ dữ liệu PostgreSQL hiện tại và bổ sung biến còn thiếu. Tệp `backend/.env` chỉ dùng cho cách chạy trực tiếp.
+Docker Compose và GitHub Actions dùng `postgres:17.11-alpine`, cùng phiên bản PostgreSQL 17.11 với Windows. Docker dùng Python 3.11, Node.js 20 và ổ dữ liệu riêng `pgdata17`. Số liệu trong Bảng 5.5 được đo trên Windows. Mở web bằng `run_web.bat` vẫn dùng `backend/.env` và CSDL trên máy.
+
+**Nếu đã có dữ liệu trong PostgreSQL 16 trên Docker**, làm theo [hướng dẫn nâng cấp](#nang-cap-docker) trước khi chạy `docker compose up`. Giữ nguyên tệp `.env` ở thư mục gốc, thư mục `artifacts/models/` và tên dự án Compose.
+
+**Chỉ khi tạo demo Docker mới**, tạo `.env` theo [mẫu Docker](.env.example). Lệnh đầu tạo hai giá trị ngẫu nhiên. Nếu tệp đã tồn tại, giữ cấu hình hiện có. Chỉ chạy `seed all` một lần trên CSDL mới.
 
 ```sh
 python -c "import secrets; open('.env','x').write('POSTGRES_PASSWORD='+secrets.token_hex(24)+'\nJWT_SECRET='+secrets.token_hex(32)+'\n')"
@@ -65,6 +69,42 @@ docker compose exec backend python -m app.scripts.seed all
 ```
 
 Mở [trang demo](http://127.0.0.1:5173). Các cổng mặc định trên máy là 5173 cho giao diện, 8000 cho API và 55432 cho PostgreSQL. Nếu trùng cổng, chỉnh các biến trong mẫu rồi chạy lại Compose. Dùng `docker compose down` để dừng và giữ dữ liệu. Các lần chạy sau chỉ cần `docker compose up -d --wait`.
+
+<a id="nang-cap-docker"></a>
+
+#### Nâng cấp Docker từ PostgreSQL 16 lên 17.11
+
+Theo [hướng dẫn nâng cấp PostgreSQL](https://www.postgresql.org/docs/17/upgrading.html), xuất dữ liệu từ ổ `pgdata` rồi phục hồi vào ổ mới `pgdata17`. Giữ ổ cũ để có thể quay lại. Không gắn ổ cũ vào PostgreSQL 17 và không chạy lại `seed all`.
+
+Chạy tại thư mục gốc bằng PowerShell 7.4 trở lên, với tệp Compose mới và container PostgreSQL 16 còn chạy. Nếu chỉ còn ổ `pgdata`, dùng [tệp Compose cũ](https://github.com/Phanquocduy-23/movierec-ai-recommender/blob/fb93df66665e8a2a088e8845bb3199fefa10a5ac/docker-compose.yml) để mở lại đúng ổ này trước. Dừng mọi tác vụ ghi khác và sao lưu riêng `.env` cùng thư mục mô hình.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$psql = @('exec','-T','postgres','psql','-X','-qAt','-U','postgres','-d','movierec')
+if ((docker compose @psql -c 'SHOW server_version_num') -notmatch '^16\d{4}$') { throw 'Cần PostgreSQL 16' }
+docker compose stop frontend backend
+$check = Get-Content -Raw -Encoding utf8 scripts/check_postgres_data.sql
+$before = $check | docker compose @psql
+if (@($before -match '^table\|').Count -ne 15) { throw 'Kiểm tra lại ổ nguồn' }
+New-Item -ItemType Directory -Path backups -Force | Out-Null
+$dump = "./backups/movierec16-$(Get-Date -Format yyyyMMdd-HHmmss).dump"
+docker compose exec -T postgres pg_dump -U postgres -d movierec -Fc -f /tmp/movierec16.dump
+docker compose cp postgres:/tmp/movierec16.dump $dump
+$hash = docker compose exec -T postgres sha256sum /tmp/movierec16.dump
+if ((Get-FileHash $dump).Hash -ne ($hash -split ' ')[0]) { throw 'Bản sao bị lỗi' }
+docker compose stop postgres
+docker compose up -d --wait postgres
+if ((docker compose @psql -c 'SHOW server_version_num') -ne '170011') { throw 'Sai phiên bản đích' }
+if ((docker compose @psql -c "SELECT count(*) FROM pg_tables WHERE schemaname='public'") -ne '0') { throw 'Đích đã có bảng' }
+docker compose cp $dump postgres:/tmp/movierec16.dump
+docker compose exec -T postgres pg_restore -U postgres -d movierec --single-transaction --exit-on-error /tmp/movierec16.dump
+$after = $check | docker compose @psql
+if (Compare-Object $before $after) { throw 'Dữ liệu hoặc bộ đếm ID chưa khớp' }
+docker compose up -d --build --wait
+```
+
+[Tệp SQL chỉ đọc](scripts/check_postgres_data.sql) đối chiếu số dòng, mã băm nội dung từng bảng và trạng thái các bộ đếm ID. Nếu có lỗi, dừng tại bước đó và giữ bản sao trong `backups/`. Khi chưa phát sinh dữ liệu mới, có thể dừng Compose rồi dùng lại tệp Compose cũ với ổ `pgdata`.
 
 ## Kịch bản demo
 

@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17.11-alpine
         env:
           POSTGRES_DB: movierec_test
           POSTGRES_USER: movierec_ci
@@ -20,10 +20,19 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U movierec_ci -d movierec_test"
+          --health-cmd "pg_isready -h 127.0.0.1 -U movierec_ci -d movierec_test"
           --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
+      - name: Check PostgreSQL version and Compose image
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          POSTGRES_PASSWORD: ci_only
+          JWT_SECRET: ci_config_check_only
+        run: |
+          test "$(docker exec "$PG_CONTAINER" psql -U movierec_ci -d movierec_test -Atc 'SHOW server_version_num')" = "170011"
+          image=$(docker inspect --format '{{.Config.Image}}' "$PG_CONTAINER")
+          docker compose config --images | grep -Fx "$image"
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
