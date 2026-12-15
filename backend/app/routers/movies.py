@@ -2,11 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from recsys.algorithms import DEFAULT_POP_M
+
 from ..database import get_db
 from ..deps import get_optional_user
 from ..models import Genre, Movie, Rating, User, WatchlistItem
-from ..schemas import GenreOut, MovieDetail, MovieOut, ReviewOut
-from ..services.recommender import similar_movies
+from ..schemas import GenreOut, MovieDetail, MovieOut, RankedMovieDetail, ReviewOut
+from ..services.recommender import rating_summary, similar_movies, weighted_rating
 
 router = APIRouter(prefix="/api", tags=["movies"])
 
@@ -47,7 +49,7 @@ def list_movies(q: str | None = Query(None, max_length=100), genre_id: int | Non
     return {"items": [MovieOut.model_validate(m) for m in rows], "total": total, "page": page, "size": size}
 
 
-@router.get("/movies/{movie_id}", response_model=MovieDetail)
+@router.get("/movies/{movie_id}", response_model=RankedMovieDetail)
 def get_movie(movie_id: int, db: Session = Depends(get_db), user: User | None = Depends(get_optional_user)):
     m = db.get(Movie, movie_id)
     if not m or (not m.is_active and (user is None or user.role_name != "admin")):
@@ -60,7 +62,9 @@ def get_movie(movie_id: int, db: Session = Depends(get_db), user: User | None = 
             out.my_comment = r.comment
         out.in_watchlist = db.scalar(select(WatchlistItem.id).where(
             WatchlistItem.user_id == user.id, WatchlistItem.movie_id == m.id)) is not None
-    return out
+    mean, _ = rating_summary(db)
+    return RankedMovieDetail(**out.model_dump(), m=DEFAULT_POP_M, global_mean=round(mean, 3),
+                             weighted_score=round(weighted_rating(m, DEFAULT_POP_M, mean), 3))
 
 
 @router.get("/movies/{movie_id}/reviews", response_model=list[ReviewOut])
@@ -109,17 +113,13 @@ def rating_distribution(movie_id: int, db: Session = Depends(get_db)):
 
 @router.get("/leaderboard")
 def get_leaderboard(
-    m: float = Query(50.0, ge=5.0, le=500.0, description="Ngưỡng số lượt đánh giá tối thiểu m trong công thức Bayes"),
+    m: float = Query(DEFAULT_POP_M, ge=5.0, le=500.0, description="Trọng số của điểm trung bình chung trong công thức Bayes"),
     n: int = Query(25, ge=5, le=100),
     db: Session = Depends(get_db),
 ):
     """Bảng xếp hạng điện ảnh chuyên sâu: Top Trọng số Bayes, Viên ngọc ẩn (Hidden Gems), Bom tấn & Quán quân theo thể loại."""
-    tot_sum, tot_cnt = db.execute(
-        select(func.sum(Movie.rating_sum), func.sum(Movie.rating_count)).where(Movie.is_active.is_(True))
-    ).one()
-    c = float(tot_sum / tot_cnt) if tot_cnt else 3.5
-
-    wr_expr = (Movie.rating_sum + m * c) / (Movie.rating_count + m)
+    c, rating_count = rating_summary(db)
+    wr_expr = weighted_rating(Movie, m, c)
     top_rows = db.execute(
         select(Movie, wr_expr.label("wr"))
         .where(Movie.is_active.is_(True), Movie.rating_count >= 5)
@@ -165,6 +165,7 @@ def get_leaderboard(
 
     return {
         "global_mean": round(c, 3),
+        "rating_count": rating_count,
         "m": m,
         "bayesian_top": [
             {"movie": MovieOut.model_validate(mv), "weighted_score": round(float(wr_val), 3)}

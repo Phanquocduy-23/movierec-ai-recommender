@@ -27,6 +27,7 @@ Lịch học phần từ ngày 20/11/2026 đến ngày 15/01/2027. Mục 1.3.2 c
 
 ## Cách đối chiếu
 
-- [Số liệu tham chiếu](artifacts/experiments/20261109-224136/run_info.json) đi kèm các bảng 5.1–5.3.
+- [Số liệu tham chiếu](artifacts/experiments/20261109-224136/run_info.json) của lần chạy `20261128-225013` dùng cho Bảng 5.1–5.3.
+- [Bộ kiểm thử](backend/tests/) đạt 23/23 ca trên PostgreSQL 17.11 ngày 15–16/12/2026 (Bảng 5.5). Kết quả này thuộc phần đã thực hiện, độc lập với hạn G4.2.
 - [Mô hình gốc](artifacts/models/model_manifest.json) và các lần huấn luyện lại được lưu riêng.
 - [Notebook và kiểm thử](README.md) hướng dẫn cách chạy lại và so sánh kết quả.

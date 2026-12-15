@@ -20,6 +20,8 @@ import joblib
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from recsys.algorithms import DEFAULT_POP_M
+
 from ..config import settings
 from ..models import Genre, ModelVersion, Movie, Rating, RecommendationEvent, User
 
@@ -70,11 +72,23 @@ class ModelRegistry:
 registry = ModelRegistry()
 
 
-def popular_from_db(db: Session, n: int, exclude: set[int], m: float = 10.0) -> list[tuple[int, float]]:
+def rating_summary(db: Session) -> tuple[float, int]:
+    """Trung bình và số lượt chấm của các phim đang hiển thị, gồm cả điểm trên web."""
+    total, count = db.execute(
+        select(func.sum(Movie.rating_sum), func.sum(Movie.rating_count)).where(Movie.is_active.is_(True))
+    ).one()
+    return (float(total / count) if count else 3.5, int(count or 0))
+
+
+def weighted_rating(movie, m: float, mean: float):
+    """Dùng cùng công thức cho đối tượng Movie và biểu thức truy vấn SQLAlchemy."""
+    return (movie.rating_sum + m * mean) / (movie.rating_count + m)
+
+
+def popular_from_db(db: Session, n: int, exclude: set[int], m: float = DEFAULT_POP_M) -> list[tuple[int, float]]:
     """Phổ biến tính thẳng từ CSDL - dùng khi chưa có mô hình nào được phát hành."""
-    tot = db.execute(select(func.sum(Movie.rating_sum), func.sum(Movie.rating_count))).one()
-    c = (tot[0] / tot[1]) if tot[1] else 3.5
-    score = (Movie.rating_sum + m * c) / (Movie.rating_count + m)
+    c, _ = rating_summary(db)
+    score = weighted_rating(Movie, m, c)
     q = (select(Movie.id, score).where(Movie.is_active.is_(True), Movie.rating_count > 0)
          .order_by(score.desc()).limit(n + len(exclude)))
     return [(mid, float(s)) for mid, s in db.execute(q) if mid not in exclude][:n]

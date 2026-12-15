@@ -324,14 +324,11 @@ export default function MovieDetail() {
             <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
               <div className="small" style={{ fontWeight: 500, marginBottom: 4 }}>Điểm Trọng số Bayes (Popularity WR)</div>
               <div className="muted small" style={{ lineHeight: 1.6 }}>
-                Công thức: <code>WR = (v/(v+m))·R + (m/(v+m))·C</code><br />
-                Với <code>v = {movie.rating_count}</code>, <code>R = {movie.rating_avg ?? 0}</code>, <code>m = 50</code>, <code>C = 3.50</code>:<br />
-                Điểm WR = <span className="mono" style={{ color: 'var(--accent)', fontWeight: 500 }}>
-                  {(
-                    ((movie.rating_count / (movie.rating_count + 50)) * (movie.rating_avg || 3.5)) +
-                    ((50 / (movie.rating_count + 50)) * 3.5)
-                  ).toFixed(3)}
-                </span> / 5.0
+                <code>WR = (v·R + m·C)/(v + m)</code><br />
+                <code>v = {movie.rating_count}</code>, <code>R = {movie.rating_avg ?? '—'}</code>, <code>m = {movie.m}</code>, <code>C = {movie.global_mean}</code><br />
+                Điểm theo trọng số của Bảng 5.2 là <span className="mono" style={{ color: 'var(--accent)', fontWeight: 500 }}>
+                  {movie.weighted_score.toFixed(3)}
+                </span> / 5,0
               </div>
             </div>
           </div>

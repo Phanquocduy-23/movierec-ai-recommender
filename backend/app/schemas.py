@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from recsys.algorithms import DEFAULT_POP_M
+
 
 class ORM(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -66,6 +68,12 @@ class MovieDetail(MovieOut):
     my_rating: float | None = None
     my_comment: str | None = None
     in_watchlist: bool = False
+
+
+class RankedMovieDetail(MovieDetail):
+    m: float
+    global_mean: float
+    weighted_score: float
 
 
 class MovieIn(BaseModel):
@@ -151,7 +159,7 @@ class TrainIn(BaseModel):
     svd_reg: float = Field(0.02, ge=0, le=1)
     knn_k: int = Field(60, ge=5, le=200)
     knn_shrink: float = Field(2.0, ge=0, le=100)
-    pop_m: float = Field(5, ge=0, le=1000)
+    pop_m: float = Field(DEFAULT_POP_M, ge=0, le=1000)
     auto_activate: bool = True
 
 

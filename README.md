@@ -20,7 +20,7 @@ Khi đã cấu hình xong, nhấp đúp `run_web.bat` để mở [MovieRec](http
 
 ### Cài lần đầu
 
-Dùng Python 3.14, Node.js 20 trở lên và PostgreSQL (đã kiểm thử với bản 17). Chạy PowerShell tại thư mục gốc của dự án.
+Dùng Python 3.14, Node.js 20 trở lên và PostgreSQL (bản 17.11 trong báo cáo). Chạy PowerShell tại thư mục gốc của dự án.
 
 ```powershell
 py -3.14 -m venv .venv
@@ -54,11 +54,9 @@ Công cụ chỉ đọc SQLite, kiểm tra tính toàn vẹn và khóa ngoại, 
 
 Sau khi đối chiếu thành công, mở `run_web.bat`. Nếu chuyển thất bại, khôi phục cấu hình cũ trước khi bật lại web. Từ lúc sử dụng PostgreSQL, các thay đổi mới chỉ ghi vào PostgreSQL. SQLite chỉ còn là bản lưu tại thời điểm chuyển.
 
-Để chạy thử SQLite trên máy mới khi chưa có PostgreSQL, bỏ qua bước tạo `backend/.env` và chạy `python scripts/setup_and_seed.py --database sqlite` trong môi trường ảo.
-
 ### Chạy bằng Docker Compose
 
-Docker dùng PostgreSQL 16, Python 3.11 và Node.js 20. Lần đầu, tạo tệp `.env` ở thư mục gốc dựa theo [mẫu Docker](.env.example). Lệnh dưới đây tạo hai giá trị ngẫu nhiên và dừng nếu tệp đã tồn tại. Khi đã có `.env`, giữ lại mật khẩu của ổ dữ liệu PostgreSQL hiện tại và bổ sung biến còn thiếu. Tệp `backend/.env` chỉ dùng cho cách chạy trực tiếp.
+Cấu hình Docker riêng dùng PostgreSQL 16, Python 3.11 và Node.js 20. Các số liệu kiểm thử trong Bảng 5.5 lấy từ PostgreSQL 17.11 trên máy Windows. Lần đầu, tạo tệp `.env` ở thư mục gốc dựa theo [mẫu Docker](.env.example). Lệnh dưới đây tạo hai giá trị ngẫu nhiên và dừng nếu tệp đã tồn tại. Khi đã có `.env`, giữ lại mật khẩu của ổ dữ liệu PostgreSQL hiện tại và bổ sung biến còn thiếu. Tệp `backend/.env` chỉ dùng cho cách chạy trực tiếp.
 
 ```sh
 python -c "import secrets; open('.env','x').write('POSTGRES_PASSWORD='+secrets.token_hex(24)+'\nJWT_SECRET='+secrets.token_hex(32)+'\n')"
@@ -98,7 +96,7 @@ Mỗi lần chạy lưu CSV, thông tin cấu hình, biểu đồ và thư mục
 
 ### Dữ liệu và chỉ số
 
-[MovieLens Latest Small](data/raw/ml-latest-small/README.txt) do GroupLens cung cấp gồm 610 người dùng, 9.742 phim và 100.836 lượt đánh giá. Chia theo thời gian từng người dùng được 70.580 lượt huấn luyện, 15.145 lượt xác thực, 15.111 lượt kiểm tra. Có 1.236 lượt kiểm tra liên quan đến phim chưa xuất hiện ở hai tập đầu. RMSE và MAE dùng 13.875 lượt hợp lệ. Xếp hạng dùng 582 người dùng có ít nhất một phim từ 4 sao.
+[MovieLens Latest Small](data/raw/ml-latest-small/README.txt) do GroupLens cung cấp gồm 610 người dùng, 9.742 phim và 100.836 lượt đánh giá. Chia theo thời gian từng người dùng được 70.580 lượt huấn luyện, 15.145 lượt xác thực, 15.111 lượt kiểm tra. Trong danh mục có 9.724 phim đã được chấm, 19 thể loại và một nhãn chưa phân loại. Có 1.236 lượt kiểm tra liên quan đến phim chưa xuất hiện ở hai tập đầu. RMSE và MAE dùng 13.875 lượt hợp lệ. Xếp hạng dùng 582 người dùng có ít nhất một phim từ 4 sao.
 
 | Phương pháp | RMSE | MAE | Precision@10 | Recall@10 | Độ phủ | RMSE kiểm định chéo 3 phần |
 |---|---:|---:|---:|---:|---:|---:|
@@ -115,6 +113,10 @@ Mỗi lần chạy lưu CSV, thông tin cấu hình, biểu đồ và thư mục
 | Biased SVD | f = 15, E = 20, λ = 0,02 | 0,8741 | 0,8721 | 0,23% |
 
 Biased SVD ước lượng độ lệch người dùng và phim, sau đó dùng `scipy.sparse.linalg.svds` để phân rã ma trận phần dư. Tất cả cấu hình được chọn trên tập xác thực. Kiểm định chéo được thực hiện trên hai tập đầu sau khi chọn tham số. Mô hình web dùng mặc định các tham số đã chọn của ba phương pháp phục vụ. User-KNN được giữ làm đối chứng ngoại tuyến.
+
+Trang xếp hạng và chi tiết phim dùng trọng số Bayes mặc định `m = 5` theo Bảng 5.2. Trung bình chung trên web lấy từ các phim đang hiển thị, gồm cả điểm thành viên. Thực nghiệm chỉ dùng dữ liệu MovieLens và tính trung bình trên phần dữ liệu dùng để huấn luyện.
+
+[Tệp đặc trưng](artifacts/baseline/baseline_report.md) mô tả 26 trường ngoài mã phim. Ma trận nhúng khảo sát ở G2.3 có 25 chiều cho 8.604 phim đã được chấm trong hai tập đầu. Biased SVD trong Bảng 5.2 dùng 15 nhân tố sau bước chọn tham số.
 
 [Kết quả tập kiểm tra](artifacts/experiments/20261109-224136/test_results.csv) · [Kiểm định chéo](artifacts/experiments/20261109-224136/cv_results.csv) · [Trước và sau tối ưu](artifacts/experiments/20261109-224136/before_after_optimization.csv)
 
@@ -133,8 +135,10 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ghi nhận 23/23 ca kiểm thử đạt yêu cầu trên PostgreSQL, gồm 22 ca dùng chung và một ca kiểm tra chuyển dữ liệu từ SQLite sang PostgreSQL. Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 23 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
+Bảng 5.5 ghi nhận 23/23 ca kiểm thử đạt yêu cầu trên PostgreSQL, gồm 13 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
 
-Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, các bảng 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
+Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 23 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
+
+Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, số lượt đánh giá theo tập, Bảng 3.2, 4.3, 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 
 Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/design/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)

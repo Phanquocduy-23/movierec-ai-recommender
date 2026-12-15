@@ -31,23 +31,23 @@
 8. **Xem chi tiết phim & Phòng chiếu đa Server:** Hiển thị thông tin đạo diễn, diễn viên, tóm tắt, điểm IMDb, xem Trailer/Phòng chiếu 3 Server (hỗ trợ chế độ Tắt đèn rạp phim) và biểu đồ phân bố điểm cộng đồng.
 9. **Thu thập đánh giá & bình luận cộng đồng:** Cho phép người dùng chấm/sửa/xóa điểm ($0.5 - 5.0$ sao, bước $0.5$), viết bình luận cảm nhận (có tính năng làm mờ chống Spoiler và vinh danh Fan cứng).
 10. **Quản lý danh sách phim muốn xem (Watchlist) & lịch sử cá nhân:** Lưu phim muốn xem kèm ghi chú, theo dõi lịch sử đã xem, thống kê gu điện ảnh cá nhân và sao lưu/khôi phục dữ liệu bằng tệp `.JSON`.
-11. **Chuẩn hóa & tiền xử lý dữ liệu MovieLens:** Kiểm tra mã băm toàn vẹn `SHA-256`, làm sạch `100.836` lượt đánh giá trên `9.742` bộ phim và chia tập dữ liệu theo thời gian từng người dùng (`70% Train / 15% Validation / 15% Test`).
+11. **Tiền xử lý MovieLens.** Kiểm tra mã băm SHA-256 và làm sạch 100.836 lượt đánh giá. Chia theo thời gian của từng người dùng thành 70.580 lượt huấn luyện, 15.145 lượt xác thực và 15.111 lượt kiểm tra.
 12. **Xây dựng mô hình gợi ý theo độ phổ biến (Popularity Baseline):** Cài đặt công thức Trọng số Bayes kiểu IMDb ($\text{WR}$) làm mốc đối sánh thực nghiệm và phục vụ khách vãng lai chưa có lịch sử chấm điểm.
 13. **Xây dựng mô hình Lọc cộng tác theo phim (Item-based KNN):** Áp dụng độ tương đồng **Adjusted Cosine** (chuẩn hóa độ lệch trung bình người dùng) với `Scikit-learn`, hỗ trợ gợi ý tức thời cho tài khoản mới chấm điểm và sinh lời giải thích *"Vì bạn thích..."*.
 14. **Biased SVD.** Ước lượng độ lệch của từng người dùng và phim rồi dùng hàm svds của SciPy trên ma trận phần dư.
-15. **Đánh giá.** So sánh trọng số Bayes, User-KNN, Item-KNN và Biased SVD. Chọn tham số trên tập xác thực, kiểm định chéo ba phần và đánh giá trên tập kiểm tra.
+15. **Đánh giá.** So sánh trọng số Bayes, User-KNN, Item-KNN và Biased SVD. Chọn tham số theo RMSE trên tập xác thực trong 18 cấu hình, kiểm định chéo ba phần và đánh giá trên tập kiểm tra.
 16. **Gợi ý tự động.** Dùng độ phổ biến khi chưa có điểm, Item-KNN khi có điểm mới và Biased SVD khi mô hình đã học hồ sơ hiện tại.
 17. **Quản lý vòng đời mô hình & huấn luyện nền:** Cho phép Quản trị viên kích hoạt huấn luyện lại mô hình bất đồng bộ (`BackgroundTasks`), tự động kiểm định đầu ra (`validate_bundle`) và hỗ trợ khôi phục (**Rollback**) phiên bản mô hình.
 18. **Trực quan hóa dữ liệu & Dashboard thống kê:** Vẽ biểu đồ thực nghiệm bằng `Matplotlib` và hiển thị biểu đồ thống kê hệ thống, biểu đồ phân tích gu cá nhân trên giao diện Web.
 19. **Ghi log hoạt động AI & xuất báo cáo (Report CSV):** Lưu nhật ký phục vụ gợi ý thời gian thực (`recommendation_events`), kiểm duyệt bình luận và xuất báo cáo CSV (danh mục phim, lịch sử đánh giá, danh sách gợi ý AI).
-20. **Kiểm thử.** Kiểm tra giá trị biên, cách chọn mô hình, phân quyền và các bảng kết quả trên trang quản trị.
+20. **Kiểm thử.** Bảng 5.5 ghi nhận 23/23 ca đạt trên PostgreSQL, gồm 13 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu.
 
 ---
 
 ## 4. Công cụ – công nghệ sử dụng
 - **Frontend:** `ReactJS 18` (Vite), `HTML5`, `CSS3`, `JavaScript (ES6+)`
 - **Backend:** `Python`, `FastAPI`; giao tiếp qua `RESTful API` (JSON)
-- **Cơ sở dữ liệu & ORM:** `PostgreSQL` (hỗ trợ `SQLite` chạy thử nhanh), `SQLAlchemy 2.0 ORM`, `Alembic Migration`
+- **Cơ sở dữ liệu.** MovieRec dùng PostgreSQL 17.11 với 15 bảng, kể cả bảng liên kết `movie_genres`. SQLAlchemy 2.0 ánh xạ dữ liệu và Alembic quản lý thay đổi lược đồ.
 - **Bảo mật & Phân quyền:** Xác thực bằng token `JWT (HS256)`, băm mật khẩu `Bcrypt`, phân quyền theo vai trò (`Role-Based Access Control`: `user` / `admin`)
 - Xử lý dữ liệu và huấn luyện bằng NumPy, pandas và SciPy. Vẽ biểu đồ bằng Matplotlib.
 - **Dữ liệu thực nghiệm:** Bộ dữ liệu chuẩn **MovieLens (`ml-latest-small`)** của GroupLens Research
@@ -73,13 +73,13 @@
 
 ## 6. Phạm vi đề tài
 - **Phạm vi ứng dụng:** Website khám phá, đánh giá và gợi ý phim trực tuyến quy mô nhỏ đến trung bình phục vụ học phần Đồ án Cơ sở 2; hỗ trợ 3 nhóm đối tượng: Khách truy cập (`Guest`), Người dùng đã đăng nhập (`User`) và Quản trị viên (`Admin`).
-- **Phạm vi dữ liệu:** Sử dụng bộ dữ liệu chuẩn **MovieLens (`ml-latest-small`)** gồm `100.836` lượt đánh giá của `610` người dùng trên `9.742` bộ phim thuộc `20` thể loại; định danh tài khoản đăng ký trên website (`web:<id>`) được quản lý tách biệt hoàn toàn với người dùng trong dữ liệu nghiên cứu (`ml:<id>`).
-- **Phạm vi đánh giá:** Đánh giá sai số dự đoán điểm (`RMSE`, `MAE`) và chất lượng danh sách gợi ý Top-10 (`Precision@10`, `Recall@10`, `Coverage`) trên tập kiểm tra độc lập chia theo thời gian.
+- **Phạm vi dữ liệu.** MovieLens `ml-latest-small` gồm 610 người dùng, 9.742 phim và 100.836 lượt đánh giá trên 9.724 phim. Tệp phim có 19 thể loại và nhãn `(no genres listed)` cho 34 phim chưa phân loại. Hệ thống tách định danh MovieLens (`ml:<id>`) khỏi tài khoản website (`web:<id>`).
+- **Phạm vi đánh giá.** RMSE và MAE dùng 13.875 lượt đánh giá hợp lệ. Precision@10 và Recall@10 dùng 582 người có ít nhất một phim đạt từ 4 sao trong tập kiểm tra. Độ phủ phản ánh tỷ lệ phim được gợi ý trong danh mục dùng để xếp hạng.
 
 ---
 
 ## 7. Đối tượng nghiên cứu
-- Các thuật toán Lọc cộng tác dựa trên đánh giá người dùng: **Lọc cộng tác theo phim sử dụng KNN (`Item-based Collaborative Filtering` với độ tương đồng Adjusted Cosine)**, **Phân rã ma trận (`Matrix Factorization — SVD`)**, và phương pháp xếp hạng theo độ phổ biến có trọng số (**Bayesian Popularity**).
+- Bốn phương pháp thực nghiệm gồm trọng số Bayes, User-KNN, Item-KNN và Biased SVD. User-KNN là mô hình đối chứng ngoại tuyến. Website sử dụng ba phương pháp còn lại.
 - Cấu trúc dữ liệu, phân phối điểm và tính chất độ thưa (`98.30%`), phân phối đuôi dài (`Long-tail`) của bộ dữ liệu **MovieLens**.
 - Kiến trúc ứng dụng Web hiện đại tích hợp dịch vụ suy luận AI thời gian thực (`ReactJS + FastAPI + SQLAlchemy + PostgreSQL`), cơ chế điều phối gợi ý đa nhánh xử lý bài toán **Cold-start** và quản lý vòng đời mô hình (**Model Registry**).
 
@@ -93,7 +93,7 @@
 ---
 
 ## 9. Tính khả thi
-- Có thể chạy trên máy cá nhân với Python, Node.js và SQLite hoặc dùng PostgreSQL đã cấp quyền.
+- Website chạy trên máy cá nhân với Python, Node.js và PostgreSQL. Mở `run_web.bat` sau khi cấu hình theo [hướng dẫn cài đặt](../../README.md).
 - **Tính dữ liệu (Rất cao):** Bộ dữ liệu **MovieLens** của GroupLens Research là dữ liệu thật, sạch, minh bạch, có sẵn mã ánh xạ `IMDb`/`TMDB` để hiển thị Poster và Trailer thực tế mà không cần thu thập thủ công.
 - Các notebook tạo lại dữ liệu đã chia, mô hình và chỉ số từ MovieLens. Mỗi lần chạy có thư mục riêng.
 

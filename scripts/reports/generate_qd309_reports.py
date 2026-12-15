@@ -1,10 +1,12 @@
 """Xuất hai bản QĐ 309 đã duyệt sau khi kiểm tra số liệu và mục lục."""
+import csv
 from pathlib import Path
+import re
 import shutil
 import zipfile
 
 from docx import Document
-from report_data import CHANGE, CV, FULL, SHORT, METHODS, ROOT, test_rows, variation, vn
+from report_data import CHANGE, CV, FULL, SHORT, METHODS, ROOT, RUN, test_rows, variation, vn
 
 EXPORT_DIR = ROOT / "exports"
 
@@ -21,6 +23,34 @@ def chapter_text(doc):
     return text[start:end]
 
 
+def verify_data_tables(doc):
+    """Đối chiếu dữ liệu gốc và lược đồ trước khi xuất báo cáo."""
+    with (ROOT / "data/raw/ml-latest-small/movies.csv").open(encoding="utf-8-sig", newline="") as fp:
+        movies = list(csv.DictReader(fp))
+    lengths = [len(row["title"]) for row in movies]
+    genres = {g for row in movies for g in row["genres"].split("|")} - {"(no genres listed)"}
+    attributes = table_by_header(doc, "Miền giá trị thực tế quan sát")
+    bounds = {row.cells[0].text: row.cells[3].text for row in attributes.rows[1:]}
+    if f"{min(lengths)} – {max(lengths)} ký tự" not in bounds["movies.title"]:
+        raise ValueError("Bảng 3.2 chưa đúng độ dài tiêu đề trong movies.csv.")
+    if f"{len(genres)} thể loại" not in bounds["movies.genres"]:
+        raise ValueError("Bảng 3.2 chưa đúng số thể loại của MovieLens.")
+
+    split = table_by_header(doc, "Số lượt đánh giá")
+    counts = [RUN["split"]["counts"][part] for part in ("train", "val", "test")]
+    recorded = [int(row.cells[1].text.replace(".", "")) for row in split.rows[1:]]
+    if recorded != [*counts, sum(counts)]:
+        raise ValueError("Số lượt đánh giá theo tập không khớp với lần chạy trong Chương 5.")
+
+    schema = table_by_header(doc, "FK và ràng buộc chính")
+    tables = [row.cells[1].text.strip() for row in schema.rows[1:]]
+    for filename, pattern in [("schema_movierec.sql", r"(?im)^CREATE TABLE IF NOT EXISTS (\w+)"),
+                              ("movierec_schema.dbml", r"(?im)^Table (\w+)")]:
+        source = (ROOT / "backend/database" / filename).read_text(encoding="utf-8")
+        if sorted(tables) != sorted(re.findall(pattern, source)):
+            raise ValueError(f"Danh sách bảng trong Bảng 4.3 khác {filename}.")
+
+
 def verify():
     docs = [Document(p) for p in [FULL, SHORT]]
     for file in (FULL, SHORT):
@@ -29,6 +59,7 @@ def verify():
                 raise ValueError(f"Thiếu mục lục tự động trong {file.name}")
     if chapter_text(docs[0]) != chapter_text(docs[1]):
         raise ValueError("Nội dung Chương 1 và 2 chưa đồng nhất.")
+    verify_data_tables(docs[0])
     first = table_by_header(docs[0], "RMSE (sao)")
     second = table_by_header(docs[0], "CV RMSE (sao)")
     third = table_by_header(docs[0], "RMSE trước")

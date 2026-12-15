@@ -1,4 +1,4 @@
-"""Ba phương pháp gợi ý của đề tài.
+"""Bốn phương pháp gợi ý được so sánh trong Chương 5.
 
 Quy ước dữ liệu đầu vào: DataFrame có các cột ``user``, ``item``, ``rating``.
 - ``user``: khóa người dùng (thực nghiệm: userId MovieLens; web: "ml:<id>" hoặc "web:<id>").
@@ -9,6 +9,7 @@ Quy ước dữ liệu đầu vào: DataFrame có các cột ``user``, ``item``,
                             (scikit-learn NearestNeighbors, độ đo cosine trên điểm đã trừ
                             trung bình người dùng = adjusted cosine).
 3. SVDRecommender         - phân rã ma trận SVD (SciPy svds).
+4. UserKNNRecommender     - lọc theo người dùng, chỉ dùng làm đối chứng ngoại tuyến.
 
 ItemKNN chấm điểm trực tiếp từ một "hồ sơ" {item: rating}, vì vậy dùng được cho cả tài khoản
 web mới chưa có trong mô hình (không cần train lại).
@@ -20,6 +21,7 @@ import pandas as pd
 from scipy import sparse
 
 RATING_MIN, RATING_MAX = 0.5, 5.0
+DEFAULT_POP_M = 5.0  # Trọng số Bayes được chọn trên tập xác thực (Bảng 5.2).
 
 
 def _clip(x):
@@ -34,7 +36,7 @@ class PopularityRecommender:
 
     score(i) = v/(v+m) * R_i + m/(v+m) * C
     v: số đánh giá của phim, R_i: điểm trung bình phim, C: trung bình toàn cục,
-    m: số đánh giá "tối thiểu" (tham số chọn trên validation).
+    m: trọng số của trung bình chung, được chọn trên tập xác thực.
 
     Bộ dự đoán điểm (để có RMSE/MAE) = chính điểm trung bình đã làm mịn này.
     Danh sách gợi ý giống nhau cho mọi người (chỉ loại phim đã xem).
@@ -42,7 +44,7 @@ class PopularityRecommender:
 
     name = "popular"
 
-    def __init__(self, m: float = 10.0):
+    def __init__(self, m: float = DEFAULT_POP_M):
         self.m = float(m)
 
     def get_params(self):

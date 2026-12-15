@@ -147,7 +147,22 @@ def test_movie_reviews_and_comments(client):
     assert any(rv["username"] == "reviewer" and rv["comment"] == "Phim cực hay, diễn xuất ấn tượng!" for rv in reviews)
 
 
-def test_leaderboard_and_movie_comparator(client):
+def test_leaderboard_and_movie_comparator(client, dataset_dir):
+    if not client.get("/api/movies").json()["total"]:
+        admin = login(client, "admin", "Admin@123")
+        assert client.post("/api/admin/import", headers=admin).status_code == 202
+
+    default = client.get("/api/leaderboard").json()
+    assert default["m"] == 5
+    first = default["bayesian_top"][0]
+    detail = client.get(f"/api/movies/{first['movie']['id']}").json()
+    assert detail["m"] == default["m"]
+    assert detail["global_mean"] == default["global_mean"]
+    assert detail["weighted_score"] == first["weighted_score"]
+    movies = client.get("/api/movies?size=100").json()
+    assert movies["total"] == len(movies["items"])
+    assert default["rating_count"] == sum(movie["rating_count"] for movie in movies["items"])
+
     lb = client.get("/api/leaderboard?m=25").json()
     assert lb["m"] == 25.0
     assert "bayesian_top" in lb and "hidden_gems" in lb and "most_rated" in lb and "genre_champions" in lb

@@ -2,7 +2,7 @@
 // MovieRec AI Platform — Database Schema (DBML for dbdiagram.io)
 // Sinh viên thực hiện: Phan Quốc Duy | MSSV: 235019 | Lớp: DH23TIN05
 // Giảng viên hướng dẫn: ThS. Võ Văn Phúc
-// Database Engine: PostgreSQL 16+ / SQLite 3 (SQLAlchemy 2.0 ORM)
+// Database Engine: PostgreSQL 17.11 (môi trường báo cáo, SQLAlchemy 2.0 ORM)
 // Kiến trúc chuẩn hóa 3NF: 15 bảng chia thành 6 phân hệ nghiệp vụ,
 // tách biệt hoàn toàn không gian định danh người dùng MovieLens ("ml:<id>") và Web ("web:<id>").
 // ======================================================================================

@@ -2,9 +2,9 @@
 
 Sinh ra:
   1. data/processed/movie_features.csv      - Ma trận đặc trưng 19 thể loại (Multi-hot) + thập niên + thống kê Bayes (v, R, WR)
-  2. data/processed/user_features.csv       - Vector đặc trưng hồ sơ người dùng (count, mean, std, độ thiên lệch bias, top genre)
-  3. data/processed/svd_embeddings.npz      - Ma trận Embedding nhân tố ẩn người dùng P (610x25) và phim Q (9724x25)
-  4. artifacts/baseline/baseline_grid_results.csv - Kết quả mô hình Baseline Popularity Weighted Rating theo ngưỡng m
+  2. data/processed/user_features.csv       - Vector đặc trưng hồ sơ người dùng (count, mean, std, min, max, độ lệch cá nhân)
+  3. data/processed/svd_embeddings.npz      - Ma trận Embedding nhân tố ẩn người dùng P và phim Q trên tập huấn luyện gộp với tập xác thực
+  4. artifacts/baseline/baseline_grid_results.csv - Kết quả mô hình Baseline Popularity Weighted Rating theo trọng số m
   5. artifacts/baseline/baseline_top20_movies.csv - Top 20 bộ phim gợi ý từ mô hình Baseline (m tối ưu)
   6. artifacts/baseline/baseline_report.md        - Báo cáo tổng hợp G2.3 (Feature Engineering & Baseline)
 """
@@ -55,7 +55,7 @@ def main(proc_dir=None, base_dir=None):
 
     item_stats = trval.groupby("item")["rating"].agg(rating_count="count", rating_mean="mean").reset_index()
     global_mean = float(trval["rating"].mean())
-    m_opt = 10.0
+    feature_m = 10.0
 
     feat_df = movies[["movieId", "title", "year", "decade", "genres"]].merge(
         item_stats, left_on="movieId", right_on="item", how="left"
@@ -65,7 +65,7 @@ def main(proc_dir=None, base_dir=None):
     feat_df["rating_mean"] = feat_df["rating_mean"].fillna(global_mean).round(4)
     v = feat_df["rating_count"].to_numpy(float)
     r = feat_df["rating_mean"].to_numpy(float)
-    feat_df["bayesian_wr_m10"] = np.round((v / (v + m_opt)) * r + (m_opt / (v + m_opt)) * global_mean, 4)
+    feat_df["bayesian_wr_m10"] = np.round((v / (v + feature_m)) * r + (feature_m / (v + feature_m)) * global_mean, 4)
 
     for g in all_genres:
         col = "genre_" + g.lower().replace("-", "_")
@@ -73,7 +73,7 @@ def main(proc_dir=None, base_dir=None):
 
     feat_df.to_csv(proc_dir / "movie_features.csv", index=False)
 
-    # 2. Trích xuất đặc trưng Người dùng (User Profile Statistics & Genre Affinity)
+    # 2. Trích xuất đặc trưng Người dùng (User Profile Statistics)
     u_stats = trval.groupby("user")["rating"].agg(
         n_ratings="count", mean_rating="mean", std_rating="std", min_rating="min", max_rating="max"
     ).reset_index()
@@ -153,14 +153,14 @@ def main(proc_dir=None, base_dir=None):
     report_md = f"""# Báo Cáo G2.3: Trích Xuất Đặc Trưng (Feature Engineering / Embedding) & Mô Hình Baseline
 
 ## 1. Trích xuất đặc trưng (Feature Engineering & Latent Embedding)
-- **Ma trận đặc trưng phim (`data/processed/movie_features.csv`):** `{len(feat_df):,}` bộ phim × `{len(feat_df.columns)}` cột đặc trưng (mã hóa Multi-hot `{len(all_genres)}` thể loại, năm phát hành, thập niên, số lượt chấm $v_i$, điểm trung bình $R_i$ và điểm trọng số Bayes $WR_i$).
-- **Ma trận đặc trưng người dùng (`data/processed/user_features.csv`):** `{len(u_stats):,}` người dùng × `{len(u_stats.columns)}` đặc trưng thống kê hành vi (`n_ratings`, `mean_rating`, `std_rating`, độ thiên lệch `user_bias` $b_u = \\bar{{r}}_u - \\mu$).
-- **Không gian nhúng nhân tố ẩn (`data/processed/svd_embeddings.npz`):** Vector nhúng người dùng $P \\in \\mathbb{{R}}^{{610 \\times 25}}$ và vector nhúng phim $Q \\in \\mathbb{{R}}^{{8983 \\times 25}}$ trích xuất từ phân rã ma trận có điều chuẩn.
+- **Phim.** Tệp `data/processed/movie_features.csv` có {format(len(feat_df), ',').replace(',', '.')} phim và {len(feat_df.columns)} cột. Ngoài mã `movieId`, mỗi phim có {len(feat_df.columns) - 1} trường mô tả, gồm tên phim, năm phát hành, thập niên, chuỗi thể loại, ba thống kê điểm và {len(all_genres)} cột đánh dấu thể loại. Nhãn `(no genres listed)` chỉ phim chưa phân loại.
+- **Người dùng.** Tệp `data/processed/user_features.csv` có {len(u_stats)} người dùng. Ngoài mã `userId`, mỗi dòng ghi số lượt chấm, điểm trung bình, độ lệch chuẩn, điểm thấp nhất, điểm cao nhất và độ lệch so với trung bình chung.
+- **Đặc trưng ẩn.** Tệp `data/processed/svd_embeddings.npz` lưu hai ma trận kích thước {svd_emb.pu.shape[0]:,} × {svd_emb.pu.shape[1]} cho người dùng và {format(svd_emb.qi.shape[0], ',').replace(',', '.')} × {svd_emb.qi.shape[1]} cho phim có đánh giá trong hai tập đầu. Các vectơ này phục vụ khảo sát đặc trưng ở G2.3. Mô hình Biased SVD trong Bảng 5.2 dùng 15 nhân tố.
 
 ## 2. Kết quả Mô hình Baseline (`Popularity Weighted Rating`)
 Công thức xếp hạng trọng số Bayes (IMDb Weighted Rating):
 $$WR_i = \\frac{{v_i}}{{v_i + m}} R_i + \\frac{{m}}{{v_i + m}} C$$
-với trung bình toàn cục $C = {global_mean:.4f}$.
+Trên tập huấn luyện gộp với tập xác thực, điểm trung bình là $C = {global_mean:.4f}$. Cột `bayesian_wr_m10` minh họa cách tính với $m = {feature_m:g}$. Cấu hình có RMSE thấp nhất trên tập xác thực là $m = {best_m}$, được dùng để đối chiếu với Bảng 5.1.
 
 ### Bảng kết quả thực nghiệm Baseline trên tập Validation và Test (`artifacts/baseline/baseline_grid_results.csv`)
 | Tập đánh giá | Tham số làm mịn $m$ | RMSE ↓ | MAE ↓ | Precision@10 ↑ | Recall@10 ↑ | Coverage ↑ |
@@ -169,13 +169,13 @@ với trung bình toàn cục $C = {global_mean:.4f}$.
     for _, r_row in base_res_df.iterrows():
         report_md += (
             f"| `{r_row['split']}` | `{int(r_row['m'])}` | `{r_row['rmse']:.4f}` | `{r_row['mae']:.4f}` | "
-            f"`{r_row['precision@10']:.4f}` | `{r_row['recall@10']:.4f}` | `{r_row['coverage']*100:.2f}%` |\n"
+            f"`{r_row['precision@10']:.2%}` | `{r_row['recall@10']:.2%}` | `{r_row['coverage']*100:.2f}%` |\n"
         )
 
     report_md += f"""
 ## 3. Nhận xét Kết quả Baseline (`m = {best_m}` trên tập Test)
 - **Sai số dự đoán điểm:** `RMSE = {test_best['rmse']:.4f}`, `MAE = {test_best['mae']:.4f}`.
-- **Chất lượng xếp hạng Top-10:** `Precision@10 = {test_best['precision@10']:.4f}`, `Recall@10 = {test_best['recall@10']:.4f}`.
+- **Chất lượng xếp hạng Top-10:** `Precision@10 = {test_best['precision@10']:.2%}`, `Recall@10 = {test_best['recall@10']:.2%}`.
 - **Giới hạn của Baseline:** Độ phủ danh mục thấp (`Coverage = {test_best['coverage']*100:.2f}%`) do mô hình không cá nhân hóa theo lịch sử riêng của từng người dùng. Đây là mốc tham chiếu chuẩn (benchmark) để đối sánh với các mô hình Lọc cộng tác (`User-based KNN`, `Item-based KNN`, `Biased SVD`) ở Giai đoạn 3 (`G3.1` & `G3.2`).
 """
     (base_dir / "baseline_report.md").write_text(report_md, encoding="utf-8")

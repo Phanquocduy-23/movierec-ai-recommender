@@ -2,4 +2,4 @@
 
 Dùng chung một mã nguồn giúp kết quả thực nghiệm và hành vi trên web nhất quán.
 """
-from .algorithms import PopularityRecommender, ItemKNNRecommender, SVDRecommender  # noqa: F401
+from .algorithms import PopularityRecommender, ItemKNNRecommender, SVDRecommender, UserKNNRecommender  # noqa: F401

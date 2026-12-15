@@ -1,7 +1,7 @@
 """Sinh file Word Báo cáo Tiến độ Tuần 1 (Giai đoạn 1: G1.1, G1.2, G1.3)
 chỉ bao gồm đúng 3 đầu việc của Tuần 1 trên sheet 08_235019_Duy:
 - G1.1: Xác định bài toán, biến mục tiêu, chỉ số đánh giá & Đề cương (Chương 1)
-- G1.2: Nghiên cứu lý thuyết thuật toán Lọc cộng tác CF, KNN theo phim, SVD (Chương 2)
+- G1.2: Nghiên cứu lý thuyết thuật toán trọng số Bayes, User-KNN, Item-KNN, Biased SVD (Chương 2)
 - G1.3: Khảo sát nguồn dữ liệu MovieLens, dựng môi trường Python/Jupyter & kho GitHub."""
 from __future__ import annotations
 
@@ -20,11 +20,12 @@ OUT_DOCX = ROOT / "docs" / "weekly" / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCao
 
 
 def _p(text: str, bold: bool = False, italic: bool = False, size_half_pt: int = 26,
-       align: str = "both", color: str = "000000", space_after: int = 120) -> str:
+       align: str = "both", color: str = "000000", space_after: int = 120, keep_next: bool = False) -> str:
+    keep = "<w:keepNext/>" if keep_next else ""
     b_tag = "<w:b/>" if bold else ""
     i_tag = "<w:i/>" if italic else ""
     return (
-        f'<w:p><w:pPr><w:jc w:val="{align}"/><w:spacing w:after="{space_after}" w:line="360" w:lineRule="auto"/></w:pPr>'
+        f'<w:p><w:pPr>{keep}<w:jc w:val="{align}"/><w:spacing w:after="{space_after}" w:line="360" w:lineRule="auto"/></w:pPr>'
         f'<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>{b_tag}{i_tag}'
         f'<w:color w:val="{color}"/><w:sz w:val="{size_half_pt}"/><w:szCs w:val="{size_half_pt}"/></w:rPr>'
         f'<w:t xml:space="preserve">{escape(text)}</w:t></w:r></w:p>'
@@ -32,11 +33,11 @@ def _p(text: str, bold: bool = False, italic: bool = False, size_half_pt: int = 
 
 
 def _h1(text: str) -> str:
-    return _p(text, bold=True, size_half_pt=30, align="left", color="1E3A8A", space_after=160)
+    return _p(text, bold=True, keep_next=True, size_half_pt=30, align="left", color="1E3A8A", space_after=160)
 
 
 def _h2(text: str) -> str:
-    return _p(text, bold=True, size_half_pt=28, align="left", color="0F172A", space_after=130)
+    return _p(text, bold=True, keep_next=True, size_half_pt=28, align="left", color="0F172A", space_after=130)
 
 
 def _bullet(text: str) -> str:
@@ -91,7 +92,7 @@ def build_tuan1_report() -> Path:
         ["Mã CV", "Tuần & Hạn chót", "Nội dung công việc chi tiết (Checklist)", "Sản phẩm đầu ra (Deliverable)", "Trạng thái"],
         [
             ["G1.1", "Tuần 1 (23/11/2026)", "Xác định bài toán ML/NLP/Dự báo, biến mục tiêu, chỉ số đánh giá và lập đề cương", "Bản Đề cương đề tài & Chương 1 (Giới thiệu)", "Hoàn thành (100%)"],
-            ["G1.2", "Tuần 1 (25/11/2026)", "Nghiên cứu lý thuyết thuật toán (Lọc cộng tác CF, KNN theo phim, SVD, Popularity)", "Tài liệu tổng quan thuật toán (Chương 2)", "Hoàn thành (100%)"],
+            ["G1.2", "Tuần 1 (25/11/2026)", "Tìm hiểu trọng số Bayes, User-KNN, Item-KNN và Biased SVD", "Tài liệu tổng quan thuật toán (Chương 2)", "Hoàn thành (100%)"],
             ["G1.3", "Tuần 1 (26/11/2026)", "Khảo sát nguồn dữ liệu, dựng môi trường Python/Jupyter và kho mã nguồn Git", "Môi trường chạy + Link GitHub: github.com/Phanquocduy-23/movierec-ai-recommender", "Hoàn thành (100%)"],
         ],
     ))
@@ -105,7 +106,7 @@ def build_tuan1_report() -> Path:
     body.append(_bullet("Dữ liệu đầu vào: Tập các bộ ba đánh giá (userId, movieId, rating) kèm dấu thời gian (timestamp) và danh mục phim (title, genres, imdbId)."))
     body.append(_bullet("Biến mục tiêu (Target): (1) Dự đoán điểm số r_hat(u, i) thuộc khoảng [0.5, 5.0] mà người dùng u sẽ chấm cho bộ phim i chưa xem; (2) Xếp hạng danh sách Top-10 bộ phim có mức độ phù hợp cao nhất cho người dùng u."))
     body.append(_bullet("Chỉ số đánh giá dự đoán điểm: RMSE (Root Mean Squared Error) và MAE (Mean Absolute Error)."))
-    body.append(_bullet("Chỉ số đánh giá danh sách gợi ý Top-10: Precision@10 và Recall@10 (với ngưỡng phim phù hợp là người dùng chấm từ 4.0/5.0 sao trở lên trong tập kiểm tra)."))
+    body.append(_bullet("Đánh giá danh sách 10 phim đầu bằng Precision@10, Recall@10 và độ phủ danh mục. Phim phù hợp là phim được người dùng chấm từ 4,0 sao trở lên."))
 
     body.append(_h2("2.3. Mục tiêu và phạm vi nghiên cứu"))
     body.append(_bullet("Mục tiêu tổng quát: Xây dựng website gợi ý phim cá nhân hóa dựa trên đánh giá người dùng."))
@@ -120,10 +121,10 @@ def build_tuan1_report() -> Path:
     body.append(_bullet("Harper và Konstan (2015) — The MovieLens Datasets: Giới thiệu cấu trúc, quy trình thu thập và đặc điểm của bộ dữ liệu chuẩn MovieLens."))
 
     body.append(_h2("3.2. Phương pháp gợi ý theo độ phổ biến (Popularity Baseline)"))
-    body.append(_p("Điểm xếp hạng theo độ phổ biến có trọng số (Weighted Rating) của phim i được tính theo công thức: WR_i = (v_i / (v_i + m)) * R_i + (m / (v_i + m)) * C, trong đó v_i là số lượt đánh giá của phim i, R_i là điểm trung bình của phim i, C là điểm trung bình toàn cục trên tập huấn luyện và m là ngưỡng số lượt đánh giá tối thiểu. Phương pháp này được dùng làm mốc so sánh (Baseline) và phục vụ người dùng mới chưa có lịch sử đánh giá."))
+    body.append(_p("Điểm xếp hạng theo trọng số Bayes của phim i là WR_i = (v_i × R_i + m × C) / (v_i + m). Trong đó, v_i là số lượt chấm, R_i là điểm trung bình của phim và C là điểm trung bình trên tập huấn luyện. Trọng số m giúp hạn chế ảnh hưởng của các điểm quá cao hoặc quá thấp khi phim có ít lượt chấm. MovieRec dùng cách xếp hạng này cho người chưa chấm phim."))
 
-    body.append(_h2("3.3. Lọc cộng tác dựa trên phim bằng KNN (Item-based Collaborative Filtering)"))
-    body.append(_p("Mỗi đánh giá r(u, i) được chuẩn hóa bằng cách trừ đi điểm trung bình mu_u của người dùng u: r_tilde(u, i) = r(u, i) - mu_u nhằm loại bỏ sự chênh lệch thang chấm dễ hoặc khó giữa các người dùng. Độ tương đồng Adjusted Cosine s_ij giữa hai phim i và j được tính trên tập người dùng cùng chấm cả hai phim. Mô hình chọn k phim láng giềng có độ tương đồng lớn nhất N_k(i) và dự đoán điểm theo công thức: r_hat(u, i) = mu_u + [sum_{j in N_k(i)} s_ij * (r_uj - mu_u)] / [sum_{j in N_k(i)} |s_ij| + shrink]."))
+    body.append(_h2("3.3. Lọc cộng tác theo người dùng và theo phim"))
+    body.append(_p("User-KNN dự đoán điểm của một phim dựa vào những người có cách chấm tương tự và đã đánh giá phim đó. Item-KNN dựa vào điểm người dùng đã chấm cho các phim tương tự. Cả hai cách đều trừ điểm trung bình của từng người trước khi tính độ tương đồng cosin. Nhờ vậy, một người thường chấm cao và một người thường chấm thấp vẫn có thể có sở thích gần nhau."))
 
     body.append(_h2("3.4. Phân rã ma trận SVD (Matrix Factorization)"))
     body.append(_p("Mô hình Biased SVD xấp xỉ điểm đánh giá bằng công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng u, b_i là độ lệch của phim i, và p_u, q_i thuộc R^f là hai vector nhân tố tiềm ẩn biểu diễn sở thích ẩn của người dùng và đặc trưng ẩn của bộ phim. Sau khi ước lượng các độ lệch, chương trình dùng hàm svds của SciPy để phân rã ma trận phần dư."))
@@ -134,10 +135,10 @@ def build_tuan1_report() -> Path:
     body.append(_table(
         ["Tên tệp dữ liệu", "Số lượng bản ghi", "Các trường dữ liệu chính", "Vai trò trong đề tài"],
         [
-            ["movies.csv", "9.742 bộ phim", "movieId, title, genres", "Lưu danh mục phim, tách năm phát hành và chuẩn hóa 20 thể loại phim"],
+            ["movies.csv", "9.742 bộ phim", "movieId, title, genres", "Tách năm phát hành, nhận diện 19 thể loại và nhãn chưa phân loại"],
             ["ratings.csv", "100.836 đánh giá", "userId, movieId, rating (0.5–5.0), timestamp", "Dữ liệu tương tác của 610 người dùng phục vụ chia tập Train/Val/Test và huấn luyện KNN, SVD"],
             ["links.csv", "9.742 liên kết", "movieId, imdbId, tmdbId", "Ánh xạ mã phim sang IMDb (ttXXXXXXX) và TMDB để hiển thị thông tin phim trên website"],
-            ["tags.csv", "3.683 nhãn", "userId, movieId, tag, timestamp", "Thông tin từ khóa bổ trợ mô tả phim"],
+            ["tags.csv", "3.683 lượt gắn nhãn", "userId, movieId, tag, timestamp", "Thông tin từ khóa bổ trợ mô tả phim"],
         ],
     ))
 

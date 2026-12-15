@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react'
 import { api, assetUrl } from '../../api'
 import { ErrorBox, Loading, METHOD_LABEL } from '../../components/ui'
 
+const reportRun = '20261128-225013'
+const percent = new Intl.NumberFormat('vi-VN', {
+  style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2,
+})
+const metric = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 4, maximumFractionDigits: 4,
+})
+
 export default function AdminExperiments() {
   const [runs, setRuns] = useState(null)
   const [selected, setSelected] = useState(0)
@@ -20,7 +28,7 @@ export default function AdminExperiments() {
     <div>
       <h1>Kết quả thực nghiệm & Đánh giá mô hình</h1>
       <p className="muted">
-        Đánh giá độc lập theo giao thức chia tập theo thời gian từng người dùng (70% Train / 15% Validation / 15% Test). Chọn siêu tham số trên Validation, sau đó huấn luyện lại trên Train+Val và đánh giá trên Test. Chế độ nhanh chỉ thử cấu hình đầu tiên của từng thuật toán.
+        Dữ liệu của từng người được chia theo thời gian (70% huấn luyện, 15% xác thực, 15% kiểm tra). Để đối chiếu Bảng 5.1–5.3, chọn lần chạy <code>{reportRun}</code>. Chế độ nhanh chỉ thử cấu hình đầu của mỗi phương pháp.
       </p>
 
       {runs.length === 0 ? (
@@ -43,7 +51,7 @@ python ml/train_evaluate.py`}
               <select value={selected} onChange={e => setSelected(Number(e.target.value))}>
                 {runs.map((r, i) => (
                   <option key={r.run_id} value={i}>
-                    {r.run_id} {r.quick ? '(chạy thử nhanh)' : '(lưới đầy đủ)'} · {r.duration_seconds}s
+                    {r.run_id} {r.run_id === reportRun ? '(Chương 5)' : r.quick ? '(chạy thử nhanh)' : '(lưới đầy đủ)'} · {r.duration_seconds}s
                   </option>
                 ))}
               </select>
@@ -79,7 +87,7 @@ python ml/train_evaluate.py`}
                       <th>MAE ↓</th>
                       <th>Precision@10 ↑</th>
                       <th>Recall@10 ↑</th>
-                      <th>Coverage ↑</th>
+                      <th>Độ phủ ↑</th>
                       <th>Số cặp / Người đủ ĐK</th>
                     </tr>
                   </thead>
@@ -88,11 +96,11 @@ python ml/train_evaluate.py`}
                       <tr key={r.method}>
                         <td><b>{METHOD_LABEL[r.method] || r.method}</b></td>
                         <td><code className="small">{r.params}</code></td>
-                        <td><b>{Number(r.rmse).toFixed(4)}</b></td>
-                        <td>{Number(r.mae).toFixed(4)}</td>
-                        <td><b>{Number(r['precision@10']).toFixed(4)}</b></td>
-                        <td><b>{Number(r['recall@10']).toFixed(4)}</b></td>
-                        <td>{(Number(r.coverage || 0) * 100).toFixed(2)}%</td>
+                        <td className="mono"><b>{metric.format(r.rmse)}</b></td>
+                        <td className="mono">{metric.format(r.mae)}</td>
+                        <td className="mono"><b>{percent.format(r['precision@10'])}</b></td>
+                        <td className="mono"><b>{percent.format(r['recall@10'])}</b></td>
+                        <td className="mono">{r.coverage == null ? '—' : percent.format(r.coverage)}</td>
                         <td className="small">
                           {r.n_pairs_eligible?.toLocaleString('vi-VN')} cặp · {r.n_users_ranked} người
                         </td>
@@ -101,7 +109,7 @@ python ml/train_evaluate.py`}
                   </tbody>
                 </table></div>
                 <p className="muted small">
-                  Ghi chú: Nhãn thích được định nghĩa là đánh giá thật trong tập Test ≥ 4.0. Người dùng không có phim thích trong tập giữ lại được loại khỏi trung bình Recall@10.
+                  Precision@10 và Recall@10 chỉ tính cho người có ít nhất một phim được chấm từ 4,0 sao trong tập kiểm tra. RMSE và MAE chỉ tính khi cả người dùng và phim đều đã xuất hiện trong dữ liệu huấn luyện.
                 </p>
               </div>
 
@@ -127,11 +135,11 @@ python ml/train_evaluate.py`}
                           <td><b>{METHOD_LABEL[r.method] || r.label || r.method}</b></td>
                           <td><code className="small">{r.params_before}</code></td>
                           <td><code className="small">{r.params_after}</code></td>
-                          <td className="mono">{Number(r.rmse_before).toFixed(4)}</td>
-                          <td className="mono"><b>{Number(r.rmse_after).toFixed(4)}</b></td>
-                          <td className="mono">{Number(r.rmse_improvement_pct) > 0 ? '+' : ''}{Number(r.rmse_improvement_pct).toFixed(2)}%</td>
-                          <td className="mono">{Number(r.overfit_gap_before).toFixed(4)}</td>
-                          <td className="mono"><b>{Number(r.overfit_gap_after).toFixed(4)}</b></td>
+                          <td className="mono">{metric.format(r.rmse_before)}</td>
+                          <td className="mono"><b>{metric.format(r.rmse_after)}</b></td>
+                          <td className="mono">{percent.format(r.rmse_improvement_pct / 100)}</td>
+                          <td className="mono">{metric.format(r.overfit_gap_before)}</td>
+                          <td className="mono"><b>{metric.format(r.overfit_gap_after)}</b></td>
                         </tr>
                       ))}
                     </tbody>
@@ -160,10 +168,10 @@ python ml/train_evaluate.py`}
                           <td><b>{METHOD_LABEL[r.method] || r.method}</b></td>
                           <td><code className="small">{r.params}</code></td>
                           <td className="mono">{r.n_folds}</td>
-                          <td className="mono"><b>{Number(r.cv_rmse_mean).toFixed(4)}</b></td>
-                          <td className="mono">± {Number(r.cv_rmse_std).toFixed(4)}</td>
-                          <td className="mono"><b>{Number(r.cv_mae_mean).toFixed(4)}</b></td>
-                          <td className="mono">± {Number(r.cv_mae_std).toFixed(4)}</td>
+                          <td className="mono"><b>{metric.format(r.cv_rmse_mean)}</b></td>
+                          <td className="mono">± {metric.format(r.cv_rmse_std)}</td>
+                          <td className="mono"><b>{metric.format(r.cv_mae_mean)}</b></td>
+                          <td className="mono">± {metric.format(r.cv_mae_std)}</td>
                         </tr>
                       ))}
                     </tbody>

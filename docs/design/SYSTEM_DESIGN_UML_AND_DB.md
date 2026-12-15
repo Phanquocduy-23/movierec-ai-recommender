@@ -217,6 +217,8 @@ sequenceDiagram
 
 ### 5.1. Sơ đồ Thực thể – Liên kết (ERD / PDM)
 
+Bảng 4.3 mô tả 15 bảng trên PostgreSQL 17.11, gồm cả bảng nối `movie_genres`. Trong lần chuyển dữ liệu tháng 12/2026, hệ thống giữ nguyên 100.836 lượt đánh giá MovieLens ở `dataset_ratings` và 38 lượt đánh giá web ở `ratings`, trong đó có 20 lượt kèm bình luận. Đây là số liệu tại thời điểm đối chiếu, có thể thay đổi khi người dùng tương tác.
+
 ```mermaid
 erDiagram
   ROLES ||--o{ USERS : "phân quyền"

@@ -17,11 +17,12 @@ EDA_FIG_DIR = ROOT / "data" / "processed" / "figures"
 
 
 def _p(text: str, bold: bool = False, italic: bool = False, size_half_pt: int = 26,
-       align: str = "both", color: str = "000000", space_after: int = 110) -> str:
+       align: str = "both", color: str = "000000", space_after: int = 110, keep_next: bool = False) -> str:
+    keep = "<w:keepNext/>" if keep_next else ""
     b_tag = "<w:b/>" if bold else ""
     i_tag = "<w:i/>" if italic else ""
     return (
-        f'<w:p><w:pPr><w:jc w:val="{align}"/><w:spacing w:after="{space_after}" w:line="320" w:lineRule="auto"/></w:pPr>'
+        f'<w:p><w:pPr>{keep}<w:jc w:val="{align}"/><w:spacing w:after="{space_after}" w:line="320" w:lineRule="auto"/></w:pPr>'
         f'<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>{b_tag}{i_tag}'
         f'<w:color w:val="{color}"/><w:sz w:val="{size_half_pt}"/><w:szCs w:val="{size_half_pt}"/></w:rPr>'
         f'<w:t xml:space="preserve">{escape(text)}</w:t></w:r></w:p>'
@@ -29,11 +30,11 @@ def _p(text: str, bold: bool = False, italic: bool = False, size_half_pt: int = 
 
 
 def _h1(text: str) -> str:
-    return _p(text, bold=True, size_half_pt=28, align="left", color="000000", space_after=120)
+    return _p(text, bold=True, keep_next=True, size_half_pt=28, align="left", color="000000", space_after=120)
 
 
 def _h2(text: str) -> str:
-    return _p(text, bold=True, size_half_pt=26, align="left", color="000000", space_after=100)
+    return _p(text, bold=True, keep_next=True, size_half_pt=26, align="left", color="000000", space_after=100)
 
 
 def _bullet(text: str) -> str:
@@ -134,17 +135,17 @@ def build_weekly_report() -> Path:
     # 1. Nội dung thực hiện trong Tuần 2 (Tương ứng Nội dung 2 trong Đề cương & GĐ 1-2 trên Sheet)
     body.append(_h1("1. Cơ sở lý luận về các phương pháp gợi ý và chỉ số đánh giá"))
     body.append(_h2("1.1. Phương pháp gợi ý theo độ phổ biến"))
-    body.append(_p("Phương pháp theo độ phổ biến xếp hạng phim dựa trên điểm trung bình có trọng số: WR = (v / (v + m)) * R + (m / (v + m)) * C, trong đó v là số lượt đánh giá của phim, R là điểm trung bình của phim, C là điểm trung bình toàn cục trên tập huấn luyện và m là số lượt đánh giá tối thiểu. Phương pháp này được dùng làm mốc so sánh với hai mô hình lọc cộng tác và hiển thị cho người dùng mới chưa có lịch sử chấm điểm."))
+    body.append(_p("Phương pháp trọng số Bayes xếp hạng phim theo điểm WR = (v × R + m × C) / (v + m). Trong đó, v là số lượt chấm, R là điểm trung bình của phim, C là điểm trung bình trên tập huấn luyện và m là trọng số gán cho C. Đây là mốc so sánh với ba mô hình lọc cộng tác và là cách gợi ý cho người mới."))
 
-    body.append(_h2("1.2. Lọc cộng tác dựa trên phim bằng KNN"))
-    body.append(_p("Theo Sarwar và cộng sự (2001), mỗi mục trong đề tài là một bộ phim. Để giảm ảnh hưởng từ sự khác biệt trong cách cho điểm giữa các người dùng, điểm đánh giá của mỗi người dùng được trừ đi mức điểm trung bình của chính người dùng đó trước khi tính độ tương đồng Cosine giữa hai bộ phim (Adjusted Cosine). Mô hình chọn k bộ phim tương đồng nhất mà người dùng đã chấm để ước lượng mức độ phù hợp của bộ phim chưa xem."))
+    body.append(_h2("1.2. Lọc cộng tác theo người dùng và theo phim"))
+    body.append(_p("User-KNN tìm những người có cách chấm tương tự để dự đoán điểm của phim cần gợi ý. Item-KNN sử dụng các phim tương tự mà người dùng đã chấm (Sarwar và cộng sự, 2001). Cả hai mô hình đều trừ điểm trung bình của từng người trước khi tính độ tương đồng cosin."))
 
     body.append(_h2("1.3. Phân rã ma trận SVD"))
     body.append(_p("Theo Koren, Bell và Volinsky (2009), phương pháp phân rã ma trận biểu diễn người dùng và bộ phim bằng các vector đặc trưng tiềm ẩn học từ dữ liệu đánh giá. Điểm dự đoán được tính theo công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng, b_i là độ lệch của phim, p_u và q_i là hai vector đặc trưng tiềm ẩn được ước lượng bằng cách phân rã ma trận phần dư với hàm svds của SciPy."))
 
     body.append(_h2("1.4. Các chỉ số đánh giá thực nghiệm"))
-    body.append(_bullet("RMSE và MAE: Đánh giá sai số dự đoán điểm của KNN theo phim, SVD và phương pháp theo độ phổ biến trên các bản ghi của tập kiểm tra."))
-    body.append(_bullet("Precision@10 và Recall@10: Đánh giá chất lượng danh sách Top 10 phim gợi ý. Một phim được tính là phù hợp nếu người dùng chấm từ 4,0/5,0 trở lên trong tập kiểm tra. Cả ba phương pháp được đối sánh trên cùng tập phim ứng viên và loại bỏ các phim đã chấm trong tập huấn luyện."))
+    body.append(_bullet("RMSE và MAE đo sai số của bốn phương pháp trên tập kiểm tra. Tôi chỉ tính sai số khi cả người dùng và phim đều từng xuất hiện trong hai tập đầu."))
+    body.append(_bullet("Precision@10 và Recall@10 đánh giá khả năng tìm lại các phim được chấm từ 4,0 sao trở lên. Độ phủ cho biết tỷ lệ phim trong danh mục mà hệ thống đã gợi ý. Cả bốn phương pháp đều loại phim người dùng đã chấm trước đó."))
 
     # 2. Khảo sát và thống kê bộ dữ liệu MovieLens
     body.append(_h1("2. Khảo sát và thống kê bộ dữ liệu MovieLens"))
@@ -152,21 +153,21 @@ def build_weekly_report() -> Path:
     body.append(_table(
         ["Tên tệp", "Số bản ghi", "Các trường dữ liệu", "Mô tả và phạm vi giá trị trong dữ liệu"],
         [
-            ["movies.csv", "9.742 phim", "movieId, title, genres", "Mã phim từ 1 đến 193.609; tiêu đề kèm năm phát hành (1902–2018); 20 nhãn thể loại phân cách bằng dấu '|'"],
+            ["movies.csv", "9.742 phim", "movieId, title, genres", "Mã phim từ 1 đến 193.609, năm phát hành từ 1902 đến 2018. Có 19 thể loại và một nhãn chưa phân loại."],
             ["ratings.csv", "100.836 đánh giá", "userId, movieId, rating, timestamp", "610 người dùng (mỗi người chấm từ 20 đến 2.698 phim); điểm từ 0,5 đến 5,0 (bước 0,5; trung bình 3,50); thời điểm chấm từ năm 1996 đến 2018"],
             ["links.csv", "9.742 liên kết", "movieId, imdbId, tmdbId", "Dùng để liên kết mã phim trong MovieLens với mã phim trên IMDb và TMDB"],
-            ["tags.csv", "3.683 nhãn", "userId, movieId, tag, timestamp", "Các nhãn từ khóa do người dùng gắn cho phim"],
+            ["tags.csv", "3.683 lượt gắn nhãn", "userId, movieId, tag, timestamp", "Các nhãn từ khóa do người dùng gắn cho phim"],
         ],
     ))
     body.append(_p("Ma trận đánh giá giữa 610 người dùng và 9.742 bộ phim có 100.836 ô có giá trị, tương ứng với độ thưa là 98,30%. Phân bố điểm đánh giá và phân phối số lượt chấm theo phim được trực quan hóa bằng Matplotlib trong hai biểu đồ dưới đây:"))
 
     register_img(EDA_FIG_DIR / "rating_distribution.png", "Hình 1: Phân bố điểm đánh giá từ 0,5 đến 5,0 trong bộ dữ liệu MovieLens.")
-    register_img(EDA_FIG_DIR / "long_tail.png", "Hình 2: Phân phối số lượt đánh giá theo từng bộ phim.")
+    register_img(EDA_FIG_DIR / "long_tail.png", "Hình 2: Phân bố số lượt đánh giá theo người dùng và theo phim.")
 
     # 3. Chuẩn bị dữ liệu và quy trình chia tập thực nghiệm
     body.append(_h1("3. Chuẩn bị dữ liệu và quy trình chia tập thực nghiệm"))
     body.append(_bullet("Làm sạch dữ liệu: Kiểm tra các trường khóa, kiểm tra miền giá trị điểm hợp lệ từ 0,5 đến 5,0, tách năm phát hành từ tên phim và tách danh sách thể loại để chuẩn bị đưa vào cơ sở dữ liệu PostgreSQL."))
-    body.append(_bullet("Chia tập dữ liệu theo thời gian của từng người dùng: Sắp xếp các đánh giá của mỗi người dùng tăng dần theo timestamp rồi chia thành 3 tập không chồng lấn: Tập huấn luyện (70% = 70.580 đánh giá), Tập xác thực (15% = 15.145 đánh giá) dùng để chọn tham số, và Tập kiểm tra (15% = 15.111 đánh giá) dùng để đánh giá cấu hình đã chốt."))
+    body.append(_bullet("Sau khi sắp xếp theo thời gian của từng người dùng, tôi chia dữ liệu thành ba tập không trùng nhau. Tập huấn luyện có 70.580 lượt đánh giá, tập xác thực có 15.145 lượt dùng để chọn tham số và tập kiểm tra có 15.111 lượt để đánh giá mô hình."))
     body.append(_bullet("Tách định danh người dùng: Định danh người dùng trong dữ liệu MovieLens được lưu riêng với tài khoản đăng ký trên website để không bị trùng mã khi tích hợp bộ gợi ý."))
 
     # 4. Bảng tiến độ đồng bộ với file Tuần 1

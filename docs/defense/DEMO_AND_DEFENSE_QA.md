@@ -7,7 +7,7 @@
 ## Phần 1: Kịch bản Demo Bảo vệ (5 – 7 phút)
 
 > **Chuẩn bị trước giờ lên bảng 10 phút:**
-> 1. Đã chạy `alembic upgrade head` và `python -m app.scripts.seed all` (đã có sẵn dữ liệu MovieLens, mô hình đã phát hành, 3 tài khoản demo và kết quả thực nghiệm trong `artifacts/experiments`).
+> 1. Mở `run_web.bat` trên máy đã cấu hình PostgreSQL. Kiểm tra dữ liệu MovieLens, mô hình đang phục vụ, ba tài khoản người dùng mẫu và tài khoản quản trị. Lần đầu cài đặt, làm theo [README](../../README.md).
 > 2. Mở sẵn 2 tab trình duyệt: `http://localhost:5173` (Giao diện Web) và `http://localhost:8000/docs` (Swagger API).
 
 ### Phút 1: Giới thiệu & Trạng thái Cold-start (Khách / Tài khoản mới)
@@ -32,7 +32,8 @@
    - **Thống kê:** Xem tổng số phim, số đánh giá MovieLens vs Web, biểu đồ phân bố điểm, biểu đồ thể loại, thống kê số lượt gọi từng nhánh AI và bấm **Xuất báo cáo phim (CSV)**.
    - **Người dùng (Form Chính – Chi tiết):** Bấm vào một người dùng ở bảng bên trái để xem ngay lịch sử đánh giá chi tiết ở khung bên phải.
    - **Huấn luyện & Mô hình (`/admin/models`):** Bấm chạy thử job huấn luyện hoặc bấm **Phát hành / Rollback** giữa các phiên bản mô hình.
-   - Mở /admin/experiments và chọn lần chạy đầy đủ. Đối chiếu bốn phương pháp trên tập kiểm tra, bảng trước và sau tối ưu, kết quả kiểm định chéo và biểu đồ.
+   - Mở `/admin/experiments`, chọn lần chạy `20261128-225013` và đối chiếu với Bảng 5.1–5.3. Biased SVD có RMSE thấp nhất (0,8721). User-KNN dẫn đầu về Precision@10 (5,52%) và Recall@10 (6,89%). Item-KNN đạt độ phủ cao nhất (21,77%).
+   - Khi trình bày Bảng 5.5, phân biệt 18 cấu hình thực nghiệm với 23/23 ca kiểm thử đạt trên PostgreSQL 17.11. Sau khi chuyển và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
 
 ---
 
@@ -71,10 +72,10 @@
 
 **Câu 7: RMSE/MAE khác Precision@10 và Recall@10 như thế nào? Vì sao phải dùng cả hai nhóm chỉ số?**
 - **Trả lời:**
-  - `RMSE` và `MAE` đo độ chính xác của **bài toán dự đoán điểm số** trên các cặp $(u, i)$ có điểm thật trong tập Test (RMSE phạt nặng các sai số lớn hơn MAE).
+  - RMSE và MAE đo sai số trên 13.875 trong 15.111 lượt kiểm tra. Có 1.236 lượt thuộc các phim chưa xuất hiện trong dữ liệu huấn luyện và xác thực.
   - Tuy nhiên, trên giao diện web, người dùng quan tâm đến **danh sách Top-10 phim được gợi ý** có chứa những phim họ thực sự yêu thích ($\text{rating} \ge 4.0$) hay không. Đó là bài toán xếp hạng (Top-$N$ Ranking), được đo bằng:
     $$\text{Precision@10} = \frac{|\text{Top10}(u) \cap \text{Rel}(u)|}{10}, \quad \text{Recall@10} = \frac{|\text{Top10}(u) \cap \text{Rel}(u)|}{|\text{Rel}(u)|}$$
-  - Kết hợp cả hai nhóm chỉ số giúp đánh giá toàn diện cả khả năng ước lượng điểm và chất lượng danh sách gợi ý thực tế.
+  - Cả hai chỉ số xếp hạng lấy trung bình trên 582 người dùng có ít nhất một phim đạt ngưỡng 4 sao. Bảng 5.1 còn ghi độ phủ để so sánh khả năng khai thác danh mục phim.
 
 ---
 
