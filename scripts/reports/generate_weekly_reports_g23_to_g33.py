@@ -64,19 +64,19 @@ def build(week):
 
     if week == 3:
         heading("1. Trích xuất đặc trưng và xây dựng mô hình cơ sở (G2.3)")
-        line(doc, "Tôi đã tổng hợp năm phát hành, thể loại và thống kê điểm của từng phim. Hồ sơ của 610 người dùng gồm số lượt đánh giá và mức điểm họ thường cho. Tôi cũng trích xuất các vectơ 25 chiều để khảo sát đặc trưng ẩn.")
-        line(doc, "Mô hình cơ sở xếp hạng phim theo điểm trung bình có trọng số Bayes. Khi một phim có ít lượt chấm, tham số m càng lớn thì điểm của phim càng gần mức trung bình chung.")
+        line(doc, "Tôi tổng hợp 26 trường mô tả cho mỗi phim trong danh mục 9.742 phim, gồm tên, năm phát hành, thể loại và thống kê điểm. Để khảo sát đặc trưng ẩn, tôi tạo vectơ 25 chiều cho 610 người dùng và 8.604 phim có lượt chấm trong tập huấn luyện hoặc tập xác thực.")
+        line(doc, "Mô hình cơ sở xếp hạng phim theo điểm trung bình có trọng số Bayes. Với phim có ít lượt chấm, khi tăng m, điểm xếp hạng tiến gần hơn đến điểm trung bình chung.")
         heading("2. So sánh hai giá trị của tham số m")
         table(doc, ["Tập dữ liệu", "m", "RMSE", "MAE", "Precision@10", "Recall@10"],
               baseline_rows(), [2.8, 1.1, 2.5, 2.4, 3.5, 3.2])
-        line(doc, "Trong bốn giá trị 5, 10, 25 và 50, m = 5 cho RMSE thấp nhất trên tập xác thực. Tôi dùng mốc này để so sánh với ba mô hình lọc cộng tác.")
+        line(doc, "Tôi thử bốn giá trị của m gồm 5, 10, 25 và 50. Bảng trên trình bày hai cấu hình có RMSE thấp nhất trên tập xác thực. Tôi chọn m = 5 vì RMSE đạt 0,9688, dù m = 10 cho Precision@10 và Recall@10 cao hơn.")
     elif week == 4:
         heading("1. Huấn luyện mô hình và lựa chọn cấu hình (G3.1)")
-        line(doc, "Tôi dùng 70.580 lượt đánh giá để huấn luyện và 15.145 lượt để chọn tham số. Sau đó, tôi gộp hai tập này để huấn luyện lại bốn mô hình. Với Biased SVD, tôi ước lượng độ lệch của từng người dùng và từng phim trước khi phân rã ma trận phần dư bằng SciPy.")
+        line(doc, "Tôi dùng 70.580 lượt đánh giá để huấn luyện và 15.145 lượt để chọn tham số. Tôi gộp hai tập này để huấn luyện lại bốn mô hình trên 85.725 lượt đánh giá. Với Biased SVD, tôi ước lượng độ lệch của từng người dùng và từng phim trước khi phân rã ma trận phần dư bằng SciPy.")
         heading("2. So sánh trên tập kiểm tra")
         table(doc, ["Phương pháp", "RMSE", "MAE", "Precision@10", "Recall@10", "Độ phủ"],
               test_rows(), [3.1, 2.0, 2.0, 3.35, 2.85, 2.2])
-        line(doc, "RMSE và MAE được tính trên 13.875 trong số 15.111 lượt kiểm tra. Có 1.236 lượt liên quan tới phim chưa xuất hiện ở hai tập đầu. Các chỉ số xếp hạng được tính trên 582 người dùng có phim phù hợp.")
+        line(doc, "Trong 15.111 lượt kiểm tra, có 1.236 lượt chấm các phim chưa xuất hiện ở hai tập đầu. Tôi tính RMSE và MAE trên 13.875 lượt còn lại. Tôi tính Precision@10 và Recall@10 cho 582 người dùng đã chấm ít nhất một phim từ 4,0 sao trở lên trong tập kiểm tra.")
         line(doc, "Biased SVD dự đoán điểm sát nhất. User-KNN tìm được nhiều phim phù hợp nhất trong 10 vị trí đầu. Item-KNN đưa được nhiều phim khác nhau vào các danh sách gợi ý nhất.")
         line(doc, "Notebook 02 lưu bốn tệp mô hình cùng cấu hình đã chọn. Tuần 5 tập trung đánh giá độ ổn định của các cấu hình này.")
     elif week == 5:
@@ -85,12 +85,12 @@ def build(week):
         heading("2. Sai số trước và sau tối ưu")
         table(doc, ["Phương pháp", "RMSE trước", "RMSE sau", "Mức giảm", "RMSE kiểm định chéo"],
               tuning_rows(), [3.1, 2.55, 2.45, 2.4, 5.0])
-        line(doc, "Hai cột RMSE đầu đo trên tập kiểm tra. Cột cuối ghi trung bình và độ lệch chuẩn của ba lần kiểm định trên tập huấn luyện gộp với tập xác thực.")
-        line(doc, "Item-KNN giảm sai số nhiều nhất theo tỷ lệ. Với SVD, sai số kiểm tra chỉ giảm nhẹ nhưng chênh lệch giữa sai số huấn luyện và kiểm tra giảm từ 0,3992 còn 0,1729.")
+        line(doc, "Hai cột RMSE đầu ghi sai số trên tập kiểm tra. Tôi chia 85.725 lượt đánh giá của tập huấn luyện và tập xác thực thành ba phần để kiểm định chéo. Cột cuối ghi trung bình và độ lệch chuẩn của RMSE qua ba lượt kiểm định.")
+        line(doc, "Item-KNN có mức giảm RMSE lớn nhất (6,08%). Với Biased SVD, RMSE trên tập kiểm tra chỉ giảm 0,23%, nhưng chênh lệch RMSE giữa tập kiểm tra và tập huấn luyện giảm từ 0,3992 xuống 0,1729, tương ứng 56,7%.")
         line(doc, "Tôi lưu kết quả từng lần chạy để đối chiếu các bảng và biểu đồ trên trang quản trị trong buổi trình diễn.")
     else:
         heading("1. Tích hợp mô hình vào website (G3.3)")
-        line(doc, "Tôi xây dựng giao diện bằng React, kết nối với API FastAPI. Cơ sở dữ liệu có 15 bảng, gồm bảng movie_genres liên kết phim và thể loại. Dữ liệu chấm điểm của người dùng website được lưu riêng với dữ liệu gốc MovieLens.")
+        line(doc, "Giao diện React gửi yêu cầu đến FastAPI. MovieRec dùng 15 bảng trên PostgreSQL 17.11. Bảng movie_genres liên kết phim với thể loại. Bảng dataset_ratings lưu điểm từ MovieLens, còn bảng ratings lưu điểm và bình luận của thành viên.")
         heading("2. Kiểm tra cách chọn thuật toán ở chế độ tự động")
         table(doc, ["Tình huống", "Phương pháp", "Lý do"], [
             ["Chưa chấm phim", "Phổ biến", "Chưa có dữ liệu về sở thích."],
@@ -98,9 +98,10 @@ def build(week):
             ["Đã huấn luyện lại", "Biased SVD", "Mô hình đã học hồ sơ hiện tại."],
             ["Sửa một điểm", "Item-KNN", "Hồ sơ đã thay đổi sau khi học."],
         ], [4.5, 3.2, 7.8], numeric=False)
-        line(doc, "Tôi giữ nguyên số phim đã chấm và thay đổi một điểm để kiểm tra việc chuyển phương pháp. Điều kiện quyết định là thời điểm cập nhật hồ sơ so với lần huấn luyện gần nhất.")
-        heading("3. Kiểm tra trang quản trị")
-        line(doc, "Trang thực nghiệm hiển thị kết quả trên tập kiểm tra, so sánh trước và sau tối ưu, kiểm định chéo và bốn biểu đồ. Mỗi bảng có đủ bốn phương pháp để đối chiếu với Chương 5.")
+        line(doc, "Sau khi huấn luyện, tôi sửa điểm của một phim đã chấm. Số phim đã chấm vẫn giữ nguyên, nhưng hệ thống chuyển từ Biased SVD sang Item-KNN để xét điểm mới.")
+        heading("3. Kết quả kiểm thử và đối chiếu dữ liệu")
+        line(doc, "Ngày 15 và 16/12/2026, MovieRec đạt 23/23 ca kiểm thử trên PostgreSQL 17.11 (Bảng 5.5). Tôi đối chiếu dữ liệu sau khi chuyển và sau khi phục hồi bản sao lưu. Cả hai lần, 142.519 dòng trong 15 bảng đều khớp với nguồn, gồm 100.836 lượt đánh giá từ MovieLens và 38 lượt trên website, trong đó có 20 lượt kèm bình luận.")
+        line(doc, "Trên trang quản trị, tôi đối chiếu ba bảng kết quả và bốn biểu đồ với Chương 5. Cả ba bảng đều trình bày đủ bốn phương pháp.")
     if week < 6:
         line(doc, "Nguồn dữ liệu MovieLens Latest Small, GroupLens. Kết quả thực nghiệm của tác giả.", size=11, align=Align.CENTER)
     line(doc, "Sinh viên thực hiện", True, 12, Align.RIGHT, 12)
