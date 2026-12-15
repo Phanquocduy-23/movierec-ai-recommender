@@ -144,7 +144,7 @@ def build_tuan1_report() -> Path:
 
     body.append(_h2("4.2. Thiết lập môi trường phát triển và kho mã nguồn Git/GitHub"))
     body.append(_bullet("Môi trường Python & Thực nghiệm AI: Đã cài đặt và cấu hình Python, Pandas, NumPy, SciPy, Scikit-learn, Matplotlib và Jupyter Notebook."))
-    body.append(_bullet("Môi trường Web & Cơ sở dữ liệu: Đã khởi tạo cấu trúc dự án gồm Backend (FastAPI, SQLAlchemy, Alembic, PostgreSQL, JWT/Bcrypt) và Frontend (ReactJS, HTML, CSS, JavaScript)."))
+    body.append(_bullet("Môi trường Web & Cơ sở dữ liệu: Đã khởi tạo cấu trúc dự án gồm Backend (FastAPI, SQLAlchemy, Alembic, PostgreSQL 17.11, JWT/Bcrypt) và Frontend (ReactJS, HTML, CSS, JavaScript)."))
     body.append(_bullet("Kho mã nguồn Git/GitHub: Đã khởi tạo repository quản lý phiên bản tại địa chỉ https://github.com/Phanquocduy-23/movierec-ai-recommender"))
 
     body.append(_h1("TÀI LIỆU THAM KHẢO"))

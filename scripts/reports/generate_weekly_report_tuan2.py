@@ -166,7 +166,7 @@ def build_weekly_report() -> Path:
 
     # 3. Chuẩn bị dữ liệu và quy trình chia tập thực nghiệm
     body.append(_h1("3. Chuẩn bị dữ liệu và quy trình chia tập thực nghiệm"))
-    body.append(_bullet("Làm sạch dữ liệu: Kiểm tra các trường khóa, kiểm tra miền giá trị điểm hợp lệ từ 0,5 đến 5,0, tách năm phát hành từ tên phim và tách danh sách thể loại để chuẩn bị đưa vào cơ sở dữ liệu PostgreSQL."))
+    body.append(_bullet("Làm sạch dữ liệu: Kiểm tra các trường khóa, kiểm tra miền giá trị điểm hợp lệ từ 0,5 đến 5,0, tách năm phát hành từ tên phim và tách danh sách thể loại để chuẩn bị đưa vào cơ sở dữ liệu PostgreSQL 17.11."))
     body.append(_bullet("Sau khi sắp xếp theo thời gian của từng người dùng, tôi chia dữ liệu thành ba tập không trùng nhau. Tập huấn luyện có 70.580 lượt đánh giá, tập xác thực có 15.145 lượt dùng để chọn tham số và tập kiểm tra có 15.111 lượt để đánh giá mô hình."))
     body.append(_bullet("Tách định danh người dùng: Định danh người dùng trong dữ liệu MovieLens được lưu riêng với tài khoản đăng ký trên website để không bị trùng mã khi tích hợp bộ gợi ý."))
 
@@ -177,7 +177,7 @@ def build_weekly_report() -> Path:
         [
             ["1", "Khảo sát yêu cầu, lựa chọn giải pháp và lập đề cương (Nội dung 1)", "16/11/2026 – 22/11/2026", "Đã hoàn thành", "Đã hoàn thiện đề cương đề tài và xác định các tác nhân, chức năng"],
             ["2", "Tìm hiểu cơ sở lý luận và chuẩn bị dữ liệu MovieLens (Nội dung 2)", "16/11/2026 – 29/11/2026", "Đã hoàn thành", "Đã tổng hợp cơ sở lý luận, khảo sát EDA, làm sạch dữ liệu và chia tập Train/Val/Test trên GitHub"],
-            ["3", "Phân tích, thiết kế hệ thống và cơ sở dữ liệu (Nội dung 3)", "23/11/2026 – 06/12/2026", "Kế hoạch tuần tiếp theo", "Xây dựng sơ đồ Use Case, Activity, Sequence, ERD và lược đồ CSDL PostgreSQL"],
+            ["3", "Phân tích, thiết kế hệ thống và cơ sở dữ liệu (Nội dung 3)", "23/11/2026 – 06/12/2026", "Kế hoạch tuần tiếp theo", "Xây dựng sơ đồ Use Case, Activity, Sequence, ERD và lược đồ CSDL PostgreSQL 17.11"],
         ],
     ))
 
