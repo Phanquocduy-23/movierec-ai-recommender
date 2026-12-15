@@ -14,28 +14,47 @@
 - [Giao diện React](frontend/src/) và [API FastAPI](backend/app/) dùng các mô hình do [thư viện gợi ý](recsys/) triển khai. [Quy trình thực nghiệm](ml/) và [notebook](notebooks/) dùng cùng thư viện.
 - [Dữ liệu](data/) và [kết quả tham chiếu](artifacts/) phục vụ kiểm tra Chương 5. Bản chạy web lưu riêng trong `artifacts/models/v*/`. Khi chuyển sang máy khác, chạy bước khởi tạo để đăng ký đường dẫn mô hình trên máy mới.
 
-## Chạy thử trên Windows
+## Chạy trên Windows với PostgreSQL
 
-Dùng Python 3.14 và Node.js 20 trở lên. Bản thực nghiệm trong báo cáo dùng Python 3.14.7. Các lệnh PowerShell sau chạy tại thư mục gốc sau khi tải mã nguồn. Bộ dữ liệu đã có sẵn trong repo.
+Khi đã cấu hình xong, nhấp đúp `run_web.bat` để mở [MovieRec](http://127.0.0.1:5173). Trình khởi động kiểm tra PostgreSQL trước khi bật FastAPI và Vite. Có thể xem [trạng thái CSDL](http://127.0.0.1:8000/api/health) và [tài liệu API](http://127.0.0.1:8000/docs). Không cần nhập lại dữ liệu mỗi lần mở web.
+
+### Cài lần đầu
+
+Dùng Python 3.14, Node.js 20 trở lên và PostgreSQL (đã kiểm thử với bản 17). Chạy PowerShell tại thư mục gốc của dự án.
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\.venv\Scripts\python.exe scripts/setup_and_seed.py
 npm.cmd --prefix frontend ci
+```
+
+Chuẩn bị một CSDL PostgreSQL trống và tài khoản riêng có quyền tạo bảng. Với máy mới, sao chép [mẫu cấu hình](backend/.env.example) thành `backend/.env`, đặt `DATABASE_URL` theo tài khoản thực tế và tạo `JWT_SECRET` riêng. Máy đã chạy SQLite cần làm theo phần chuyển dữ liệu bên dưới để giữ nguyên khóa JWT.
+
+Nếu dùng dịch vụ PostgreSQL của Windows, chỉ cần bảo đảm dịch vụ đang chạy. Với cụm PostgreSQL riêng trên máy, có thể đặt `MOVIEREC_PGDATA` trỏ đến thư mục dữ liệu đã khởi tạo và `MOVIEREC_PGBIN` trỏ đến thư mục chứa `pg_ctl.exe`. Khi đó `run_web.bat` sẽ tự khởi động cụm nếu cần. Cổng trong `DATABASE_URL` phải trùng với cổng của cụm.
+
+**Chỉ khi thiết lập demo mới**, chạy các lệnh sau để nhập MovieLens, tạo tài khoản mẫu, huấn luyện mô hình và mở web.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/setup_and_seed.py --database postgresql
 .\run_web.bat
 ```
 
-Mở [website trên máy](http://127.0.0.1:5173) và [tài liệu API](http://127.0.0.1:8000/docs). Trình khởi tạo dùng SQLite trong `data/movierec.db`, nhập MovieLens, tạo tài khoản mẫu và huấn luyện mô hình phục vụ web. Nó giữ nguyên `backend/.env` và các kết quả ngoại tuyến. Nếu có sẵn cấu hình PostgreSQL, dùng lựa chọn bên dưới.
+### Chuyển dữ liệu SQLite hiện có
 
-Có thể khởi động thủ công từ thư mục gốc trong hai cửa sổ dòng lệnh, sau khi kích hoạt môi trường ảo.
+1. Dừng web và các tác vụ ghi. Sao lưu `backend/.env`, tệp SQLite và thư mục mô hình đang dùng trong `artifacts/models/` ra ngoài kho Git.
+2. Khởi động PostgreSQL và chỉ thay `DATABASE_URL` trong `backend/.env` để trỏ đến CSDL trống. Nếu đã đặt biến môi trường cùng tên, kiểm tra giá trị vì biến này được ưu tiên.
+3. Chạy hai lệnh dưới đây. Chỉnh đường dẫn `--source` nếu tệp SQLite nằm ở vị trí khác.
 
-```sh
-python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
-npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```powershell
+.\.venv\Scripts\python.exe scripts/migrate_sqlite_to_postgres.py --source data/movierec.db
+.\.venv\Scripts\python.exe scripts/migrate_sqlite_to_postgres.py --source data/movierec.db --verify-only
 ```
 
-**PostgreSQL.** Chuẩn bị cơ sở dữ liệu và tài khoản riêng có quyền tạo bảng. Đặt `DATABASE_URL` trong môi trường hoặc `backend/.env`. Chạy `python scripts/setup_and_seed.py --database postgresql`. Chương trình không tự tạo tài khoản PostgreSQL.
+Công cụ chỉ đọc SQLite, kiểm tra tính toàn vẹn và khóa ngoại, sao chép 15 bảng theo quan hệ phụ thuộc, đồng bộ bộ đếm ID rồi đối chiếu từng dòng theo khóa chính trước khi xác nhận giao dịch. Nếu đích đã có bảng, chỉ được đối chiếu. Giữ nguyên vị trí tệp mô hình vì đường dẫn được lưu trong `model_versions`. Không chạy lại bước tạo demo trên dữ liệu đã chuyển.
+
+Sau khi đối chiếu thành công, mở `run_web.bat`. Nếu chuyển thất bại, khôi phục cấu hình cũ trước khi bật lại web. Từ lúc sử dụng PostgreSQL, các thay đổi mới chỉ ghi vào PostgreSQL. SQLite chỉ còn là bản lưu tại thời điểm chuyển.
+
+Để chạy thử SQLite trên máy mới khi chưa có PostgreSQL, bỏ qua bước tạo `backend/.env` và chạy `python scripts/setup_and_seed.py --database sqlite` trong môi trường ảo.
 
 ### Chạy bằng Docker Compose
 
@@ -114,6 +133,8 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ghi nhận 18 bài gốc. Bộ hiện tại có 22 bài, gồm 4 bài bổ sung về cấu hình, tham số và dữ liệu trên trang quản trị. Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, các bảng 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
+Bảng 5.5 ghi nhận 18 bài gốc. Bộ kiểm thử hiện có 22 bài dùng chung và một bài riêng cho chuyển dữ liệu SQLite sang PostgreSQL. Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 23 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
+
+Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, các bảng 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 
 Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/design/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)

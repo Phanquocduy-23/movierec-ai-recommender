@@ -1,15 +1,31 @@
-"""Cấu hình test: SQLite tạm + dữ liệu MovieLens tổng hợp nhỏ (không cần PostgreSQL / Internet)."""
+"""Mặc định dùng SQLite tạm. PostgreSQL chỉ chạy trong schema kiểm thử riêng."""
 import os
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import pandas as pd
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
+from sqlalchemy.schema import CreateSchema, DropSchema
 
 TMP = Path(tempfile.mkdtemp(prefix="movierec_test_"))
-os.environ["DATABASE_URL"] = f"sqlite:///{(TMP / 'test.db').as_posix()}"
+POSTGRES = os.environ.get("MOVIEREC_TEST_POSTGRES_URL")
+SCHEMA = "pytest_" + uuid4().hex
+
+
+def postgres_url(schema):
+    url = make_url(POSTGRES)
+    if url.get_backend_name() != "postgresql" or not (url.database or "").endswith("_test"):
+        raise RuntimeError("Chỉ dùng PostgreSQL kiểm thử với tên CSDL kết thúc bằng _test.")
+    return url.update_query_dict({"options": f"-csearch_path={schema}"}).render_as_string(hide_password=False)
+
+
+os.environ["DATABASE_URL"] = postgres_url(SCHEMA) if POSTGRES else f"sqlite:///{(TMP / 'test.db').as_posix()}"
 os.environ["JWT_SECRET"] = "test-secret-key-that-is-long-enough-123456"
 os.environ["ARTIFACTS_DIR"] = str(TMP / "artifacts")
 os.environ["DATA_DIR"] = str(TMP / "data")
@@ -44,8 +60,34 @@ def make_fake_movielens(path: Path, n_users=60, n_movies=80, seed=0):
     return path
 
 
+@contextmanager
+def temporary_schema(schema):
+    url = postgres_url(schema)
+    server = create_engine(POSTGRES)
+    with server.begin() as conn:
+        conn.execute(CreateSchema(schema))
+    try:
+        yield url
+    finally:
+        with server.begin() as conn:
+            conn.execute(DropSchema(schema, cascade=True))
+        server.dispose()
+
+
 @pytest.fixture(scope="session")
-def client():
+def isolated_database():
+    if not POSTGRES:
+        yield
+        return
+    with temporary_schema(SCHEMA):
+        try:
+            yield
+        finally:
+            engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def client(isolated_database):
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         ensure_roles(db)

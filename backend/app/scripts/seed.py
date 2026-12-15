@@ -84,6 +84,20 @@ def cmd_demo(db):
           + rate_genre(db, a, "Romance", 1.5, 4), "điểm")
     print("  demo_romance:", rate_genre(db, r, "Romance", 5.0, 8) + rate_genre(db, r, "Drama", 4.5, 6)
           + rate_genre(db, r, "Horror", 1.0, 4), "điểm")
+    # Chỉ thêm bình luận khi tạo dữ liệu demo, không sửa đánh giá lúc khởi động web.
+    sample_reviews = [
+        "Kịch bản xuất sắc, nhịp phim cuốn hút từ đầu đến cuối. Rất đáng xem lại nhiều lần!",
+        "Diễn xuất đỉnh cao và phần âm nhạc cực kỳ cảm xúc. Một trong những bộ phim yêu thích nhất của mình.",
+        "Cốt truyện sâu sắc, nhiều nút thắt bất ngờ. Hệ thống AI gợi ý phim này quá chuẩn với gu của mình!",
+        "Kỹ xảo và góc máy tuyệt đẹp, xem giải trí cuối tuần cực kỳ hợp lý.",
+        "Phim kinh điển không thể bỏ qua, thông điệp nhân văn và giàu ý nghĩa.",
+    ]
+    ratings = select(Rating).where(
+        Rating.user_id.in_([a.id, r.id]), Rating.score >= 4.0, Rating.comment.is_(None)
+    ).order_by(Rating.id).limit(20)
+    for idx, rating in enumerate(db.scalars(ratings)):
+        rating.comment = sample_reviews[idx % len(sample_reviews)]
+    db.commit()
 
 
 def cmd_train(db):

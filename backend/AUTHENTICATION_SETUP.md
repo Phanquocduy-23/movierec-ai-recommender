@@ -30,7 +30,7 @@ Hồ sơ đã được học và chưa đổi điểm    → Biased SVD
 
 ## 3. Tài khoản Khởi tạo Sẵn Phục vụ Kiểm thử & Demo Bảo vệ
 
-Khi chạy `python scripts/setup_and_seed.py`, hệ thống tự động khởi tạo 4 tài khoản mẫu đại diện cho đủ 4 kịch bản kiểm thử:
+Khi khởi tạo PostgreSQL trống bằng `python scripts/setup_and_seed.py --database postgresql`, hệ thống tự động khởi tạo 4 tài khoản mẫu đại diện cho đủ 4 kịch bản kiểm thử:
 
 | Tài khoản (`username`) | Email | Mật khẩu | Vai trò | Kịch bản kiểm thử |
 | :--- | :--- | :--- | :---: | :--- |

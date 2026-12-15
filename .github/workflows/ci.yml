@@ -10,6 +10,18 @@ jobs:
   backend-and-ai-tests:
     name: Backend & RecSys Pytest Suite
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: movierec_test
+          POSTGRES_USER: movierec_ci
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U movierec_ci -d movierec_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python 3.11
@@ -25,7 +37,11 @@ jobs:
       - name: Run API, report and recommendation tests
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
-        run: pytest backend/tests -q
+        run: python -m pytest backend/tests -q
+      - name: Test PostgreSQL and SQLite migration
+        env:
+          MOVIEREC_TEST_POSTGRES_URL: postgresql+psycopg2://movierec_ci:ci_only@127.0.0.1:5432/movierec_test
+        run: python -m pytest backend/tests -q
 
   frontend-build:
     name: React 18 Frontend Build

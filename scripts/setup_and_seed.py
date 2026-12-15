@@ -31,7 +31,7 @@ def configure(env_file, database, existing_url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", choices=["sqlite", "postgresql"], default="sqlite")
+    parser.add_argument("--database", choices=["sqlite", "postgresql"], default="postgresql")
     args = parser.parse_args()
     raw = ROOT / "data/raw/ml-latest-small"
     if not all((raw / name).is_file() for name in ("movies.csv", "ratings.csv", "links.csv", "tags.csv")):
