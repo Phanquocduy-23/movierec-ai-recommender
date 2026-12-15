@@ -100,7 +100,7 @@ class Slides:
         self.rows([
             ("01   React", "Hiển thị danh mục, trang chi tiết phim, danh sách yêu thích và các gợi ý cá nhân hóa."),
             ("02   FastAPI", "Nhận điểm mới, loại phim đã chấm và trả danh sách đề xuất. Lưu phương pháp thực tế đã sử dụng."),
-            ("03   Cơ sở dữ liệu", "SQLAlchemy quản lý 15 bảng. Có thể chạy thử với SQLite hoặc kết nối PostgreSQL đã được cấu hình."),
+            ("03   PostgreSQL 17.11", "MovieRec dùng SQLAlchemy để truy cập 15 bảng. Điểm trên website và điểm từ MovieLens được lưu riêng."),
         ])
         self.slide("Dữ liệu MovieLens và cách chia tập", "GroupLens, MovieLens Latest Small. Tổng cộng 100.836 lượt đánh giá từ 610 người dùng và 9.742 phim.")
         self.text(50, 213, "Các lượt đánh giá của từng người dùng được sắp xếp từ sớm đến muộn.", 17, INK, True)
@@ -142,7 +142,7 @@ class Slides:
             ("Vừa chấm hoặc sửa", "Item-KNN phản hồi từ điểm hiện tại khi tài khoản chưa có trong SVD hoặc khi điểm thay đổi sau lần huấn luyện."),
             ("Hồ sơ đã được học", "SVD cá nhân hóa khi hồ sơ có trong mô hình và còn phù hợp. Chấm đủ năm phim không tự động kích hoạt SVD."),
         ])
-        self.slide("Kiểm tra website khi trình diễn", "Dùng các tài khoản mẫu để đối chiếu hành vi thực tế với kết quả thực nghiệm.")
+        self.slide("Kiểm tra website khi trình diễn", "MovieRec vượt qua 23/23 ca kiểm thử tự động trên PostgreSQL 17.11 (Bảng 5.5).")
         self.rows([
             ("Người xem", "So sánh hai hồ sơ có sở thích khác nhau. Kiểm tra thứ tự gợi ý và xác nhận phim đã chấm không xuất hiện lại."),
             ("Quản trị", "Mở trang thực nghiệm, chọn lần chạy đầy đủ và kiểm tra ba bảng số liệu cùng bốn biểu đồ."),
