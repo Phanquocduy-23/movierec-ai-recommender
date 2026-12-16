@@ -4,7 +4,17 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.shared import Cm, Pt
-from report_data import DOCS, baseline_rows, test_rows, tuning_rows
+from report_data import DOCS, FULL, baseline_rows, test_rows, tuning_rows
+
+
+def postgres_score():
+    """Lấy kết quả pytest từ Bảng 5.5, tách riêng kiểm thử JavaScript."""
+    for t in Document(FULL).tables:
+        if [cell.text.strip() for cell in t.rows[0].cells] != ["Nhóm kiểm thử", "Nội dung kiểm tra", "Số ca đạt"]:
+            continue
+        if t.rows[-1].cells[0].text.strip() == "Tổng cộng":
+            return t.rows[-1].cells[-1].text.strip()
+    raise ValueError("Không tìm thấy tổng số ca kiểm thử trong Bảng 5.5 của báo cáo sáu chương.")
 
 
 def line(container, text, bold=False, size=13, align=Align.JUSTIFY, before=6, first=None):
@@ -90,7 +100,7 @@ def build(week):
         line(doc, "Tôi lưu kết quả từng lần chạy để đối chiếu các bảng và biểu đồ trên trang quản trị trong buổi trình diễn.")
     else:
         heading("1. Tích hợp mô hình vào website (G3.3)")
-        line(doc, "Giao diện React gửi yêu cầu đến FastAPI. MovieRec dùng 15 bảng trên PostgreSQL 17.11. Bảng movie_genres liên kết phim với thể loại. Bảng dataset_ratings lưu điểm từ MovieLens, còn bảng ratings lưu điểm và bình luận của thành viên.")
+        line(doc, "React gửi yêu cầu đến mô-đun gợi ý trong FastAPI. PostgreSQL 17.11 có 15 bảng. Điểm MovieLens và điểm thành viên được lưu riêng.")
         heading("2. Kiểm tra cách chọn thuật toán ở chế độ tự động")
         table(doc, ["Tình huống", "Phương pháp", "Lý do"], [
             ["Chưa chấm phim", "Phổ biến", "Chưa có dữ liệu về sở thích."],
@@ -98,10 +108,12 @@ def build(week):
             ["Đã huấn luyện lại", "Biased SVD", "Mô hình đã học hồ sơ hiện tại."],
             ["Sửa một điểm", "Item-KNN", "Hồ sơ đã thay đổi sau khi học."],
         ], [4.5, 3.2, 7.8], numeric=False)
-        line(doc, "Sau khi huấn luyện, tôi sửa điểm của một phim đã chấm. Số phim đã chấm vẫn giữ nguyên, nhưng hệ thống chuyển từ Biased SVD sang Item-KNN để xét điểm mới.")
+        line(doc, "Khi tôi sửa điểm, hệ thống chuyển từ SVD sang Item-KNN. Mỗi phim đều có lý do gợi ý, kể cả phim phổ biến được bổ sung khi thiếu láng giềng.")
         heading("3. Kết quả kiểm thử và đối chiếu dữ liệu")
-        line(doc, "Ngày 15 và 16/12/2026, MovieRec đạt 23/23 ca kiểm thử trên PostgreSQL 17.11 (Bảng 5.5). Tôi đối chiếu dữ liệu sau khi chuyển và sau khi phục hồi bản sao lưu. Cả hai lần, 142.519 dòng trong 15 bảng đều khớp với nguồn, gồm 100.836 lượt đánh giá từ MovieLens và 38 lượt trên website, trong đó có 20 lượt kèm bình luận.")
-        line(doc, "Trên trang quản trị, tôi đối chiếu ba bảng kết quả và bốn biểu đồ với Chương 5. Cả ba bảng đều trình bày đủ bốn phương pháp.")
+        line(doc, f"Ngày 16/12/2026, MovieRec đạt {postgres_score()} ca pytest trên PostgreSQL 17.11 (Bảng 5.5), gồm ba ca mới về thể loại, danh sách muốn xem và lý do gợi ý.")
+        line(doc, "Phần sao lưu và khôi phục đạt 5/5 ca JavaScript. Trên Chrome, tôi khôi phục và xuất lại 201 đánh giá, 101 phim muốn xem và một phim gần đây. Hệ thống báo một mục lỗi và bỏ qua hai mục.")
+        line(doc, "Sau khi chuyển và phục hồi dữ liệu, cả 142.519 dòng đều khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt trên web, trong đó 20 lượt kèm bình luận.")
+        line(doc, "Tôi đối chiếu ba bảng và bốn biểu đồ trên trang quản trị với Chương 5.")
     if week < 6:
         line(doc, "Nguồn dữ liệu MovieLens Latest Small, GroupLens. Kết quả thực nghiệm của tác giả.", size=11, align=Align.CENTER)
     line(doc, "Sinh viên thực hiện", True, 12, Align.RIGHT, 12)

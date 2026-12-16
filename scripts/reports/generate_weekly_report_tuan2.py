@@ -88,7 +88,7 @@ def _table(headers: list[str], rows: list[list[str]], border: bool = True) -> st
     for r in rows:
         xml.append("<w:tr>")
         for cell in r:
-            xml.append("<w:tc>" + _p(str(cell), bold=False, size_half_pt=24, align="left", space_after=60) + "</w:tc>")
+            xml.append("<w:tc>" + _p(str(cell), bold=False, size_half_pt=24, align="center", space_after=60) + "</w:tc>")
         xml.append("</w:tr>")
     xml.append("</w:tbl>" + _p("", space_after=60))
     return "".join(xml)
@@ -129,6 +129,7 @@ def build_weekly_report() -> Path:
     body.append(_p("BÁO CÁO TIẾN ĐỘ ĐỒ ÁN CƠ SỞ 2 — TUẦN 2", bold=True, size_half_pt=30, align="center", space_after=140))
     body.append(_p("Tên đề tài: XÂY DỰNG WEBSITE GỢI Ý PHIM CÁ NHÂN HÓA ỨNG DỤNG TRÍ TUỆ NHÂN TẠO SỬ DỤNG LỌC CỘNG TÁC DỰA TRÊN ĐÁNH GIÁ NGƯỜI DÙNG.", bold=True, size_half_pt=26, align="both", space_after=100))
     body.append(_p("Họ tên sinh viên: Phan Quốc Duy  —  MSSV: 235019  —  Lớp: DH23TIN05", bold=False, size_half_pt=26, align="left", space_after=60))
+    body.append(_p("Giảng viên hướng dẫn: ThS. Võ Văn Phúc", align="left", space_after=60))
     body.append(_p("Đơn vị: Khoa Công nghệ thông tin, Trường Đại học Nam Cần Thơ.", bold=False, size_half_pt=26, align="left", space_after=60))
     body.append(_p("Kho mã nguồn GitHub: https://github.com/Phanquocduy-23/movierec-ai-recommender", bold=False, size_half_pt=26, align="left", space_after=140))
 
@@ -141,25 +142,25 @@ def build_weekly_report() -> Path:
     body.append(_p("User-KNN tìm những người có cách chấm tương tự để dự đoán điểm của phim cần gợi ý. Item-KNN sử dụng các phim tương tự mà người dùng đã chấm (Sarwar và cộng sự, 2001). Cả hai mô hình đều trừ điểm trung bình của từng người trước khi tính độ tương đồng cosin."))
 
     body.append(_h2("1.3. Phân rã ma trận SVD"))
-    body.append(_p("Theo Koren, Bell và Volinsky (2009), phương pháp phân rã ma trận biểu diễn người dùng và bộ phim bằng các vector đặc trưng tiềm ẩn học từ dữ liệu đánh giá. Điểm dự đoán được tính theo công thức: r_hat(u, i) = mu + b_u + b_i + p_u^T * q_i, trong đó mu là trung bình toàn cục, b_u là độ lệch của người dùng, b_i là độ lệch của phim, p_u và q_i là hai vector đặc trưng tiềm ẩn được ước lượng bằng cách phân rã ma trận phần dư với hàm svds của SciPy."))
+    body.append(_p("Koren, Bell và Volinsky (2009) biểu diễn người dùng và phim bằng các vectơ nhân tố ẩn. Trong MovieRec, Biased SVD ước lượng điểm trung bình chung và độ lệch của từng người dùng, từng phim. Tôi dùng hàm svds của SciPy để phân rã ma trận phần dư. Điểm dự đoán bằng tổng ba thành phần trên và tích vô hướng của hai vectơ."))
 
     body.append(_h2("1.4. Các chỉ số đánh giá thực nghiệm"))
-    body.append(_bullet("RMSE và MAE đo sai số của bốn phương pháp trên tập kiểm tra. Tôi chỉ tính sai số khi cả người dùng và phim đều từng xuất hiện trong hai tập đầu."))
-    body.append(_bullet("Precision@10 và Recall@10 đánh giá khả năng tìm lại các phim được chấm từ 4,0 sao trở lên. Độ phủ cho biết tỷ lệ phim trong danh mục mà hệ thống đã gợi ý. Cả bốn phương pháp đều loại phim người dùng đã chấm trước đó."))
+    body.append(_bullet("RMSE và MAE đo sai số dự đoán điểm. Tôi chỉ tính sai số khi cả người dùng và phim đã xuất hiện trong tập huấn luyện hoặc tập xác thực."))
+    body.append(_bullet("Precision@10 và Recall@10 đo khả năng tìm lại các phim có điểm từ 4,0 sao trong tập kiểm tra. Độ phủ là tỷ lệ phim khác nhau được gợi ý trên 8.604 phim có điểm trong hai tập đầu. Mỗi danh sách đều loại phim người dùng đã chấm trước đó."))
 
     # 2. Khảo sát và thống kê bộ dữ liệu MovieLens
     body.append(_h1("2. Khảo sát và thống kê bộ dữ liệu MovieLens"))
-    body.append(_p("Đề tài sử dụng bộ dữ liệu MovieLens latest-small do GroupLens cung cấp. Kết quả kiểm tra và thống kê bằng Pandas và NumPy như sau:"))
+    body.append(_p("Tôi dùng Pandas và NumPy để khảo sát bộ dữ liệu MovieLens ml-latest-small do GroupLens cung cấp."))
     body.append(_table(
         ["Tên tệp", "Số bản ghi", "Các trường dữ liệu", "Mô tả và phạm vi giá trị trong dữ liệu"],
         [
-            ["movies.csv", "9.742 phim", "movieId, title, genres", "Mã phim từ 1 đến 193.609, năm phát hành từ 1902 đến 2018. Có 19 thể loại và một nhãn chưa phân loại."],
-            ["ratings.csv", "100.836 đánh giá", "userId, movieId, rating, timestamp", "610 người dùng (mỗi người chấm từ 20 đến 2.698 phim); điểm từ 0,5 đến 5,0 (bước 0,5; trung bình 3,50); thời điểm chấm từ năm 1996 đến 2018"],
-            ["links.csv", "9.742 liên kết", "movieId, imdbId, tmdbId", "Dùng để liên kết mã phim trong MovieLens với mã phim trên IMDb và TMDB"],
+            ["movies.csv", "9.742 phim", "movieId, title, genres", "Mã phim từ 1 đến 193.609, năm phát hành từ 1902 đến 2018. Có 19 thể loại và 34 phim chưa phân loại."],
+            ["ratings.csv", "100.836 đánh giá", "userId, movieId, rating, timestamp", "610 người dùng chấm 9.724 phim. Mỗi người chấm từ 20 đến 2.698 phim. Điểm từ 0,5 đến 5,0 sao, bước 0,5, trung bình 3,50."],
+            ["links.csv", "9.742 dòng", "movieId, imdbId, tmdbId", "Đối chiếu mã phim với IMDb và TMDB. Có 8 dòng thiếu mã TMDB."],
             ["tags.csv", "3.683 lượt gắn nhãn", "userId, movieId, tag, timestamp", "Các nhãn từ khóa do người dùng gắn cho phim"],
         ],
     ))
-    body.append(_p("Ma trận đánh giá giữa 610 người dùng và 9.742 bộ phim có 100.836 ô có giá trị, tương ứng với độ thưa là 98,30%. Phân bố điểm đánh giá và phân phối số lượt chấm theo phim được trực quan hóa bằng Matplotlib trong hai biểu đồ dưới đây:"))
+    body.append(_p("Từ ngày 29/03/1996 đến ngày 24/09/2018, có 100.836 lượt đánh giá. Trong danh mục 9.742 phim, 18 phim chưa có điểm. Ma trận đánh giá của 610 người dùng có 98,30% ô trống. Hai biểu đồ dưới đây cho thấy phân bố điểm và số lượt đánh giá."))
 
     register_img(EDA_FIG_DIR / "rating_distribution.png", "Hình 1: Phân bố điểm đánh giá từ 0,5 đến 5,0 trong bộ dữ liệu MovieLens.")
     register_img(EDA_FIG_DIR / "long_tail.png", "Hình 2: Phân bố số lượt đánh giá theo người dùng và theo phim.")
@@ -168,7 +169,7 @@ def build_weekly_report() -> Path:
     body.append(_h1("3. Chuẩn bị dữ liệu và quy trình chia tập thực nghiệm"))
     body.append(_bullet("Làm sạch dữ liệu: Kiểm tra các trường khóa, kiểm tra miền giá trị điểm hợp lệ từ 0,5 đến 5,0, tách năm phát hành từ tên phim và tách danh sách thể loại để chuẩn bị đưa vào cơ sở dữ liệu PostgreSQL 17.11."))
     body.append(_bullet("Sau khi sắp xếp theo thời gian của từng người dùng, tôi chia dữ liệu thành ba tập không trùng nhau. Tập huấn luyện có 70.580 lượt đánh giá, tập xác thực có 15.145 lượt dùng để chọn tham số và tập kiểm tra có 15.111 lượt để đánh giá mô hình."))
-    body.append(_bullet("Tách định danh người dùng: Định danh người dùng trong dữ liệu MovieLens được lưu riêng với tài khoản đăng ký trên website để không bị trùng mã khi tích hợp bộ gợi ý."))
+    body.append(_bullet("Khi huấn luyện, tôi dùng tiền tố ml: cho mã người dùng MovieLens và web: cho mã tài khoản website để tách riêng hai nguồn đánh giá."))
 
     # 4. Bảng tiến độ đồng bộ với file Tuần 1
     body.append(_h1("4. Bảng theo dõi tiến độ thực hiện"))
