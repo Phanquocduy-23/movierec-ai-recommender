@@ -11,15 +11,15 @@
 > 2. Mở sẵn 2 tab trình duyệt: `http://localhost:5173` (Giao diện Web) và `http://localhost:8000/docs` (Swagger API).
 
 ### Phút 1: Giới thiệu & Trạng thái Cold-start (Khách / Tài khoản mới)
-1. Mở Trang chủ ở chế độ chưa đăng nhập (hoặc đăng nhập `demo_new` / `Demo@123`).
-2. Vào mục **Gợi ý cho bạn (`/recommendations`)**: chỉ rõ thông báo màu vàng **Dự phòng (Fallback) — Phương pháp đã dùng: Phổ biến**, giải thích rằng vì tài khoản chưa chấm điểm nào nên hệ thống không giả danh cá nhân hóa mà hiển thị bảng xếp hạng Weighted Rating kiểu IMDb.
+1. Mở trang chủ khi chưa đăng nhập hoặc dùng `demo_new` / `Demo@123` nếu tài khoản này vẫn chưa chấm phim nào.
+2. Mở [Gợi ý phim](http://localhost:5173/recommendations) và chọn **Tự động điều phối**. Khi chưa có điểm, hệ thống hiển thị nhãn **Dự phòng** và xếp hạng phim theo điểm phổ biến có trọng số.
 
 ### Phút 2–3: Chấm điểm thực tế & Cá nhân hóa tức thời bằng Item-based KNN
-1. Vào trang **Khám phá (`/movies`)**, lọc thể loại `Action` hoặc `Animation`, vào trang Chi tiết 3–4 bộ phim (ví dụ *Toy Story*, *The Matrix*, *Inception*), chấm **4.5 – 5.0 sao** và bấm **"+ Muốn xem"**.
+1. Đăng nhập bằng tài khoản chưa có điểm. Vào **Khám phá** (`/movies`), chọn 3–4 phim, chấm từ 4,5 đến 5 sao và lưu một phim vào danh sách muốn xem.
 2. Quay lại trang **Gợi ý cho bạn (`/recommendations`)**:
-   - Chỉ rõ trạng thái đã tự động chuyển sang **`Item-based KNN`** (không cần chờ train lại mô hình SVD).
-   - Chỉ vào dòng giải thích dưới mỗi thẻ phim: **"Điểm dự đoán cho bạn: 4.xx — Vì bạn thích: Toy Story, The Matrix..."**.
-   - Chuyển đổi qua lại giữa 3 tab **Tự động**, **Item-based KNN**, **Phổ biến (mốc so sánh)** để hội đồng thấy danh sách thay đổi rõ rệt.
+   - Khi có mô hình đang hoạt động, kiểm tra chế độ tự động đã chuyển sang **Item-based KNN** sau lần chấm đầu tiên.
+   - Đọc ký hiệu của phương pháp, điểm và lời giải thích trên thẻ phim. KNN có thể nêu tên phim tương tự mà người dùng đã chấm từ 3,5 sao. Nhãn WR cho biết phim được xếp theo độ phổ biến, kể cả phim bổ sung khi thiếu láng giềng.
+   - Có 4 lựa chọn gồm **Tự động điều phối**, **Phân rã ma trận SVD**, **Item-based KNN** và **Độ phổ biến**. Bật **Đối sánh 3 mô hình** để so sánh ba danh sách Top-10. Kiểm tra phương pháp thực tế vì tài khoản mới chưa có trong SVD.
 
 ### Phút 4: Đối chiếu hai tài khoản có gu trái ngược (SVD & Item-KNN)
 1. Đăng xuất và đăng nhập lần lượt:
@@ -33,7 +33,7 @@
    - **Người dùng (Form Chính – Chi tiết):** Bấm vào một người dùng ở bảng bên trái để xem ngay lịch sử đánh giá chi tiết ở khung bên phải.
    - **Huấn luyện & Mô hình (`/admin/models`):** Bấm chạy thử job huấn luyện hoặc bấm **Phát hành / Rollback** giữa các phiên bản mô hình.
    - Mở `/admin/experiments`, chọn lần chạy `20261128-225013` và đối chiếu với Bảng 5.1–5.3. Biased SVD có RMSE thấp nhất (0,8721). User-KNN dẫn đầu về Precision@10 (5,52%) và Recall@10 (6,89%). Item-KNN đạt độ phủ cao nhất (21,77%).
-   - Khi trình bày Bảng 5.5, phân biệt 18 cấu hình thực nghiệm với 26/26 ca kiểm thử đạt trên PostgreSQL 17.11. Sau khi chuyển và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
+   - Phân biệt 18 cấu hình thực nghiệm với 26/26 ca pytest trên PostgreSQL 17.11 ở Bảng 5.5. Năm ca JavaScript về sao lưu và khôi phục đều đạt (5/5) và được tính riêng. Sau khi chuyển dữ liệu và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
 
 ---
 

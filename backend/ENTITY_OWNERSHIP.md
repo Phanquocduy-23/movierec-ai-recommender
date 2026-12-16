@@ -6,14 +6,14 @@ Tài liệu này quy định phân hệ (module) sở hữu duy nhất đối v�
 | :--- | :--- | :--- | :--- |
 | `roles` | `auth` (`routers/auth.py`) | `Role` | Danh mục vai trò truy cập (`user`, `admin`) |
 | `users` | `auth` (`routers/auth.py`) | `User` | Tài khoản người dùng đăng ký trên Web (`web:<id>`) |
-| `genres` | `movies` (`routers/movies.py`) | `Genre` | Danh mục 19+ thể loại điện ảnh |
-| `movies` | `movies` (`routers/movies.py`) | `Movie` | Thông tin phim, năm phát hành, poster và bộ đếm điểm |
+| `genres` | `movies` (`routers/movies.py`) | `Genre` | 19 thể loại trong bộ MovieLens gốc, loại trừ nhãn chưa phân loại |
+| `movies` | `movies` (`routers/movies.py`) | `Movie` | 9.742 phim khi nhập MovieLens, gồm 18 phim chưa có đánh giá |
 | `movie_genres` | `movies` (`routers/movies.py`) | `movie_genres` | Bảng liên kết nhiều–nhiều giữa Phim và Thể loại |
 | `movie_links` | `movies` (`routers/movies.py`) | `MovieLink` | Ánh xạ mã phim MovieLens sang `imdb_id` và `tmdb_id` |
 | `ratings` | `ratings` (`routers/ratings.py`) | `Rating` | Điểm đánh giá (`0.5–5.0`) và bình luận văn bản từ người dùng Web |
 | `watchlist_items` | `ratings` (`routers/ratings.py`) | `WatchlistItem` | Danh sách phim muốn xem và ghi chú cá nhân |
 | `dataset_versions` | `importer` (`services/importer.py`) | `DatasetVersion` | Phiên bản gói dữ liệu MovieLens kèm mã băm `SHA-256` |
-| `dataset_ratings` | `importer` (`services/importer.py`) | `DatasetRating` | `100.836+` đánh giá gốc MovieLens (`ml:<source_user_id>`) |
+| `dataset_ratings` | `importer` (`services/importer.py`) | `DatasetRating` | 100.836 đánh giá gốc của 610 người dùng MovieLens, định danh `ml:<source_user_id>` khi huấn luyện |
 | `import_jobs` | `importer` (`services/importer.py`) | `ImportJob` | Tiến trình nhập và làm sạch dữ liệu bất đồng bộ |
 | `model_versions` | `training` (`services/training.py`) | `ModelVersion` | Kho phiên bản mô hình AI (`ready`, `active`, `archived`) |
 | `training_runs` | `training` (`services/training.py`) | `TrainingRun` | Nhật ký các job huấn luyện `SVD + Item-KNN + Popularity` |

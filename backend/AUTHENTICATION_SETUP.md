@@ -35,6 +35,8 @@ Khi khởi tạo PostgreSQL trống bằng `python scripts/setup_and_seed.py --d
 | Tài khoản (`username`) | Email | Mật khẩu | Vai trò | Kịch bản kiểm thử |
 | :--- | :--- | :--- | :---: | :--- |
 | `admin` | `admin@movierec.local` | `Admin@123` | `admin` | Quản trị hệ thống, nhập dữ liệu MovieLens, huấn luyện & Rollback mô hình |
-| `demo_action` | `action@movierec.local` | `Demo@123` | `user` | Đã chấm 20 phim Action/Sci-Fi $\rightarrow$ Minh họa gợi ý cá nhân hóa bằng **Biased SVD** |
-| `demo_romance` | `romance@movierec.local` | `Demo@123` | `user` | Đã chấm 18 phim Romance/Drama $\rightarrow$ Đối chứng danh sách gợi ý SVD theo gu khác biệt |
-| `demo_new` | `newbie@movierec.local` | `Demo@123` | `user` | Tài khoản mới `0` lượt chấm $\rightarrow$ Minh họa **Cold-start Fallback** sang Popularity WR |
+| `demo_action` | `action@movierec.local` | `Demo@123` | `user` | 20 lượt chấm ban đầu, gồm 8 phim Action, 8 phim Sci-Fi và 4 phim Romance. Điểm cao dành cho Action và Sci-Fi. |
+| `demo_romance` | `romance@movierec.local` | `Demo@123` | `user` | 18 lượt chấm ban đầu, gồm 8 phim Romance, 6 phim Drama và 4 phim Horror. Điểm cao dành cho Romance và Drama. |
+| `demo_new` | `newbie@movierec.local` | `Demo@123` | `user` | 0 lượt chấm ban đầu. Chế độ tự động gợi ý theo độ phổ biến. |
+
+Ba tài khoản người dùng mẫu có tổng cộng 38 lượt chấm khi khởi tạo trên bộ MovieLens Latest Small. Trong đó, 20 lượt có bình luận. Mỗi phim có thể thuộc nhiều thể loại, bảng trên phân nhóm theo thứ tự chọn phim trong [mã khởi tạo](app/scripts/seed.py). Sau khi người dùng thay đổi điểm, số liệu thực tế và phương pháp gợi ý có thể thay đổi.

@@ -136,7 +136,7 @@ Mỗi lần chạy lưu CSV, thông tin cấu hình, biểu đồ và thư mục
 
 ### Dữ liệu và chỉ số
 
-[MovieLens Latest Small](data/raw/ml-latest-small/README.txt) do GroupLens cung cấp gồm 610 người dùng, 9.742 phim và 100.836 lượt đánh giá. Chia theo thời gian từng người dùng được 70.580 lượt huấn luyện, 15.145 lượt xác thực, 15.111 lượt kiểm tra. Trong danh mục có 9.724 phim đã được chấm, 19 thể loại và một nhãn chưa phân loại. Có 1.236 lượt kiểm tra liên quan đến phim chưa xuất hiện ở hai tập đầu. RMSE và MAE dùng 13.875 lượt hợp lệ. Xếp hạng dùng 582 người dùng có ít nhất một phim từ 4 sao.
+[MovieLens Latest Small](data/raw/ml-latest-small/README.txt) do GroupLens cung cấp gồm 610 người dùng, 9.742 phim và 100.836 lượt đánh giá. Chia theo thời gian từng người dùng được 70.580 lượt huấn luyện, 15.145 lượt xác thực, 15.111 lượt kiểm tra. Danh mục gồm 9.724 phim đã có đánh giá và 18 phim chưa có đánh giá. MovieLens ghi nhận 19 thể loại. Có 34 phim mang nhãn `(no genres listed)`, được giữ trong danh mục nhưng không gán thể loại khi nhập dữ liệu. Có 1.236 lượt kiểm tra liên quan đến phim chưa xuất hiện ở hai tập đầu. RMSE và MAE dùng 13.875 lượt hợp lệ. Xếp hạng dùng 582 người dùng có ít nhất một phim từ 4 sao.
 
 | Phương pháp | RMSE | MAE | Precision@10 | Recall@10 | Độ phủ | RMSE kiểm định chéo 3 phần |
 |---|---:|---:|---:|---:|---:|---:|
@@ -176,7 +176,7 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
+Bảng 5.5 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
 
 Ngoài Bảng 5.5, [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.test.js) kiểm tra xuất đủ các trang, nhập tệp cũ, ghi chú, dữ liệu lỗi và giới hạn 12 phim gần đây. Chạy bằng `npm --prefix frontend test`.
 

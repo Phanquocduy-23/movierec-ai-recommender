@@ -4,17 +4,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.shared import Cm, Pt
-from report_data import DOCS, FULL, baseline_rows, test_rows, tuning_rows
-
-
-def postgres_score():
-    """Lấy kết quả pytest từ Bảng 5.5, tách riêng kiểm thử JavaScript."""
-    for t in Document(FULL).tables:
-        if [cell.text.strip() for cell in t.rows[0].cells] != ["Nhóm kiểm thử", "Nội dung kiểm tra", "Số ca đạt"]:
-            continue
-        if t.rows[-1].cells[0].text.strip() == "Tổng cộng":
-            return t.rows[-1].cells[-1].text.strip()
-    raise ValueError("Không tìm thấy tổng số ca kiểm thử trong Bảng 5.5 của báo cáo sáu chương.")
+from report_data import DOCS, baseline_rows, postgres_score, test_rows, tuning_rows
 
 
 def line(container, text, bold=False, size=13, align=Align.JUSTIFY, before=6, first=None):

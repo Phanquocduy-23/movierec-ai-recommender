@@ -6,7 +6,7 @@ import shutil
 import zipfile
 
 from docx import Document
-from report_data import CHANGE, CV, FULL, SHORT, METHODS, ROOT, RUN, test_rows, variation, vn
+from report_data import CHANGE, CV, DOCS, FULL, SHORT, METHODS, ROOT, RUN, postgres_score, test_rows, variation, vn
 
 EXPORT_DIR = ROOT / "exports"
 
@@ -33,8 +33,10 @@ def verify_data_tables(doc):
     bounds = {row.cells[0].text: row.cells[3].text for row in attributes.rows[1:]}
     if f"{min(lengths)} – {max(lengths)} ký tự" not in bounds["movies.title"]:
         raise ValueError("Bảng 3.2 chưa đúng độ dài tiêu đề trong movies.csv.")
-    if f"{len(genres)} thể loại" not in bounds["movies.genres"]:
-        raise ValueError("Bảng 3.2 chưa đúng số thể loại của MovieLens.")
+    unclassified = sum(row["genres"] == "(no genres listed)" for row in movies)
+    if (f"{len(genres)} thể loại" not in bounds["movies.genres"]
+            or f"{unclassified} phim chưa phân loại" not in bounds["movies.genres"]):
+        raise ValueError("Kiểm tra số thể loại và phim chưa phân loại ở Bảng 3.2.")
 
     split = table_by_header(doc, "Số lượt đánh giá")
     counts = [RUN["split"]["counts"][part] for part in ("train", "val", "test")]
@@ -50,6 +52,28 @@ def verify_data_tables(doc):
         if sorted(tables) != sorted(re.findall(pattern, source)):
             raise ValueError(f"Danh sách bảng trong Bảng 4.3 khác {filename}.")
 
+    design = (DOCS / "design/SYSTEM_DESIGN_UML_AND_DB.md").read_text(encoding="utf-8")
+    erd = design.split("erDiagram", 1)[-1].split("```", 1)[0]
+    entities = re.findall(r"(?m)^\s*([A-Z_]+)\s*\{\s*$", erd)
+    if sorted(tables) != sorted(name.lower() for name in entities):
+        raise ValueError("Các bảng trong sơ đồ ERD chưa khớp Bảng 4.3.")
+
+
+def verify_test_totals(doc):
+    """Tách số ca JavaScript khỏi tổng pytest khi kiểm tra tài liệu đi kèm."""
+    expected = postgres_score(doc)
+    paths = [ROOT / "README.md", ROOT / "PROGRESS.md", *DOCS.rglob("*.md")]
+    for path in paths:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "PostgreSQL" in line or "Bảng 5.5" in line:
+                for score in re.findall(r"\b(\d+/\d+)\s+ca\b(?!\s+JavaScript)", line):
+                    if score != expected:
+                        raise ValueError(f"{path.name} ghi {score}, Bảng 5.5 ghi {expected}.")
+    for path in (DOCS / "weekly").glob("*BaoCaoTuan6.docx"):
+        text = "\n".join(p.text for p in Document(path).paragraphs)
+        if re.findall(r"\b(\d+/\d+)\s+ca pytest\b", text) != [expected]:
+            raise ValueError(f"Tổng số ca pytest của {path.name} chưa khớp Bảng 5.5.")
+
 
 def verify():
     docs = [Document(p) for p in [FULL, SHORT]]
@@ -60,6 +84,7 @@ def verify():
     if chapter_text(docs[0]) != chapter_text(docs[1]):
         raise ValueError("Nội dung Chương 1 và 2 chưa đồng nhất.")
     verify_data_tables(docs[0])
+    verify_test_totals(docs[0])
     first = table_by_header(docs[0], "RMSE (sao)")
     second = table_by_header(docs[0], "CV RMSE (sao)")
     third = table_by_header(docs[0], "RMSE trước")

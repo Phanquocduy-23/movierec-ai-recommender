@@ -56,7 +56,7 @@ Table genres {
   id int [pk, increment]
   name varchar(50) [unique, not null, note: 'Tên thể loại điện ảnh (Action, Sci-Fi, Drama...)']
 
-  Note: 'Danh mục 19+ thể loại phim chuẩn MovieLens'
+  Note: '19 thể loại trong MovieLens Latest Small. Có 34 phim chưa phân loại.'
 }
 
 Table movies {
@@ -71,7 +71,7 @@ Table movies {
   rating_sum float [not null, default: 0.0, note: 'Tổng điểm đánh giá phục vụ tính nhanh trung bình và Bayesian WR']
   created_at timestamp [not null, default: `now()`]
 
-  Note: 'Danh mục 9.742+ bộ phim phục vụ khám phá và gợi ý'
+  Note: 'MovieLens Latest Small có 9.742 phim, trong đó 9.724 phim có đánh giá.'
 }
 
 Table movie_genres {
@@ -152,7 +152,7 @@ Table dataset_ratings {
     (dataset_version_id, source_user_id, movie_id) [unique, name: 'uq_dsrating']
   }
 
-  Note: '100.836+ lượt đánh giá gốc từ MovieLens, tách biệt hoàn toàn với bảng users của Web'
+  Note: '100.836 lượt đánh giá của 610 người dùng MovieLens, lưu riêng với đánh giá trên web.'
 }
 
 Table import_jobs {

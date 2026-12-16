@@ -5,9 +5,9 @@ import { ErrorBox } from '../components/ui'
 
 const DEMO_ACCOUNTS = [
   { label: 'Quản trị viên (Admin)', user: 'admin', pass: 'Admin@123', desc: 'Toàn quyền thống kê, quản lý phim, train & rollback mô hình' },
-  { label: 'Fan Hành Động / Sci-Fi', user: 'demo_action', pass: 'Demo@123', desc: 'Đã chấm 20 phim (thích Action/Sci-Fi) → Gợi ý bằng SVD' },
-  { label: 'Fan Tình Cảm / Drama', user: 'demo_romance', pass: 'Demo@123', desc: 'Đã chấm 18 phim (thích Romance/Drama) → Gợi ý bằng SVD' },
-  { label: 'Tài khoản mới (Cold-start)', user: 'demo_new', pass: 'Demo@123', desc: 'Chưa chấm điểm nào → Minh họa Fallback sang Phổ biến' },
+  { label: 'Fan Hành Động / Sci-Fi', user: 'demo_action', pass: 'Demo@123', desc: 'Ban đầu có 20 lượt chấm, ưu tiên Action và Sci-Fi' },
+  { label: 'Fan Tình Cảm / Drama', user: 'demo_romance', pass: 'Demo@123', desc: 'Ban đầu có 18 lượt chấm, ưu tiên Romance và Drama' },
+  { label: 'Tài khoản mới (Cold-start)', user: 'demo_new', pass: 'Demo@123', desc: 'Ban đầu chưa có điểm, nhận gợi ý theo độ phổ biến' },
 ]
 
 export function Login() {

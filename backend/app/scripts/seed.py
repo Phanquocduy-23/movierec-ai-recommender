@@ -2,7 +2,7 @@
 
   python -m app.scripts.seed import            # nhập data/raw/ml-latest-small
   python -m app.scripts.seed admin             # tạo admin (admin@movierec.local / Admin@123)
-  python -m app.scripts.seed demo              # tạo 2 tài khoản demo có gu khác nhau
+  python -m app.scripts.seed demo              # tạo 3 tài khoản demo (2 có điểm, 1 chưa chấm)
   python -m app.scripts.seed train             # huấn luyện + phát hành mô hình (đồng bộ, không qua API)
   python -m app.scripts.seed all               # chạy tất cả theo thứ tự
 """

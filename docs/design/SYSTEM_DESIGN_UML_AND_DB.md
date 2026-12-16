@@ -7,7 +7,7 @@
 
 ## 1. Đối chiếu Tiêu chí Chấm điểm (Sheet Phần mềm & Sheet AI)
 
-Để chủ động trước cả 2 phương án chấm của giảng viên (hoặc kết hợp cả hai), hệ thống đã được thiết kế đáp ứng trọn vẹn cả hai bộ tiêu chí:
+Bảng dưới đây đối chiếu các chức năng của MovieRec với tiêu chí phần mềm. Chương 5 đánh giá các phương pháp gợi ý và trình bày kết quả kiểm thử.
 
 ### 1.1. Đối chiếu Sheet Phần mềm (Tối thiểu 10 chức năng đối tượng + 2 chức năng quy trình)
 | STT | Phân loại | Tên chức năng / Màn hình | Đường dẫn UI / Endpoint API | Ghi chú kỹ thuật |
@@ -100,14 +100,14 @@ flowchart LR
 - **Tác nhân:** `User` hoặc `Guest`.
 - **Tiền điều kiện:** Danh mục phim đã được nạp vào CSDL.
 - **Luồng sự kiện chính:**
-  1. Người dùng mở trang Trang chủ hoặc Gợi ý cho bạn (`/recommendations`), chọn phương pháp (`auto`, `svd`, `item_knn`, `popular`).
+  1. Trên trang `/recommendations`, người dùng chọn một trong bốn chế độ (`auto`, `svd`, `item_knn`, `popular`). Chế độ đối sánh gửi ba yêu cầu Top-10 riêng cho SVD, Item-KNN và độ phổ biến.
   2. Backend đọc hồ sơ đánh giá hiện tại của người dùng từ bảng `ratings` và nạp gói mô hình đang có `status = 'active'` từ `ModelRegistry`.
-  3. Bộ điều phối quyết định nhánh phục vụ:
-     - **Nhánh 1 (Khách hoặc tài khoản mới chưa có đánh giá):** Trả về Top-$N$ theo độ phổ biến có trọng số (`served_method = 'popular'`, `fallback = true`).
-     - **Nhánh 2 (Tài khoản đã có trong mô hình SVD và chưa sửa điểm sau `trained_at`):** Dự đoán $\hat{r}_{ui} = \mu + b_u + b_i + p_u^T q_i$ trên toàn bộ phim chưa xem, trả về Top-$N$ (`served_method = 'svd'`).
-     - **Nhánh 3 (Tài khoản mới vừa chấm điểm hoặc vừa sửa điểm sau lần train SVD):** Dùng trực tiếp ma trận tương đồng phim $S$ của `ItemKNNRecommender` nhân với vector điểm lệch trung bình của hồ sơ hiện tại để chấm điểm ứng viên ngay lập tức mà không cần train lại (`served_method = 'item_knn'`), đồng thời trích xuất tối đa 2 phim đã thích có tương đồng cao nhất làm lời giải thích (*"Vì bạn thích: ..."*). Nếu số phim đủ láng giềng $< N$, bù phần thiếu bằng phim phổ biến.
+  3. Nếu không nạp được mô hình, hệ thống tính điểm phổ biến trực tiếp từ cơ sở dữ liệu. Khi nạp được mô hình, hệ thống xử lý như sau.
+     - **Độ phổ biến.** Khách hoặc tài khoản chưa chấm phim nhận danh sách theo điểm có trọng số. Nếu người dùng chủ động chọn `popular`, đây là phương pháp được yêu cầu và `fallback = false`.
+     - **Biased SVD.** Chế độ tự động dùng SVD khi tài khoản có trong mô hình và chưa thay đổi điểm sau lần huấn luyện gần nhất. Nếu người dùng chọn đích danh SVD và đã có trong mô hình, hệ thống vẫn dùng SVD và cảnh báo khi điểm mới chưa được học.
+     - **Item-KNN.** Với tài khoản đã chấm phim, hệ thống dùng hồ sơ hiện tại khi người dùng chọn Item-KNN, khi tài khoản chưa có trong SVD hoặc khi chế độ tự động phát hiện điểm mới. Nếu thiếu phim tương tự, hệ thống bổ sung phim phổ biến.
   4. Loại bỏ toàn bộ phim người dùng đã đánh giá và phim có `is_active = false`.
-  5. Lưu nhật ký vào `recommendation_events` và trả về danh sách kèm metadata (`served_method`, `model_version`, `fallback`, `reason`).
+  5. Lưu lượt gợi ý vào `recommendation_events`. Phản hồi ghi phương pháp thực tế và lý do lựa chọn. Mỗi phim có thông tin riêng về nguồn gợi ý (`source`), điểm (`predicted_score`) và lời giải thích (`explanation`).
 
 ### 3.3. UC05 — Quản lý danh sách muốn xem (Watchlist)
 - **Tác nhân:** `User`.
@@ -125,7 +125,7 @@ flowchart LR
   2. Backend kiểm tra khóa `_train_lock` (nếu đang có job chạy thì trả `409 Conflict`, giữ nguyên mô hình đang hoạt động).
   3. Tạo bản ghi `training_runs` với `status = 'pending'`, kích hoạt tác vụ nền (`BackgroundTasks`).
   4. Tác vụ nền gộp đánh giá MovieLens (`ml:<source_user_id>`) và đánh giá web (`web:<user_id>`), huấn luyện cả 3 mô hình `PopularityRecommender`, `ItemKNNRecommender`, `SVDRecommender` và ghi vào thư mục tạm `<version>.tmp`.
-  5. Chạy `validate_bundle()` kiểm tra: điểm dự đoán hữu hạn trong $[0.5, 5.0]$, mọi `movie_id` đều khớp CSDL, danh sách Top-10 không rỗng và không chứa phim đã xem.
+  5. Hàm `validate_bundle()` kiểm tra điểm SVD trên tối đa 500 lượt chấm, đối chiếu mã phim trong SVD với cơ sở dữ liệu và kiểm tra Top-10 của một hồ sơ mẫu. Điểm phải hữu hạn và nằm trong khoảng 0,5–5,0. Danh sách SVD phải có kết quả. Cả SVD và Item-KNN đều phải loại phim đã chấm.
   6. Đổi tên thư mục tạm thành bản chính thức, tạo bản ghi `model_versions`. Nếu `auto_activate = true`, chuyển bản mới sang `active`, bản cũ sang `archived` và xóa cache gợi ý.
 - **Luồng ngoại lệ:**
   - *E1 (Lỗi trong khi train hoặc kiểm tra thất bại):* Xóa thư mục `.tmp`, ghi thông báo lỗi vào `training_runs.message` (`status = 'failed'`), giữ nguyên phiên bản mô hình đang hoạt động.
@@ -141,12 +141,14 @@ flowchart TD
   Start([Người dùng yêu cầu gợi ý Top-N]) --> CheckModel{Có mô hình active<br/>nạp thành công?}
   CheckModel -- Không --> FallbackDB[Tính Popularity trực tiếp từ CSDL<br/>fallback = true]
   CheckModel -- Có --> CheckProfile{Người dùng đã đăng nhập<br/>& có đánh giá?}
-  CheckProfile -- Không --> PopModel[Dùng PopularityRecommender<br/>fallback = true]
+  CheckProfile -- Không --> PopModel[Dùng độ phổ biến<br/>Dự phòng nếu yêu cầu khác popular]
   CheckProfile -- Có --> CheckMethod{Phương pháp yêu cầu?}
   CheckMethod -- popular --> PopDirect[Dùng PopularityRecommender<br/>fallback = false]
   CheckMethod -- item_knn --> RunKNN[Chấm điểm trực tiếp từ hồ sơ hiện tại<br/>bằng ma trận tương đồng S của Item-KNN]
-  CheckMethod -- auto / svd --> CheckSVD{web:user_id có trong SVD<br/>& chưa đổi điểm sau trained_at?}
-  CheckSVD -- Có --> RunSVD[Dự đoán bằng vector ẩn SVD<br/>p_u · q_i + b_u + b_i + μ]
+  CheckMethod -- auto / svd --> CheckSVD{Tài khoản có trong SVD?}
+  CheckSVD -- Có --> Fresh{Chọn trực tiếp SVD<br/>hoặc điểm chưa thay đổi?}
+  Fresh -- Có --> RunSVD[Dự đoán bằng SVD<br/>p_u · q_i + b_u + b_i + μ]
+  Fresh -- Không --> RunKNN
   CheckSVD -- Không --> RunKNN
   RunKNN --> CheckEnough{Đủ N phim có<br/>láng giềng?}
   CheckEnough -- Thiếu --> PadPop[Bù các vị trí còn thiếu bằng Popularity<br/>fallback = true]
@@ -182,8 +184,8 @@ sequenceDiagram
   Note over Rec: ratings_updated_at > trained_at<br/>=> Tự động chọn nhánh Item-based KNN
   Rec->>Rec: knn.recommend_profile(profile) + knn.explain(profile)
   Rec->>DB: SELECT Movie info & INSERT RecommendationEvent
-  Rec-->>API: RecommendationOut (served="item_knn", items, reason)
-  API-->>U: 200 OK (Hiển thị Top-10 + "Vì bạn thích...")
+  Rec-->>API: served_method = item_knn, items, reason
+  API-->>U: 200 OK (Top-10 kèm nguồn, điểm và giải thích từng phim)
 ```
 
 ### 4.3. Sequence Diagram — Quản trị viên Huấn luyện & Phát hành mô hình
@@ -224,9 +226,9 @@ erDiagram
   ROLES ||--o{ USERS : "phân quyền"
   USERS ||--o{ RATINGS : "đánh giá"
   USERS ||--o{ WATCHLIST_ITEMS : "lưu muốn xem"
-  USERS ||--o{ IMPORT_JOBS : "khởi tạo"
-  USERS ||--o{ TRAINING_RUNS : "kích hoạt"
-  USERS ||--o{ RECOMMENDATION_EVENTS : "nhận gợi ý"
+  USERS |o--o{ IMPORT_JOBS : "khởi tạo"
+  USERS |o--o{ TRAINING_RUNS : "kích hoạt"
+  USERS |o--o{ RECOMMENDATION_EVENTS : "nhận gợi ý"
 
   MOVIES ||--o{ RATINGS : "được chấm trên web"
   MOVIES ||--o{ DATASET_RATINGS : "được chấm trong MovieLens"
@@ -236,8 +238,8 @@ erDiagram
   GENRES ||--o{ MOVIE_GENRES : "phân loại"
 
   DATASET_VERSIONS ||--o{ DATASET_RATINGS : "chứa"
-  DATASET_VERSIONS ||--o{ IMPORT_JOBS : "tạo bởi"
-  MODEL_VERSIONS ||--o{ TRAINING_RUNS : "sinh ra từ"
+  DATASET_VERSIONS |o--o{ IMPORT_JOBS : "kết quả nhập"
+  MODEL_VERSIONS |o--o{ TRAINING_RUNS : "kết quả huấn luyện"
 
   ROLES {
     int id PK
@@ -285,6 +287,7 @@ erDiagram
     int user_id FK
     int movie_id FK
     float score "0.5..5.0 step 0.5"
+    text comment
     datetime created_at
     datetime updated_at
   }
@@ -298,6 +301,7 @@ erDiagram
   DATASET_VERSIONS {
     int id PK
     varchar name
+    varchar source
     varchar file_sha256 UK
     int n_movies
     int n_ratings
@@ -323,8 +327,58 @@ erDiagram
     int n_items
     int n_ratings
     datetime trained_at
+    datetime activated_at
+  }
+  IMPORT_JOBS {
+    int id PK
+    varchar status
+    varchar source
+    int dataset_version_id FK
+    int rows_ok
+    int rows_error
+    text message
+    int created_by FK
+    datetime created_at
+    datetime finished_at
+  }
+  TRAINING_RUNS {
+    int id PK
+    varchar status
+    json params
+    boolean auto_activate
+    text message
+    int model_version_id FK
+    int created_by FK
+    datetime created_at
+    datetime started_at
+    datetime finished_at
+  }
+  EVALUATION_RESULTS {
+    int id PK
+    varchar run_id
+    varchar method
+    varchar split
+    json params
+    float rmse
+    float mae
+    float precision_at_10
+    float recall_at_10
+    json extra
+    datetime created_at
+  }
+  RECOMMENDATION_EVENTS {
+    int id PK
+    int user_id FK
+    varchar requested_method
+    varchar served_method
+    varchar model_version
+    boolean fallback
+    int n_items
+    datetime created_at
   }
 ```
+
+Bảng `evaluation_results` lưu kết quả theo bộ ba duy nhất `(run_id, method, split)` và không có khóa ngoại. Cột `recommendation_events.model_version` lưu tên phiên bản tại thời điểm gợi ý.
 
 ### 5.2. Chứng minh Chuẩn hóa CSDL (1NF → 2NF → 3NF)
 1. **Dạng chuẩn 1 (1NF):**
@@ -336,5 +390,5 @@ erDiagram
 3. **Dạng chuẩn 3 (3NF):**
    - Thông tin vai trò (`role.name`, `role.description`) được tách sang bảng `roles`, bảng `users` chỉ lưu khóa ngoại `role_id`, loại bỏ phụ thuộc bắc cầu `user_id → role_id → role_name`.
    - Thông tin liên kết ngoài (`imdb_id`, `tmdb_id`) được tách sang bảng `movie_links(movie_id, imdb_id, tmdb_id)`.
-   - **Ghi chú về phi chuẩn hóa có kiểm soát (Controlled Denormalization):** Hai cột `rating_count` và `rating_sum` trên bảng `movies` được lưu trữ nhằm phục vụ sắp xếp danh mục hơn 9.700 phim theo độ phổ biến và điểm trung bình trong $< 10\text{ ms}$ mà không phải `GROUP BY` hơn 100.000 dòng mỗi lần chuyển trang. Hai cột này được cập nhật đồng bộ trong cùng transaction khi người dùng chấm/sửa/xóa điểm và có hàm `recompute_movie_stats()` đối soát toàn cục.
+   - **Bộ đếm điểm phim.** Hai cột `rating_count` và `rating_sum` của bảng `movies` lưu số lượt chấm và tổng điểm từ MovieLens và website. Khi sắp xếp 9.742 phim ban đầu, hệ thống có thể dùng các giá trị này thay cho việc tổng hợp lại toàn bộ lượt chấm mỗi lần tải trang.
    - **Tách nguồn người dùng:** `dataset_ratings.source_user_id` lưu định danh ẩn danh của bộ dữ liệu nghiên cứu MovieLens, tách biệt hoàn toàn với `users.id` (tài khoản web thật), đảm bảo tài khoản đăng ký mới không bao giờ nhận nhầm lịch sử của người dùng MovieLens có cùng số thứ tự.
