@@ -158,6 +158,19 @@ def _compute(db, user, profile, requested, n):
     return dict(served="item_knn", version=version, fallback=fallback, reason=reason, items=items)
 
 
+def _explanation(source: str, served: str, titles: list[str], score: float) -> str:
+    value = f"{score:.2f}".replace(".", ",")
+    if source == "popular":
+        if served == "item_knn":
+            return "Bổ sung theo điểm phổ biến có trọng số khi thiếu phim tương tự."
+        return f"Điểm có trọng số {value}/5 dựa trên điểm trung bình và số lượt chấm."
+    if source == "svd":
+        return f"SVD dự đoán bạn sẽ chấm {value}/5 dựa trên hồ sơ ở lần huấn luyện gần nhất."
+    if titles:
+        return "Tương tự " + " và ".join(titles) + " mà bạn đã chấm từ 3,5 sao."
+    return "KNN dự đoán từ điểm bạn đã chấm cho các phim tương tự."
+
+
 def recommend(db: Session, user: User | None, requested: str = "auto", n: int = 10) -> dict:
     if requested not in METHODS:
         raise ValueError(f"method phải thuộc {METHODS}")
@@ -183,8 +196,10 @@ def recommend(db: Session, user: User | None, requested: str = "auto", n: int = 
         if m is None or not m.is_active:
             continue
         # predicted_score: điểm mô hình dự đoán (popular: điểm trung bình có trọng số)
+        titles = [movies[j].title for j in because if j in movies and movies[j].is_active]
         out.append({"movie": m, "predicted_score": round(score, 3),
-                    "source": source, "because": [movies[j].title for j in because if j in movies]})
+                    "source": source, "because": titles,
+                    "explanation": _explanation(source, result["served"], titles, round(score, 3))})
         if len(out) >= n:
             break
 

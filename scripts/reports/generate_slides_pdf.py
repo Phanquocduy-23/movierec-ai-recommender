@@ -142,7 +142,7 @@ class Slides:
             ("Vừa chấm hoặc sửa", "Item-KNN phản hồi từ điểm hiện tại khi tài khoản chưa có trong SVD hoặc khi điểm thay đổi sau lần huấn luyện."),
             ("Hồ sơ đã được học", "SVD cá nhân hóa khi hồ sơ có trong mô hình và còn phù hợp. Chấm đủ năm phim không tự động kích hoạt SVD."),
         ])
-        self.slide("Kiểm tra website khi trình diễn", "MovieRec vượt qua 23/23 ca kiểm thử tự động trên PostgreSQL 17.11 (Bảng 5.5).")
+        self.slide("Kiểm tra website khi trình diễn", "MovieRec vượt qua 26/26 ca kiểm thử tự động trên PostgreSQL 17.11 (Bảng 5.5).")
         self.rows([
             ("Người xem", "So sánh hai hồ sơ có sở thích khác nhau. Kiểm tra thứ tự gợi ý và xác nhận phim đã chấm không xuất hiện lại."),
             ("Quản trị", "Mở trang thực nghiệm, chọn lần chạy đầy đủ và kiểm tra ba bảng số liệu cùng bốn biểu đồ."),

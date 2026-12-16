@@ -12,7 +12,7 @@
 | 8 | So sánh 18 cấu hình trên tập xác thực. SVD đạt RMSE kiểm định chéo 0,8585 ± 0,0027. Phân biệt kết quả này với RMSE trên tập kiểm tra. |
 | 9 | Trong 15 bảng, `movie_genres` liên kết phim với thể loại. Tôi đối chiếu dữ liệu hai lần, sau khi chuyển sang PostgreSQL và sau khi phục hồi bản sao lưu. Cả hai lần, toàn bộ 142.519 dòng đều khớp với dữ liệu nguồn. |
 | 10 | Minh họa danh sách phổ biến, chấm điểm, huấn luyện lại rồi sửa điểm. |
-| 11 | Theo Bảng 5.5, MovieRec vượt qua 23/23 ca kiểm thử trên PostgreSQL, gồm 13 ca về API, 5 ca về thuật toán gợi ý, 4 ca về cấu hình và báo cáo, 1 ca về chuyển dữ liệu. Khi trình diễn, mở ba bảng kết quả và bốn biểu đồ trên trang quản trị. |
+| 11 | Theo Bảng 5.5, MovieRec vượt qua 26/26 ca kiểm thử trên PostgreSQL, gồm 16 ca về API, 5 ca về thuật toán gợi ý, 4 ca về cấu hình và báo cáo, 1 ca về chuyển dữ liệu. Ngoài Bảng 5.5, cả 5 ca JavaScript về sao lưu và khôi phục đều đạt. Khi trình diễn, mở ba bảng kết quả và bốn biểu đồ trên trang quản trị. |
 | 12 | Nêu giới hạn ở các phim mới và hướng bổ sung thông tin nội dung. |
 
 [Trình tự demo](DEMO_AND_DEFENSE_QA.md) · [Tạo slide](../../scripts/reports/generate_slides_pdf.py)

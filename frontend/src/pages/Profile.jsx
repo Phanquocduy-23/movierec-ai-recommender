@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { createBackup, fetchAllRatings, prepareRestore, restoreBackup } from '../profileBackup'
 import { api } from '../api'
 import { useAuth } from '../auth'
-import { ArchivalTag, BarChart, cleanTitle, ErrorBox, Icon, Loading } from '../components/ui'
+import { ArchivalTag, BarChart, cleanTitle, ErrorBox, getRecentlyViewed, Icon, Loading } from '../components/ui'
 
 export default function Profile() {
   const { user, setUser } = useAuth()
@@ -12,10 +13,32 @@ export default function Profile() {
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
 
+  const [progress, setProgress] = useState('')
+  const [report, setReport] = useState(null)
+  const [loadError, setLoadError] = useState('')
+
+  const sessionApi = () => {
+    const token = localStorage.getItem('token')
+    return async (...args) => {
+      if (!token || token !== localStorage.getItem('token')) throw new Error('Phiên đăng nhập đã thay đổi')
+      return api(...args)
+    }
+  }
+  const checkAccount = async request => {
+    const current = await request('/api/auth/me')
+    if (current.id !== user.id) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại trang.')
+  }
+  const refresh = async request => {
+    await checkAccount(request)
+    const [scores, list] = await Promise.all([fetchAllRatings(request), request('/api/watchlist')])
+    setRatings(scores)
+    setWatchlist(list)
+    setLoadError('')
+    return [scores, list]
+  }
   useEffect(() => {
-    api('/api/ratings/me?size=200').then(setRatings).catch(() => {})
-    api('/api/watchlist').then(setWatchlist).catch(() => {})
-  }, [])
+    refresh(sessionApi()).catch(err => setLoadError(err.message))
+  }, [user.id])
 
   const stats = useMemo(() => {
     const items = ratings?.items || []
@@ -87,68 +110,44 @@ export default function Profile() {
     URL.revokeObjectURL(url)
   }
 
-  const exportJsonBackup = () => {
-    const payload = {
-      exported_at: new Date().toISOString(),
-      username: user.username,
-      ratings: (ratings?.items || []).map(r => ({
-        movie_id: r.movie_id,
-        score: r.score,
-        comment: r.comment || null,
-      })),
-      watchlist_ids: watchlist.map(w => w.movie_id || w.movie?.id).filter(Boolean),
-      recently_viewed: JSON.parse(localStorage.getItem('movierec_recently_viewed') || '[]'),
-    }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    Object.assign(document.createElement('a'), {
-      href: url,
-      download: `movierec_backup_${user.username}.json`,
-    }).click()
-    URL.revokeObjectURL(url)
+  const exportJsonBackup = async () => {
+    setReport(null); setError(''); setMsg(''); setProgress('Đang tải dữ liệu…')
+    try {
+      const [scores, list] = await refresh(sessionApi())
+      const payload = createBackup(user.username, scores, list, getRecentlyViewed())
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      Object.assign(document.createElement('a'), {
+        href: url, download: `movierec_backup_${user.username}.json`,
+      }).click()
+      URL.revokeObjectURL(url)
+    } catch (err) { setError(err.message) }
+    finally { setProgress('') }
   }
 
-  const importJsonBackup = async (e) => {
+  const importJsonBackup = async e => {
     const file = e.target.files?.[0]
-    if (!file) return
-    setMsg(''); setError('')
+    if (!file || progress) return
+    e.target.value = ''
+    setMsg(''); setError(''); setReport(null); setProgress('Đang kiểm tra tệp…')
+    const request = sessionApi()
     try {
-      const text = await file.text()
-      const data = JSON.parse(text)
-      if (Array.isArray(data.recently_viewed)) {
-        localStorage.setItem('movierec_recently_viewed', JSON.stringify(data.recently_viewed.slice(0, 12)))
-      }
-      let restoredRatings = 0
-      if (Array.isArray(data.ratings)) {
-        for (const r of data.ratings.slice(0, 100)) {
-          if (r.movie_id && r.score) {
-            await api(`/api/ratings/${r.movie_id}`, {
-              method: 'PUT',
-              body: { score: Number(r.score), comment: r.comment || null },
-            }).catch(() => {})
-            restoredRatings++
-          }
-        }
-      }
-      let restoredWatch = 0
-      if (Array.isArray(data.watchlist_ids)) {
-        for (const mid of data.watchlist_ids.slice(0, 100)) {
-          await api(`/api/watchlist/${mid}`, { method: 'POST' }).catch(() => {})
-          restoredWatch++
-        }
-      }
-      const [freshRatings, freshWatch] = await Promise.all([
-        api('/api/ratings/me?size=200'),
-        api('/api/watchlist'),
-      ])
-      setRatings(freshRatings)
-      setWatchlist(freshWatch)
-      setMsg(`Đã khôi phục ${restoredRatings} đánh giá, ${restoredWatch} phim muốn xem và lịch sử xem gần đây`)
-    } catch {
-      setError('Tệp sao lưu không hợp lệ. Vui lòng chọn đúng tệp .json xuất từ MovieRec')
-    } finally {
-      e.target.value = ''
-    }
+      const data = JSON.parse(await file.text())
+      const plan = prepareRestore(data)
+      const source = typeof data.username === 'string' ? ` của @${data.username}` : ''
+      if (plan.jobs.length && !confirm(
+        `Khôi phục ${plan.jobs.length} mục từ tệp${source} vào @${user.username}? ` +
+        'Các mục trùng sẽ được cập nhật. Lịch sử xem trên thiết bị sẽ được thay thế nếu tệp có phim gần đây hợp lệ.'
+      )) return
+      await checkAccount(request)
+      const result = await restoreBackup(plan, request,
+        movies => localStorage.setItem('movierec_recently_viewed', JSON.stringify(movies)),
+        (i, total) => setProgress(`Đã xử lý ${i}/${total} mục…`))
+      setReport(result)
+      await refresh(request).catch(err => setLoadError(`Chưa tải lại được thống kê. ${err.message}`))
+    } catch (err) {
+      setError(err instanceof SyntaxError ? 'Tệp JSON không hợp lệ.' : err.message)
+    } finally { setProgress('') }
   }
 
   const submit = async (e) => {
@@ -174,7 +173,7 @@ export default function Profile() {
           </div>
         </div>
         <div className="row-actions">
-          <button type="button" className="btn sm" onClick={exportCsv} disabled={!stats.total}>
+          <button type="button" className="btn sm" onClick={exportCsv} disabled={!stats.total || !!progress || !!loadError}>
             <Icon name="download" size={14} /> Xuất lịch sử (CSV)
           </button>
           <Link to="/recommendations" className="btn ghost sm">Xem gợi ý AI</Link>
@@ -205,13 +204,13 @@ export default function Profile() {
         <div>
           <div className="card" style={{ marginBottom: 16 }}>
             <h3>Phân bố điểm đánh giá cá nhân</h3>
-            {!ratings ? <Loading /> : (
+            {loadError ? <ErrorBox error={loadError} /> : !ratings ? <Loading /> : (
               <BarChart data={stats.scoreDist} labelKey="score" valueKey="count" />
             )}
           </div>
 
           <div className="card" style={{ marginBottom: 16 }}>
-            <h3>Thể loại xem nhiều nhất</h3>
+            <h3>Thể loại được chấm nhiều nhất</h3>
             {stats.topGenres.length === 0 ? (
               <p className="muted small">Chấm điểm thêm vài bộ phim để xem thống kê thể loại yêu thích.</p>
             ) : (
@@ -252,16 +251,33 @@ export default function Profile() {
           <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
             <h3>Sao lưu & khôi phục dữ liệu cá nhân</h3>
             <p className="muted small">
-              Sao lưu toàn bộ điểm chấm, bình luận, danh sách muốn xem và lịch sử vừa xem ra tệp <code>.json</code> hoặc khôi phục lại.
+              Sao lưu toàn bộ điểm chấm, bình luận, danh sách muốn xem kèm ghi chú và tối đa 12 phim vừa xem trên thiết bị ra tệp <code>.json</code> hoặc khôi phục lại.
             </p>
             <div className="row-actions">
-              <button type="button" className="btn ghost sm" onClick={exportJsonBackup}>
+              <button type="button" className="btn ghost sm" onClick={exportJsonBackup} disabled={!!progress}>
                 <Icon name="download" size={14} /> Tải tệp sao lưu (.JSON)
               </button>
-              <label className="btn ghost sm" style={{ cursor: 'pointer', margin: 0 }}>
+              <label className="btn ghost sm inline" style={{ cursor: 'pointer', margin: 0 }}>
                 <Icon name="upload" size={14} /> Khôi phục từ tệp
-                <input type="file" accept=".json,application/json" onChange={importJsonBackup} style={{ display: 'none' }} />
+                <input type="file" accept=".json,application/json" onChange={importJsonBackup} disabled={!!progress || (!ratings && !loadError)} style={{ display: 'none' }} />
               </label>
+            </div>
+            <div role="status" className="small">
+              {progress}
+              {report && (
+                <>
+                  <p>Đã khôi phục {report.saved.ratings} đánh giá, {report.saved.watchlist} phim muốn xem
+                    và {report.saved.recent} phim gần đây. Lỗi {report.failed.length} mục. Bỏ qua {report.skipped.length} mục.</p>
+                  {(report.failed.length > 0 || report.skipped.length > 0) && (
+                    <details>
+                      <summary>Chi tiết các mục chưa khôi phục</summary>
+                      <ul style={{ maxHeight: 200, overflowY: 'auto' }}>
+                        {[...report.failed, ...report.skipped].map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    </details>
+                  )}
+                </>
+              )}
             </div>
           </div>
         </form>

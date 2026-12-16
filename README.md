@@ -166,6 +166,7 @@ Trang xếp hạng và chi tiết phim dùng trọng số Bayes mặc định `m
 
 ```sh
 python -m pytest backend/tests -q
+npm --prefix frontend test
 npm --prefix frontend run build
 python -m pip install -r requirements-docs.txt
 python scripts/reports/generate_qd309_reports.py
@@ -175,9 +176,11 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ghi nhận 23/23 ca kiểm thử đạt yêu cầu trên PostgreSQL, gồm 13 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
+Bảng 5.5 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
 
-Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 23 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
+Ngoài Bảng 5.5, [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.test.js) kiểm tra xuất đủ các trang, nhập tệp cũ, ghi chú, dữ liệu lỗi và giới hạn 12 phim gần đây. Chạy bằng `npm --prefix frontend test`.
+
+Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 26 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
 
 Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, số lượt đánh giá theo tập, Bảng 3.2, 4.3, 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 

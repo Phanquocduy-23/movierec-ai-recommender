@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import {
   ArchivalTag, BarChart, cleanTitle, ErrorBox, extractImdbId, fetchCinemeta,
-  Icon, Loading, METHOD_LABEL, MovieCard, Poster, rememberViewed, StarInput, Stars, TrailerModal,
+  Icon, Loading, METHOD_LABEL, MovieCard, Poster, rememberViewed, StarInput, Stars, trailerIds,
 } from '../components/ui'
 
 export default function MovieDetail() {
@@ -21,18 +21,18 @@ export default function MovieDetail() {
   const [revealedSpoilers, setRevealedSpoilers] = useState({})
   const [reviewSort, setReviewSort] = useState('newest')
   const [draftScore, setDraftScore] = useState(4.5)
-  const [showTrailer, setShowTrailer] = useState(false)
   const [watchOpen, setWatchOpen] = useState(false)
   const [lightsOff, setLightsOff] = useState(false)
-  const [serverIdx, setServerIdx] = useState(1)
-  const [activeCut, setActiveCut] = useState('Bản chiếu rạp (Full FHD)')
-  const [epSearch, setEpSearch] = useState('')
+  const [selectedTrailer, setSelectedTrailer] = useState(null)
+  const request = useRef(0)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
   const load = () => {
+    const current = ++request.current
     api(`/api/movies/${id}`).then(m => {
+      if (current !== request.current) return
       setMovie(m)
       const rawComment = m.my_comment || ''
       if (rawComment.startsWith('[SPOILER] ')) {
@@ -45,14 +45,14 @@ export default function MovieDetail() {
       if (m.my_rating != null) setDraftScore(m.my_rating)
       rememberViewed(m)
       const imdbId = extractImdbId(m)
-      if (imdbId) fetchCinemeta(imdbId).then(setMeta)
+      if (imdbId) fetchCinemeta(imdbId).then(data => { if (current === request.current) setMeta(data) })
     }).catch(e => setError(e.message))
     api(`/api/movies/${id}/rating-distribution`).then(setDist).catch(() => {})
     api(`/api/movies/${id}/reviews`).then(setReviews).catch(() => {})
   }
   useEffect(() => {
     setMovie(null); setMeta(null); setSimilar(null); setReviews([]); setMsg(''); setError('')
-    setWatchOpen(false); setLightsOff(false)
+    setWatchOpen(false); setLightsOff(false); setSelectedTrailer(null)
     load()
     api(`/api/movies/${id}/similar?n=12`).then(setSimilar).catch(() => {})
   }, [id, user]) // eslint-disable-line
@@ -110,19 +110,13 @@ export default function MovieDetail() {
 
   const imdbId = extractImdbId(movie)
   const bgUrl = meta?.background || (imdbId ? `https://images.metahub.space/background/medium/${imdbId}/img` : movie.poster_url)
-  const ytId = meta?.trailers?.[0]?.source || meta?.trailerStreams?.[0]?.ytId || null
+  const trailers = trailerIds(meta)
+  const ytId = trailers.includes(selectedTrailer) ? selectedTrailer : trailers[0]
+  const search = encodeURIComponent([cleanTitle(movie.title), movie.year, 'official trailer'].filter(Boolean).join(' '))
+  const searchUrl = `https://www.youtube.com/results?search_query=${search}`
   const synopsis = movie.overview || meta?.description
   const primaryGenre = movie.genres?.[0]
-  const estViews = (movie.rating_count || 1) * 142 + (movie.id * 37) % 900
   const slugTag = cleanTitle(movie.title).toLowerCase().replace(/[^a-z0-9]+/g, '')
-
-  const cuts = [
-    'Bản chiếu rạp (Full FHD)',
-    'Bản Director’s Cut (Vietsub)',
-    'Bản thuyết minh chuẩn',
-    'Official Trailer & Teaser',
-    'Hậu trường (Behind The Scenes)',
-  ].filter(c => !epSearch.trim() || c.toLowerCase().includes(epSearch.trim().toLowerCase()))
 
   const superfans = reviews.filter(r => r.score >= 4.0 && r.comment && r.comment.trim().length >= 10).slice(0, 6)
   const sortedReviews = [...reviews].sort((a, b) => {
@@ -169,27 +163,20 @@ export default function MovieDetail() {
                 setTimeout(() => document.getElementById('cinema-watch-room')?.scrollIntoView({ behavior: 'smooth' }), 80)
               }}
             >
-              <Icon name="play" size={14} /> Mở phòng chiếu (FHD)
+              <Icon name="play" size={14} /> Xem trước
             </button>
-            <button
-              type="button"
-              className="btn ghost block"
-              style={{ marginTop: 8 }}
-              onClick={() => setShowTrailer(true)}
-            >
-              Xem trailer chính thức
-            </button>
+            <a className="btn ghost block" style={{ marginTop: 8 }} href={searchUrl} target="_blank" rel="noreferrer">
+              Tìm trailer trên YouTube
+            </a>
           </div>
 
           <div className="detail-info">
             <div className="detail-badges">
-              <ArchivalTag dot>FHD 1080p · Vietsub</ArchivalTag>
-              <ArchivalTag>PG-13</ArchivalTag>
               {movie.year && <span className="hero-year">{movie.year}</span>}
               {meta?.runtime && <span className="hero-year">{meta.runtime}</span>}
               {meta?.country && <span className="hero-year">{meta.country}</span>}
               {meta?.imdbRating && <span className="imdb-badge">IMDb {meta.imdbRating}</span>}
-              <span className="hero-year">{estViews.toLocaleString('vi-VN')} lượt xem</span>
+              <span className="hero-year">{(movie.rating_count || 0).toLocaleString('vi-VN')} lượt đánh giá</span>
             </div>
 
             <h1>{cleanTitle(movie.title)}</h1>
@@ -339,92 +326,43 @@ export default function MovieDetail() {
         <section id="cinema-watch-room" className={`section watch-room-card ${lightsOff ? 'lights-off-focus' : ''}`}>
           <div className="watch-room-head">
             <div>
-              <ArchivalTag dot>Đang phát: {activeCut}</ArchivalTag>
-              <h2 style={{ margin: '8px 0 4px' }}>Phòng chiếu: {cleanTitle(movie.title)} ({movie.year || '—'})</h2>
-              <span className="muted small">
-                Server #{serverIdx} · Chất lượng FHD 1080p · Vietsub chuẩn
-              </span>
+              <ArchivalTag dot>Xem trước</ArchivalTag>
+              <h2 style={{ margin: '8px 0 4px' }}>{cleanTitle(movie.title)} {movie.year && `(${movie.year})`}</h2>
             </div>
             <div className="row-actions">
-              <button
-                type="button"
-                className={`btn sm ${lightsOff ? '' : 'ghost'}`}
-                onClick={() => setLightsOff(v => !v)}
-              >
-                <Icon name={lightsOff ? 'sun' : 'moon'} size={14} />
-                <span>{lightsOff ? 'Bật đèn' : 'Tắt đèn rạp phim'}</span>
-              </button>
-              <button
-                type="button"
-                className="btn ghost sm"
-                onClick={() => setMsg('Đã ghi nhận báo cáo lỗi đường truyền. Bạn có thể chuyển sang Server #2 hoặc #3')}
-              >
-                Báo lỗi đường truyền
-              </button>
+              {ytId && (
+                <button type="button" className="btn ghost sm" onClick={() => setLightsOff(v => !v)}>
+                  <Icon name={lightsOff ? 'sun' : 'moon'} size={14} /> {lightsOff ? 'Bật đèn' : 'Tắt đèn'}
+                </button>
+              )}
               <button type="button" className="btn ghost sm" onClick={() => { setWatchOpen(false); setLightsOff(false) }}>
-                <Icon name="close" size={14} /> Đóng
+                <Icon name="close" /> Đóng
               </button>
             </div>
           </div>
-
-          <div className="server-bar">
-            <span className="muted small">Nguồn phát:</span>
-            {[
-              { id: 1, name: 'Server #1 · VIP FHD (Vietsub)' },
-              { id: 2, name: 'Server #2 · Thuyết minh HD' },
-              { id: 3, name: 'Server #3 · YouTube Preview' },
-            ].map(sv => (
-              <button
-                key={sv.id}
-                type="button"
-                className={`chip ${serverIdx === sv.id ? 'active' : ''}`}
-                onClick={() => setServerIdx(sv.id)}
-              >
-                {sv.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="video-frame" style={{ margin: '12px 0' }}>
-            {ytId && serverIdx !== 2 ? (
-              <iframe
-                title={`Watch ${cleanTitle(movie.title)}`}
-                src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            ) : (
-              <iframe
-                title={`Watch ${cleanTitle(movie.title)}`}
-                src={`https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(cleanTitle(movie.title) + ' ' + (movie.year || '') + (serverIdx === 2 ? ' thuyet minh review' : ' official trailer hd'))}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            )}
-          </div>
-
-          <div className="episode-box">
-            <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="small" style={{ fontWeight: 500 }}>Phiên bản / tập phát ({cuts.length}):</span>
-              <input
-                style={{ maxWidth: 240, height: 32, padding: '4px 10px', fontSize: 12 }}
-                placeholder="Lọc phiên bản"
-                value={epSearch}
-                onChange={e => setEpSearch(e.target.value)}
-              />
-            </div>
-            <div className="chips" style={{ marginBottom: 0 }}>
-              {cuts.map(c => (
-                <button
-                  key={c}
-                  type="button"
-                  className={`chip ${activeCut === c ? 'active' : ''}`}
-                  onClick={() => setActiveCut(c)}
-                >
-                  {c}
+          {trailers.length > 1 && (
+            <div className="chips">
+              {trailers.map((video, index) => (
+                <button key={video} type="button" className={`chip ${video === ytId ? 'active' : ''}`}
+                  aria-pressed={video === ytId} onClick={() => setSelectedTrailer(video)}>
+                  Video {index + 1}
                 </button>
               ))}
             </div>
+          )}
+          {ytId ? (
+            <div className="video-frame">
+              <iframe src={`https://www.youtube-nocookie.com/embed/${ytId}?rel=0`}
+                title={`Xem trước ${cleanTitle(movie.title)}`} allow="encrypted-media; picture-in-picture" allowFullScreen />
+            </div>
+          ) : <p>Chưa có video nhúng cho phim này. Bạn có thể tìm trailer theo tên phim và năm phát hành.</p>}
+          <div className="row-actions" style={{ marginTop: 12 }}>
+            {ytId && (
+              <a className="btn ghost sm" href={`https://www.youtube.com/watch?v=${ytId}`} target="_blank" rel="noreferrer">
+                Mở video trên YouTube
+              </a>
+            )}
+            <a className="btn sm" href={searchUrl} target="_blank" rel="noreferrer">Tìm trailer trên YouTube</a>
           </div>
         </section>
       )}
@@ -583,11 +521,13 @@ export default function MovieDetail() {
       <section className="section">
         <div className="section-head">
           <div className="row-actions">
-            <h2>Phim tương tự cùng mẫu đánh giá</h2>
+            <h2>Phim tương tự</h2>
             {similar && <ArchivalTag dot>{METHOD_LABEL[similar.source]}</ArchivalTag>}
           </div>
           <span className="muted small">
-            Tính từ ma trận tương đồng Adjusted Cosine giữa các vector đánh giá phim
+            {similar?.source === 'item_knn'
+              ? 'So sánh điểm đánh giá bằng độ tương đồng cosin hiệu chỉnh'
+              : similar && 'Ưu tiên phim nhiều lượt đánh giá, cùng thể loại nếu có'}
           </span>
         </div>
         {!similar ? <Loading /> : similar.items.length === 0 ? <div className="empty">Chưa đủ dữ liệu để tìm phim tương tự</div> : (
@@ -611,14 +551,6 @@ export default function MovieDetail() {
 
       <MovieComparator movieA={movie} similarItems={similar?.items || []} />
 
-      {showTrailer && (
-        <TrailerModal
-          ytId={ytId}
-          title={movie.title}
-          year={movie.year}
-          onClose={() => setShowTrailer(false)}
-        />
-      )}
     </div>
   )
 }

@@ -33,7 +33,7 @@
    - **Người dùng (Form Chính – Chi tiết):** Bấm vào một người dùng ở bảng bên trái để xem ngay lịch sử đánh giá chi tiết ở khung bên phải.
    - **Huấn luyện & Mô hình (`/admin/models`):** Bấm chạy thử job huấn luyện hoặc bấm **Phát hành / Rollback** giữa các phiên bản mô hình.
    - Mở `/admin/experiments`, chọn lần chạy `20261128-225013` và đối chiếu với Bảng 5.1–5.3. Biased SVD có RMSE thấp nhất (0,8721). User-KNN dẫn đầu về Precision@10 (5,52%) và Recall@10 (6,89%). Item-KNN đạt độ phủ cao nhất (21,77%).
-   - Khi trình bày Bảng 5.5, phân biệt 18 cấu hình thực nghiệm với 23/23 ca kiểm thử đạt trên PostgreSQL 17.11. Sau khi chuyển và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
+   - Khi trình bày Bảng 5.5, phân biệt 18 cấu hình thực nghiệm với 26/26 ca kiểm thử đạt trên PostgreSQL 17.11. Sau khi chuyển và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
 
 ---
 

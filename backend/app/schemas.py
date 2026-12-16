@@ -135,7 +135,8 @@ class RecItem(BaseModel):
     movie: MovieOut
     predicted_score: float | None
     source: str               # svd | item_knn | popular
-    because: list[str] = []   # tên phim đã thích dẫn tới gợi ý (Item-based)
+    because: list[str] = []   # phim tương tự theo KNN, chỉ mang tính tham khảo cho SVD
+    explanation: str
 
 
 class RecommendationOut(BaseModel):

@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy import case, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import settings
@@ -90,13 +91,24 @@ def list_users(q: str | None = None, page: int = Query(1, ge=1), size: int = Que
 
 
 @router.get("/users/{user_id}")
-def user_detail(user_id: int, db: Session = Depends(get_db)):
+def user_detail(user_id: int, watchlist_page: int = Query(1, ge=1),
+                watchlist_size: int = Query(10, ge=1, le=50), db: Session = Depends(get_db)):
     u = db.get(User, user_id)
     if not u:
         raise HTTPException(404, "Không tìm thấy người dùng")
     ratings = db.scalars(select(Rating).where(Rating.user_id == user_id).order_by(Rating.updated_at.desc())).all()
     wl = db.scalar(select(func.count()).select_from(WatchlistItem).where(WatchlistItem.user_id == user_id))
+    # Chỉ trả thông tin phim, không đưa ghi chú riêng vào màn hình quản trị.
+    rows = db.execute(
+        select(WatchlistItem.movie_id, Movie.title, Movie.year, WatchlistItem.added_at)
+        .join(Movie, Movie.id == WatchlistItem.movie_id)
+        .where(WatchlistItem.user_id == user_id)
+        .order_by(WatchlistItem.added_at.desc(), WatchlistItem.movie_id)
+        .offset((watchlist_page - 1) * watchlist_size).limit(watchlist_size)
+    ).mappings().all()
     return {"user": UserOut.model_validate(u), "watchlist_count": wl,
+            "watchlist": {"items": [dict(row) for row in rows], "page": watchlist_page,
+                          "size": watchlist_size, "total": wl},
             "ratings": [RatingOut.model_validate(r) for r in ratings]}
 
 
@@ -173,17 +185,30 @@ def delete_movie(movie_id: int, db: Session = Depends(get_db)):
     db.commit()
 
 
+def _save_genre(db: Session, data: dict, genre: Genre) -> Genre:
+    raw = data.get("name")
+    name = raw.strip() if isinstance(raw, str) else ""
+    if not 1 <= len(name) <= 50:
+        raise HTTPException(422, "Tên thể loại phải có từ 1 đến 50 ký tự")
+    # PostgreSQL: tuần tự hóa các lần sửa danh mục, kể cả hai tên khác kiểu chữ.
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(select(func.pg_advisory_xact_lock(func.hashtext("movierec:genres"))))
+    others = db.scalars(select(Genre.name).where(Genre.id != genre.id))
+    if any(other.strip().casefold() == name.casefold() for other in others):
+        raise HTTPException(409, "Thể loại đã tồn tại")
+    genre.name = name
+    db.add(genre)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Thể loại đã tồn tại") from exc
+    return genre
+
+
 @router.post("/genres", response_model=GenreOut, status_code=201)
 def create_genre(data: dict, db: Session = Depends(get_db)):
-    name = str(data.get("name", "")).strip()
-    if not name or len(name) > 50:
-        raise HTTPException(422, "Tên thể loại không hợp lệ")
-    if db.scalar(select(Genre).where(func.lower(Genre.name) == name.lower())):
-        raise HTTPException(409, "Thể loại đã tồn tại")
-    g = Genre(name=name)
-    db.add(g)
-    db.commit()
-    return g
+    return _save_genre(db, data, Genre())
 
 
 @router.put("/genres/{genre_id}", response_model=GenreOut)
@@ -191,12 +216,7 @@ def rename_genre(genre_id: int, data: dict, db: Session = Depends(get_db)):
     g = db.get(Genre, genre_id)
     if not g:
         raise HTTPException(404, "Không tìm thấy thể loại")
-    name = str(data.get("name", "")).strip()
-    if not name:
-        raise HTTPException(422, "Tên thể loại không hợp lệ")
-    g.name = name
-    db.commit()
-    return g
+    return _save_genre(db, data, g)
 
 
 @router.delete("/genres/{genre_id}", status_code=204)

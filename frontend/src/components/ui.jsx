@@ -323,13 +323,12 @@ export function StarInput({ value, onChange, disabled }) {
 
 export function MovieCard({ movie, extra, badge }) {
   const title = cleanTitle(movie.title)
-  const qualityBadge = badge || (Number(movie.rating_avg) >= 4.2 ? '4K · Vietsub' : 'FHD · Vietsub')
   return (
     <Link to={`/movies/${movie.id}`} className="movie-card">
       <div className="poster-wrap">
         <Poster movie={movie} />
         <div className="poster-gradient" />
-        <span className={`badge-corner ${badge ? '' : 'badge-quality'}`}>{qualityBadge}</span>
+        {badge && <span className="badge-corner">{badge}</span>}
         {movie.rating_avg != null && (
           <span className="badge-rating">{Number(movie.rating_avg).toFixed(1)}</span>
         )}
@@ -348,6 +347,13 @@ export function MovieCard({ movie, extra, badge }) {
       </div>
     </Link>
   )
+}
+
+export function trailerIds(meta) {
+  const trailers = Array.isArray(meta?.trailers) ? meta.trailers : []
+  const streams = Array.isArray(meta?.trailerStreams) ? meta.trailerStreams : []
+  const ids = [...trailers.map(t => t?.source), ...streams.map(t => t?.ytId)]
+  return [...new Set(ids.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(id)))]
 }
 
 export function TrailerModal({ ytId, title, year, onClose }) {
@@ -383,7 +389,7 @@ export function TrailerModal({ ytId, title, year, onClose }) {
           </div>
         )}
         <div className="modal-foot">
-          <span className="muted small">Nguồn trailer: YouTube / IMDb Public Metadata</span>
+          <span className="muted small">Tìm kiếm và phát video qua YouTube</span>
           <a
             className="btn ghost sm"
             href={ytId ? `https://www.youtube.com/watch?v=${ytId}` : `https://www.youtube.com/results?search_query=${searchQuery}`}
@@ -450,5 +456,5 @@ export const METHOD_LABEL = {
   user_knn: 'User-based KNN',
   popular: 'Popularity WR',
   auto: 'Tự động',
-  genre_popular: 'Cùng thể loại',
+  genre_popular: 'Theo độ phổ biến',
 }

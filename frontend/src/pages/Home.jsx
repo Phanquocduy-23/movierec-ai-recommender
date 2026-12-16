@@ -4,7 +4,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import {
   ArchivalTag, cleanTitle, clearRecentlyViewed, ErrorBox, extractImdbId, fetchCinemeta,
-  getRecentlyViewed, Icon, Loading, METHOD_LABEL, MovieCard, Poster, Stars, TrailerModal,
+  getRecentlyViewed, Icon, Loading, METHOD_LABEL, MovieCard, Poster, Stars, trailerIds, TrailerModal,
 } from '../components/ui'
 
 const MOODS = [
@@ -77,14 +77,14 @@ export default function Home() {
   useEffect(() => {
     setHeroMeta(null)
     const imdbId = extractImdbId(featured)
-    if (imdbId) {
-      fetchCinemeta(imdbId).then(setHeroMeta)
-    }
+    let active = true
+    if (imdbId) fetchCinemeta(imdbId).then(data => { if (active) setHeroMeta(data) })
+    return () => { active = false }
   }, [featured?.id])
 
   const imdbId = extractImdbId(featured)
   const bgUrl = heroMeta?.background || (imdbId ? `https://images.metahub.space/background/medium/${imdbId}/img` : featured?.poster_url)
-  const ytId = heroMeta?.trailers?.[0]?.source || heroMeta?.trailerStreams?.[0]?.ytId || null
+  const ytId = trailerIds(heroMeta)[0]
 
   return (
     <div>
@@ -282,9 +282,7 @@ export default function Home() {
                     <div className="pred">
                       {SOURCE_CODE[it.source] || 'AI'} · {it.predicted_score?.toFixed(2)}
                     </div>
-                    {it.because?.length > 0 && (
-                      <div className="because">Vì thích: {it.because.map(cleanTitle).join(', ')}</div>
-                    )}
+                    <div className="because">{it.explanation}</div>
                   </>
                 }
               />

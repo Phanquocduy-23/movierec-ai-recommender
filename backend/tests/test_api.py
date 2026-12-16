@@ -103,6 +103,8 @@ def test_training_and_personalization(client, dataset_dir):
     rb = client.get("/api/recommendations", headers=hb).json()
     # Tài khoản mới chưa có trong SVD -> nhánh Item-based từ hồ sơ hiện tại
     assert ra["served_method"] == "item_knn" and rb["served_method"] == "item_knn"
+    assert all(it["explanation"] for it in ra["items"])
+    assert all(it["source"] == "popular" or "KNN" in it["explanation"] or it["because"] for it in ra["items"])
     ids_a = {it["movie"]["id"] for it in ra["items"]}
     ids_b = {it["movie"]["id"] for it in rb["items"]}
     assert ids_a != ids_b
@@ -116,6 +118,7 @@ def test_training_and_personalization(client, dataset_dir):
     client.post("/api/admin/train", json={"svd_factors": 10, "svd_epochs": 10}, headers=admin)
     ra2 = client.get("/api/recommendations", headers=ha).json()
     assert ra2["served_method"] == "svd" and ra2["model_version"] != ra["model_version"]
+    assert ra2["items"] and all(it["explanation"].startswith("SVD") for it in ra2["items"])
     # Sửa điểm -> chưa học vào SVD, auto chuyển sang Item-based
     client.put(f"/api/ratings/{movies['Movie 1']}", json={"score": 4.5}, headers=ha)
     ra3 = client.get("/api/recommendations", headers=ha).json()
@@ -196,3 +199,67 @@ def test_admin_telemetry_and_review_moderation(client):
     assert del_res.status_code == 204
     recent_after = client.get("/api/admin/recent-reviews", headers=admin).json()
     assert not any(r["id"] == target["id"] for r in recent_after)
+
+
+
+def test_genre_rename_keeps_links_and_rejects_collisions(client):
+    admin = login(client, "admin", "Admin@123")
+    url = "/api/admin/genres"
+    for invalid in (None, [], "   ", "a" * 51):
+        assert client.post(url, headers=admin, json={"name": invalid}).status_code == 422
+    g = client.post(url, headers=admin, json={"name": "  Viễn tưởng  "}).json()
+    assert g["name"] == "Viễn tưởng"
+    other = client.post(url, headers=admin, json={"name": "Lịch sử"}).json()
+    assert client.post(url, headers=admin, json={"name": " lịch SỬ "}).status_code == 409
+    movie = client.post("/api/admin/movies", headers=admin,
+                        json={"title": "Genre test", "genre_ids": [g["id"]]}).json()
+    target = f"{url}/{g['id']}"
+    for invalid in ("", "  ", "x" * 51, 5):
+        assert client.put(target, headers=admin, json={"name": invalid}).status_code == 422
+    assert client.put(target, headers=admin, json={"name": " LỊCH SỬ "}).status_code == 409
+    assert client.get(f"/api/movies/{movie['id']}").json()["genres"] == [g]
+    updated = client.put(target, headers=admin, json={"name": " VIỄN TƯỞNG "}).json()
+    assert updated == {"id": g["id"], "name": "VIỄN TƯỞNG"}
+    assert client.get(f"/api/movies/{movie['id']}").json()["genres"] == [updated]
+    client.delete(f"/api/admin/movies/{movie['id']}", headers=admin)
+    for item in (g, other):
+        client.delete(f"{url}/{item['id']}", headers=admin)
+
+
+def test_admin_watchlist_pagination_and_privacy(client):
+    admin = login(client, "admin", "Admin@123")
+    user = register(client, "watchtest")
+    uid = client.get("/api/auth/me", headers=user).json()["id"]
+    url = f"/api/admin/users/{uid}"
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=user).status_code == 403
+    assert client.get(url, headers=admin).json()["watchlist"]["items"] == []
+    ids = set()
+    for title in ("Test A", "Test B"):
+        mid = client.post("/api/admin/movies", json={"title": title}, headers=admin).json()["id"]
+        ids.add(mid)
+        assert client.post(f"/api/watchlist/{mid}", headers=user, json={"note": "private"}).status_code == 201
+    result = [client.get(f"{url}?watchlist_size=1&watchlist_page={p}", headers=admin).json() for p in (1, 2)]
+    assert all(r["watchlist_count"] == r["watchlist"]["total"] == 2 for r in result)
+    rows = [r["watchlist"]["items"][0] for r in result]
+    assert {row["movie_id"] for row in rows} == ids
+    assert all(set(row) == {"movie_id", "title", "year", "added_at"} for row in rows)
+    assert client.get(url + "?watchlist_page=0", headers=admin).status_code == 422
+    assert client.get(url + "?watchlist_size=51", headers=admin).status_code == 422
+
+
+def test_explanations_follow_item_source_and_hide_inactive_movies(client, monkeypatch):
+    from app.services import recommender
+
+    admin = login(client, "admin", "Admin@123")
+    ids = [client.post("/api/admin/movies", headers=admin,
+                       json={"title": title, "is_active": title != "Hidden"}).json()["id"]
+           for title in ("Visible", "Hidden", "KNN A", "KNN B", "Extra")]
+    result = dict(served="item_knn", version=None, fallback=True, reason="test",
+                  items=[(ids[2], 4, "item_knn", ids[:2]), (ids[3], 3, "item_knn", []),
+                         (ids[4], 3, "popular", [])])
+    monkeypatch.setattr(recommender.registry, "cache_get", lambda key: result)
+    a, b, extra = client.get("/api/recommendations").json()["items"]
+    assert a["because"] == ["Visible"] and "Visible" in a["explanation"]
+    assert "Hidden" not in a["explanation"] and "KNN" in b["explanation"]
+    assert "Bổ sung" in extra["explanation"] and "phổ biến" in extra["explanation"]

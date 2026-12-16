@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { fetchAllRatings } from '../profileBackup'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { ArchivalTag, cleanTitle, Empty, ErrorBox, Icon, Loading, METHOD_LABEL, MovieCard, Poster, Stars } from '../components/ui'
 
 const OPTIONS = [
   { v: 'auto', label: 'Tự động điều phối', desc: 'Tự động chọn SVD hoặc Item-based KNN tùy trạng thái hồ sơ' },
-  { v: 'svd', label: 'Phân rã ma trận SVD', desc: 'Dự đoán bằng tích vô hướng vector nhân tố ẩn người dùng & phim' },
+  { v: 'svd', label: 'Phân rã ma trận SVD', desc: 'Biased SVD dùng SciPy để phân rã ma trận sau khi hiệu chỉnh độ lệch người dùng và phim' },
   { v: 'item_knn', label: 'Item-based KNN', desc: 'Lọc cộng tác theo độ tương đồng Adjusted Cosine giữa các phim' },
   { v: 'popular', label: 'Độ phổ biến (Baseline)', desc: 'Xếp hạng Trọng số Bayes kiểu IMDb (không cá nhân hóa)' },
 ]
@@ -47,7 +48,7 @@ export default function Recommendations() {
 
   const loadMyRatings = () => {
     if (!user) { setMyRatings(null); return }
-    api('/api/ratings/me?size=100').then(r => {
+    fetchAllRatings(api).then(r => {
       setMyRatings(r)
       if ((r.total || 0) < 5) setShowQuickRate(true)
     }).catch(() => {})
@@ -111,8 +112,8 @@ export default function Recommendations() {
 
   const compareStats = useMemo(() => {
     if (!compareData) return null
-    const svdIds = new Set((compareData.svd?.items || []).map(i => i.movie.id))
-    const knnIds = new Set((compareData.knn?.items || []).map(i => i.movie.id))
+    const svdIds = new Set((compareData.svd.items.filter(it => it.source === 'svd')).map(i => i.movie.id))
+    const knnIds = new Set((compareData.knn.items.filter(it => it.source === 'item_knn')).map(i => i.movie.id))
     const popIds = new Set((compareData.pop?.items || []).map(i => i.movie.id))
     const consensusIds = new Set([...svdIds].filter(x => knnIds.has(x)))
     const svdPopOverlap = [...svdIds].filter(x => popIds.has(x)).length
@@ -122,6 +123,8 @@ export default function Recommendations() {
       return s.size
     }
     return {
+      svdCount: svdIds.size,
+      knnCount: knnIds.size,
       consensusIds,
       consensusCount: consensusIds.size,
       svdPopOverlap,
@@ -155,7 +158,7 @@ export default function Recommendations() {
       (it.movie.genres || []).map(g => g.name).join(' | '),
       it.source,
       it.predicted_score?.toFixed(3) || '',
-      (it.because || []).map(cleanTitle).join('; '),
+      it.explanation,
     ].map(esc).join(','))
     const csv = '\uFEFF' + [header.join(','), ...rows].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
@@ -298,8 +301,12 @@ export default function Recommendations() {
                     </p>
                   </div>
                   <div className="row-actions" style={{ gap: 8 }}>
-                    <ArchivalTag dot>Đồng thuận SVD ∩ KNN: {compareStats.consensusCount}/10</ArchivalTag>
-                    <ArchivalTag>Khác biệt so với Phổ biến: {10 - compareStats.svdPopOverlap}/10</ArchivalTag>
+                    {compareStats.svdCount && compareStats.knnCount ? (
+                      <>
+                        <ArchivalTag dot>Trùng giữa SVD và KNN: {compareStats.consensusCount} phim</ArchivalTag>
+                        <ArchivalTag>SVD ngoài danh sách phổ biến: {compareStats.svdCount - compareStats.svdPopOverlap}/{compareStats.svdCount}</ArchivalTag>
+                      </>
+                    ) : <span className="muted small">Chưa đủ kết quả riêng của SVD và KNN để đối chiếu.</span>}
                   </div>
                 </div>
               </div>
@@ -308,7 +315,6 @@ export default function Recommendations() {
                 {[
                   {
                     key: 'svd',
-                    code: 'SVD',
                     title: '1. Phân rã ma trận SVD',
                     sub: `${compareStats.svdGenres} thể loại · Phục vụ: ${METHOD_LABEL[compareData.svd.served_method]}`,
                     res: compareData.svd,
@@ -316,7 +322,6 @@ export default function Recommendations() {
                   },
                   {
                     key: 'knn',
-                    code: 'KNN',
                     title: '2. Item-based KNN (Adjusted Cosine)',
                     sub: `${compareStats.knnGenres} thể loại · Phục vụ: ${METHOD_LABEL[compareData.knn.served_method]}`,
                     res: compareData.knn,
@@ -324,7 +329,6 @@ export default function Recommendations() {
                   },
                   {
                     key: 'pop',
-                    code: 'WR',
                     title: '3. Độ phổ biến (Bayesian Baseline)',
                     sub: `${compareStats.popGenres} thể loại · Không cá nhân hóa`,
                     res: compareData.pop,
@@ -354,15 +358,11 @@ export default function Recommendations() {
                               </div>
                               <div className="row-actions" style={{ marginTop: 4, gap: 6 }}>
                                 <ArchivalTag dot={col.isPrimary}>
-                                  {col.code} · {it.predicted_score?.toFixed(2)}
+                                  {SOURCE_CODE[it.source]} · {it.predicted_score?.toFixed(2)}
                                 </ArchivalTag>
                                 {isConsensus && <span className="tag ok">Đồng thuận</span>}
                               </div>
-                              {it.because?.length > 0 && (
-                                <div className="muted small" style={{ marginTop: 4 }}>
-                                  Vì thích: {it.because.slice(0, 2).map(cleanTitle).join(', ')}
-                                </div>
-                              )}
+                              <div className="muted small" style={{ marginTop: 4 }}>{it.explanation}</div>
                             </div>
                           </div>
                         )
@@ -429,9 +429,7 @@ export default function Recommendations() {
                           <div className="pred">
                             {SOURCE_CODE[it.source] || 'AI'} · {it.predicted_score?.toFixed(2)}
                           </div>
-                          {it.because.length > 0 && (
-                            <div className="because">Vì thích: {it.because.map(cleanTitle).join(', ')}</div>
-                          )}
+                          <div className="because">{it.explanation}</div>
                         </>
                       }
                     />

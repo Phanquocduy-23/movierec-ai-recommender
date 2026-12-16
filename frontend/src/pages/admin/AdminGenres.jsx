@@ -15,7 +15,8 @@ export default function AdminGenres() {
   }
   const rename = async (g) => {
     const n = prompt('Tên mới', g.name)
-    if (!n || n === g.name) return
+    if (n === null || n === g.name) return
+    setError('')
     try { await api(`/api/admin/genres/${g.id}`, { method: 'PUT', body: { name: n } }); load() } catch (err) { setError(err.message) }
   }
   const remove = async (g) => {
@@ -27,7 +28,7 @@ export default function AdminGenres() {
     <div>
       <h1>Quản lý thể loại</h1>
       <form className="filters" onSubmit={add}>
-        <input required placeholder="Tên thể loại mới" value={name} onChange={e => setName(e.target.value)} />
+        <input required maxLength={50} placeholder="Tên thể loại mới" value={name} onChange={e => setName(e.target.value)} />
         <button className="btn">Thêm</button>
       </form>
       <ErrorBox error={error} />
