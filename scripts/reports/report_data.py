@@ -13,7 +13,7 @@ RUN = json.loads(SOURCE.read_text("utf-8"))
 METHODS = {"popular": "Trọng số Bayes", "user_knn": "User-KNN", "item_knn": "Item-KNN", "svd": "Biased SVD"}
 
 
-def postgres_score(doc=None):
+def postgres_table(doc=None):
     """Đối chiếu tổng số ca pytest với từng nhóm trong Bảng 5.5."""
     if doc is None:
         from docx import Document
@@ -34,8 +34,12 @@ def postgres_score(doc=None):
         passed, total = map(sum, zip(*(score(row) for row in rows[1:-1])))
         if (passed, total) != score(rows[-1]):
             raise ValueError("Tổng số ca ở Bảng 5.5 không khớp với các nhóm kiểm thử.")
-        return f"{passed}/{total}"
+        return table
     raise ValueError("Không tìm thấy tổng số ca kiểm thử trong Bảng 5.5.")
+
+
+def postgres_score(doc=None):
+    return postgres_table(doc).rows[-1].cells[-1].text.strip()
 
 
 def by_method(key):

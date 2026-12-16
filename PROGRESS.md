@@ -1,7 +1,19 @@
 # Kế hoạch đồ án và sản phẩm theo tuần
 
 **Phan Quốc Duy, MSSV 235019, lớp DH23TIN05**
-Lịch học phần từ ngày 20/11/2026 đến ngày 15/01/2027. Mục 1.3.2 của báo cáo sử dụng thời gian nghiên cứu theo đề cương. Các liên kết dưới đây chỉ dẫn đến sản phẩm hiện có. Việc nộp và nhận xét của giảng viên được theo dõi riêng trên phiếu của lớp.
+
+## Mốc theo thông báo của giảng viên hướng dẫn
+
+| Giai đoạn | Yêu cầu | Sản phẩm để đối chiếu |
+|---|---|---|
+| Giai đoạn 2 | Hoàn thành Chương 1–4. | [Bản sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) có phần phân tích dữ liệu, UML, hai ERD và từ điển 15 bảng ở Chương 3–4. |
+| Giai đoạn 3 | Hoàn thành và nộp kết quả, đánh giá ngày **31/12/2026**. | [Thực nghiệm](artifacts/experiments/20261109-224136/test_results.csv) và [kiểm thử](backend/tests/) ở Chương 5. |
+| Nộp báo cáo | **04/01/2027** | [Báo cáo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
+| Chấm và chỉnh sửa | **04/01/2027 đến 11/01/2027** | [Slide](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) và [ghi chú thuyết trình](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md) |
+
+Các mốc trên theo thông báo điều chỉnh của ThS. Võ Văn Phúc và mục 1.3.2 của báo cáo. Khi cập nhật phiếu lớp, rà từ giai đoạn 1 và ghi riêng ngày nộp thực tế, nhận xét của giảng viên. Các liên kết chỉ xác nhận sản phẩm hiện có.
+
+## Công việc tuần 1–6 theo sổ lớp
 
 | Mốc | Hạn theo lịch lớp | Sản phẩm hoặc công việc |
 |---|---|---|
@@ -14,12 +26,19 @@ Lịch học phần từ ngày 20/11/2026 đến ngày 15/01/2027. Mục 1.3.2 c
 | G3.1 | 17/12/2026 | [Huấn luyện bốn mô hình](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) |
 | G3.2 | 24/12/2026 | [Tinh chỉnh tham số và kiểm định chéo](artifacts/experiments/20261109-224136/before_after_optimization.csv) |
 | G3.3 | 31/12/2026 | [Trình diễn trên website](docs/defense/DEMO_AND_DEFENSE_QA.md) |
-| G4.1 | 03/01/2027 | [Đánh giá trên tập kiểm tra](artifacts/experiments/20261109-224136/test_results.csv) |
-| G4.2 | 05/01/2027 | [Kiểm thử và phân tích lỗi](backend/tests/) |
-| G4.3 | 07/01/2027 | [Hướng dẫn cài đặt, chuẩn bị video demo](README.md) |
-| G5.1 | 10/01/2027 | [Bản thảo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
-| G5.2 | 13/01/2027 | [Slide và chỉnh sửa theo góp ý](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) |
-| G5.3 | 15/01/2027 | [Đóng gói, nộp và bảo vệ](docs/defense/TONG_HOP_DONG_GOI_DO_AN_235019.md) |
+
+## Mã công việc giai đoạn 4–5
+
+Giữ mã theo sổ lớp để tra cứu. Hạn nộp và tuần chấm áp dụng theo lịch điều chỉnh ở trên.
+
+| Mã | Sản phẩm hoặc công việc |
+|---|---|
+| G4.1 | [Đánh giá trên tập kiểm tra](artifacts/experiments/20261109-224136/test_results.csv) |
+| G4.2 | [Kiểm thử và phân tích lỗi](backend/tests/) |
+| G4.3 | [Hướng dẫn cài đặt, chuẩn bị video demo](README.md) |
+| G5.1 | [Bản thảo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
+| G5.2 | [Slide và chỉnh sửa theo góp ý](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) |
+| G5.3 | [Đóng gói, nộp và bảo vệ](docs/defense/TONG_HOP_DONG_GOI_DO_AN_235019.md) |
 
 ## Báo cáo theo tuần
 
