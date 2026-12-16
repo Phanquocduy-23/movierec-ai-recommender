@@ -66,7 +66,8 @@ class Slides:
 
     def image(self, name, x, y, w, h):
         path = ROOT / "data/processed/figures" / (name + ".png")
-        self.canvas.drawImage(ImageReader(str(path)), x, H-y-h, w, h, preserveAspectRatio=True, anchor="c")
+        self.canvas.drawImage(ImageReader(str(path)), x, H-y-h, w, h,
+                              preserveAspectRatio=True, anchor="c", mask="auto")
 
     def credit(self, text):
         self.text(50, 479, text, 10.5, QUIET)
@@ -108,9 +109,13 @@ class Slides:
             ("Xếp hạng", "Trong 10 phim gợi ý, có bao nhiêu phim người xem thích? Tôi dùng ngưỡng 4,0 sao để xác định một phim phù hợp."),
         ])
         self.slide("Từ thao tác chấm điểm đến danh sách gợi ý",
-                   "React gửi điểm qua REST API. FastAPI lưu thay đổi vào PostgreSQL 17.11 qua SQLAlchemy rồi chọn cách gợi ý theo trạng thái hồ sơ.")
-        self.image("architecture_diagram", 90, 193, 780, 260)
-        self.credit("Hình 4.9 trong báo cáo, kiến trúc website và kho mô hình")
+                   "Giao diện React gửi hai yêu cầu riêng đến FastAPI khi thành viên chấm phim rồi mở trang gợi ý.")
+        self.image("architecture_diagram", 50, 161, 470, 300)
+        self.text(550, 200, "1. Lưu điểm", 18, TEAL, True)
+        self.text(550, 229, "FastAPI kiểm tra điểm rồi dùng SQLAlchemy để lưu điểm vào bảng ratings của PostgreSQL 17.11.", 16, INK, width=360)
+        self.text(550, 336, "2. Lấy gợi ý", 18, TEAL, True)
+        self.text(550, 365, "Khi thành viên mở trang gợi ý, bộ điều phối chọn thuật toán theo hồ sơ mới và loại các phim đã chấm.", 16, INK, width=360)
+        self.credit("Hình 4.14 trong báo cáo, sơ đồ thành phần của MovieRec. Hình 4.9 mô tả trình tự hai yêu cầu.")
         self.slide("Dữ liệu MovieLens và cách chia tập",
                    "610 người chấm 9.724 trong số 9.742 phim. Tôi giữ 18 phim chưa có điểm trong danh mục tra cứu.")
         self.text(50, 205, "100.836 lượt chấm theo thứ tự thời gian của từng người", 18, INK, True)
@@ -156,7 +161,7 @@ class Slides:
         self.text(520, 172, "Dữ liệu nguồn, huấn luyện và kết quả", 16, TEAL, True)
         self.image("erd_database_diagram", 50, 182, 418, 282)
         self.image("erd_training_diagram", 492, 182, 418, 282)
-        self.credit("Hình 4.12 và Hình 4.13 trong báo cáo. Bảng 4.3 đến Bảng 4.18 mô tả các khóa và từng cột")
+        self.credit("Hình 4.19 và Hình 4.20 trong báo cáo. Bảng 4.3 đến Bảng 4.18 mô tả các khóa và từng cột")
         self.slide("Khi nào website thay đổi gợi ý?",
                    "Chế độ tự động xét lịch sử chấm điểm và phiên bản mô hình đang phục vụ.")
         self.image("cold_start_flow", 50, 165, 393, 300)
