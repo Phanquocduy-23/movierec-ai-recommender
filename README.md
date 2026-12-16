@@ -182,6 +182,8 @@ Ngoài Bảng 5.5, [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.t
 
 Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 26 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
 
-Chạy `generate_qd309_reports.py` để đối chiếu phần chữ hai chương, số lượt đánh giá theo tập, Bảng 3.2, 4.3, 5.1–5.3 và mục lục trước khi xuất hai bản Word đã duyệt vào `exports/`. Bản nguồn nằm trong `docs/`. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
+Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn đầu. Bản 6 chương cập nhật mục tiêu, lịch nộp, bố cục, thiết kế UML và bổ sung mục 2.2.4. Lệnh `python scripts/reports/generate_qd309_reports.py` đối chiếu các phần chung, kiểm tra các mục đã sửa, mục lục, số lượt đánh giá, Bảng 3.2, Bảng 4.3–4.18 và Bảng 5.1–5.3 trước khi xuất hai bản Word vào `exports/`.
+
+Khi thay hình trong bản 6 chương, chạy `python scripts/reports/system_figures.py` để trích Hình 2.1–2.2 và 4.1–4.13 vào `data/processed/figures/` rồi chạy lại bước kiểm tra. Lệnh trích hình giữ nguyên file Word. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 
 Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/design/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)

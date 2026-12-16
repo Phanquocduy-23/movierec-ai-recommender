@@ -6,6 +6,7 @@ import shutil
 import zipfile
 
 from docx import Document
+from system_figures import diagram_images
 from report_data import CHANGE, CV, DOCS, FULL, SHORT, METHODS, ROOT, RUN, postgres_score, test_rows, variation, vn
 
 EXPORT_DIR = ROOT / "exports"
@@ -15,12 +16,91 @@ def table_by_header(doc, heading):
     return next(t for t in doc.tables if heading in (c.text for c in t.rows[0].cells))
 
 
-def chapter_text(doc):
-    text = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
-    start = next(i for i, line in enumerate(text) if line.startswith("CHƯƠNG 1\n"))
-    end = next(i for i, line in enumerate(text[start:], start)
-               if line.startswith("CHƯƠNG 3\n") or line == "TÀI LIỆU THAM KHẢO")
-    return text[start:end]
+def chapter_sections(doc):
+    """Nhóm đoạn văn theo đề mục, bỏ qua phần mục lục và danh sách hình."""
+    sections = {}
+    current = None
+    for p in doc.paragraphs:
+        if p.style.name == "Heading 1":
+            if not p.text.startswith(("CHƯƠNG 1\n", "CHƯƠNG 2\n")):
+                if current:
+                    break
+                continue
+        elif current is None:
+            continue
+        if p.style.name in ("Heading 1", "Heading 2", "Heading 3"):
+            current = p.text.strip()
+            if current in sections:
+                raise ValueError(f"Trùng đề mục {current}")
+            sections[current] = []
+        elif p.text.strip():
+            sections[current].append(p.text.strip())
+    return sections
+
+
+def verify_chapters(full, submitted):
+    """Bản tiến độ đã gửi giữ lịch cũ. Bản đầy đủ bổ sung mục cài đặt."""
+    current, original = chapter_sections(full), chapter_sections(submitted)
+    implementation = "2.2.4 Cách cài đặt các thuật toán gợi ý"
+    if not original or list(current) != [*original, implementation]:
+        raise ValueError("Kiểm tra lại đề mục Chương 1 và 2 của hai bản Word.")
+    updates = {
+        "1.2.2": ("ca sử dụng", "ràng buộc toàn vẹn"),
+        "1.3.2": ("31/12/2026", "04/01/2027", "11/01/2027"),
+        "1.5": ("Phân tích và xử lý dữ liệu", "Phân tích và thiết kế hệ thống"),
+        "2.2.2": ("UML", "movie_genres", "khóa chính"),
+        "2.2.4": ("PopularityRecommender", "Item-KNN", "Biased SVD", "svds"),
+    }
+    for heading, paragraphs in current.items():
+        number = heading.split()[0]
+        if number in updates:
+            text = "\n".join(paragraphs)
+            if not all(term in text for term in updates[number]):
+                raise ValueError(f"Thiếu nội dung cập nhật ở mục {number}.")
+        elif paragraphs != original[heading]:
+            raise ValueError(f"Nội dung chung chưa đồng nhất ở {heading}.")
+
+
+def verify_dictionary(doc, tables):
+    """Đối chiếu từng cột và đích khóa ngoại ở Bảng 4.4–4.18 với DDL PostgreSQL."""
+    ddl = (ROOT / "backend/database/schema_movierec.sql").read_text(encoding="utf-8")
+    definitions = dict(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+) \((.*?)\n\);", ddl, re.S))
+    seen = set()
+    for table in doc.tables:
+        if table.cell(0, 0).text != "Tên cột":
+            continue
+        caption = "".join(table._tbl.getprevious().xpath(".//w:t/text()"))
+        match = re.fullmatch(r"Bảng 4\.(\d+) .+ \((\w+)\)", caption)
+        if not match or int(match[1]) != 4 + len(seen) or match[2] in seen or match[2] not in definitions:
+            raise ValueError(f"Sai chú thích bảng từ điển dữ liệu: {caption}")
+        name = match[2]
+        seen.add(name)
+        columns = {}
+        composite = re.search(r"PRIMARY KEY \(([^)]+)\)", definitions[name])
+        pk = {col.strip() for col in composite[1].split(",")} if composite else set()
+        for line in definitions[name].splitlines():
+            line = line.strip()
+            if not line or line.startswith(("CONSTRAINT ", "PRIMARY KEY ")):
+                continue
+            ref = re.search(r"REFERENCES (\w+)\((\w+)\)", line)
+            col, dtype = line.replace("DOUBLE PRECISION", "FLOAT8").split()[:2]
+            dtype = dtype.rstrip(",").lower()
+            primary = col in pk or "PRIMARY KEY" in line
+            columns[col] = (
+                "integer" if dtype == "serial" else dtype, primary or "NOT NULL" in line,
+                primary, "UNIQUE" in line, f"{ref[1]}.{ref[2]}" if ref else "",
+            )
+        recorded = {}
+        for row in table.rows[1:]:
+            col, dtype, required, keys, meaning = (cell.text.strip() for cell in row.cells)
+            if col in recorded or not dtype or required not in ("Có", "Không") or not meaning:
+                raise ValueError(f"Kiểm tra lại cột {name}.{col}.")
+            fk = re.search(r"FK → (\w+\.\w+)", keys)
+            recorded[col] = (dtype, required == "Có", "PK" in keys, "UQ" in keys, fk[1] if fk else "")
+        if recorded != columns:
+            raise ValueError(f"Cột hoặc ràng buộc trong bảng {name} khác lược đồ SQL.")
+    if seen != set(tables):
+        raise ValueError("Từ điển dữ liệu chưa khớp danh sách bảng ở Bảng 4.3.")
 
 
 def verify_data_tables(doc):
@@ -52,6 +132,7 @@ def verify_data_tables(doc):
         if sorted(tables) != sorted(re.findall(pattern, source)):
             raise ValueError(f"Danh sách bảng trong Bảng 4.3 khác {filename}.")
 
+    verify_dictionary(doc, tables)
     design = (DOCS / "design/SYSTEM_DESIGN_UML_AND_DB.md").read_text(encoding="utf-8")
     erd = design.split("erDiagram", 1)[-1].split("```", 1)[0]
     entities = re.findall(r"(?m)^\s*([A-Z_]+)\s*\{\s*$", erd)
@@ -77,12 +158,18 @@ def verify_test_totals(doc):
 
 def verify():
     docs = [Document(p) for p in [FULL, SHORT]]
-    for file in (FULL, SHORT):
+    for doc, file, count in zip(docs, (FULL, SHORT), (6, 2)):
+        chapters = [p.text.splitlines()[0] for p in doc.paragraphs
+                    if p.style.name == "Heading 1" and p.text.startswith("CHƯƠNG ")]
+        if chapters != [f"CHƯƠNG {i}" for i in range(1, count + 1)]:
+            raise ValueError(f"Thiếu hoặc sai thứ tự chương trong {file.name}.")
         with zipfile.ZipFile(file) as archive:
-            if b" TOC " not in archive.read("word/document.xml"):
+            if archive.read("word/document.xml").count(b" TOC ") != 3:
                 raise ValueError(f"Thiếu mục lục tự động trong {file.name}")
-    if chapter_text(docs[0]) != chapter_text(docs[1]):
-        raise ValueError("Nội dung Chương 1 và 2 chưa đồng nhất.")
+    verify_chapters(*docs)
+    for image, png in diagram_images(docs[0]).items():
+        if not image.is_file() or image.read_bytes() != png:
+            raise ValueError(f"{image.name} khác bản Word. Chạy python scripts/reports/system_figures.py.")
     verify_data_tables(docs[0])
     verify_test_totals(docs[0])
     first = table_by_header(docs[0], "RMSE (sao)")
