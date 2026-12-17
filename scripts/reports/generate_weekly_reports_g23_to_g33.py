@@ -16,13 +16,13 @@ def features(doc):
           "Nguồn: Kết quả thử bốn trọng số Bayes trên MovieLens Latest Small.")
     line(doc, "Tôi chọn m = 5 vì RMSE xác thực thấp nhất, đạt 0,9688. Với m = 10, Precision@10 và Recall@10 cao hơn. Sự khác biệt này cho thấy cấu hình dự đoán điểm sát nhất chưa chắc tìm được nhiều phim phù hợp nhất.")
     heading(doc, "3. Kết quả giai đoạn 2 trong Chương 1–4", new_page=True)
-    line(doc, "Mốc G2.3 theo lịch lớp là ngày 10/12/2026. Trong bản cập nhật ngày 16/12/2026, Chương 1 xác định bài toán và phạm vi, Chương 2 nêu cơ sở lý luận và cách cài đặt. Chương 3 trình bày cách xử lý dữ liệu, Chương 4 mô tả thiết kế hệ thống.")
+    line(doc, "Mốc G2.3 theo lịch lớp là ngày 10/12/2026. Trong bản cập nhật ngày 17/12/2026, Chương 1 xác định bài toán và phạm vi, Chương 2 nêu cơ sở lý luận và cách cài đặt. Chương 3 trình bày cách xử lý dữ liệu, Chương 4 mô tả thiết kế hệ thống.")
     heading(doc, "3.1 Ca sử dụng nhận gợi ý")
     line(doc, "Tôi mô tả 11 ca sử dụng cho khách, thành viên và quản trị viên. Trong UC06, hệ thống chọn phương pháp gợi ý, loại phim đã chấm và giải thích từng đề xuất. Nếu thiếu láng giềng, hệ thống có thể bổ sung phim phổ biến.")
     figure(doc, "use_case_recommendations", "Hình 3.1 Ca sử dụng nhận gợi ý phim (UC06)",
-           "Nguồn: Hình 4.5 trong báo cáo sáu chương.", 13.8)
+           "Nguồn: Hình D.4 trong báo cáo sáu chương.", 13.8)
     heading(doc, "3.2 Thiết kế cơ sở dữ liệu")
-    line(doc, "Hai sơ đồ ERD ở Hình 4.19 và 4.20 dùng chung bảng users và movies. PostgreSQL 17.11 có 15 bảng, 105 cột và 15 khóa ngoại. Bảng 4.3 tổng hợp các khóa, còn các bảng từ 4.4 đến 4.18 mô tả từng cột.")
+    line(doc, "Hai ERD ở Hình 4.15 và 4.16 dùng chung users và movies. Hình 4.17 là sơ đồ từ pgAdmin trên PostgreSQL 17.11. Phụ lục A và B liệt kê 15 bảng, 105 cột, 15 khóa ngoại và 37 chỉ mục.")
     line(doc, "Ví dụ, cặp mã tài khoản và mã phim là duy nhất trong ratings. Khi thành viên sửa điểm, hệ thống cập nhật dòng hiện có. Bảng dataset_ratings lưu riêng các lượt chấm từ MovieLens.")
 
 
@@ -57,7 +57,7 @@ def integration(doc):
     heading(doc, "1. Tích hợp mô hình vào website (G3.3)")
     line(doc, "Hình 6.1 cho thấy các thành phần của MovieRec. React gửi điểm đến FastAPI. Máy chủ dùng SQLAlchemy để lưu điểm của thành viên vào bảng ratings trên PostgreSQL 17.11. Bảng dataset_ratings lưu riêng điểm MovieLens.")
     figure(doc, "architecture_diagram", "Hình 6.1 Sơ đồ thành phần của MovieRec",
-           "Nguồn: Hình 4.14 trong báo cáo sáu chương.", 13.3)
+           "Nguồn: Hình 4.5 trong báo cáo sáu chương.", 13.3)
     heading(doc, "2. Kiểm tra cách chọn gợi ý tự động")
     table(doc, "Bảng 6.1 Phương pháp gợi ý theo trạng thái hồ sơ",
           ["Tình huống", "Phương pháp", "Lý do"], [
@@ -65,9 +65,9 @@ def integration(doc):
               ["Vừa chấm lần đầu", "Item-KNN", "Hồ sơ mới chưa có trong SVD."],
               ["Đã huấn luyện lại", "Biased SVD", "Phiên bản đang chạy đã học hồ sơ."],
               ["Sửa một điểm", "Item-KNN", "Hồ sơ thay đổi sau lần huấn luyện."],
-          ], [4.3, 3.0, 8.2], credit="Nguồn: Hình 4.6 và Hình 4.9 trong báo cáo sáu chương.")
+          ], [4.3, 3.0, 8.2], credit="Nguồn: Hình 4.2 và Hình 4.10 trong báo cáo sáu chương.")
     line(doc, "Nếu chưa có mô hình hoạt động, website trả phim phổ biến. Khi có đủ dữ liệu, Item-KNN nêu tối đa hai phim tương tự mà thành viên đã chấm từ 3,5 sao. Phim bổ sung theo độ phổ biến có lời giải thích riêng.")
-    heading(doc, "3. Kết quả kiểm thử ngày 16/12/2026")
+    heading(doc, "3. Kết quả kiểm thử ngày 17/12/2026")
     results = postgres_table().rows
     line(doc, f"MovieRec đạt {results[-1].cells[-1].text} ca pytest trên PostgreSQL 17.11 (Bảng 5.5). Bộ kiểm thử sao lưu và khôi phục trên giao diện đạt 5/5 ca JavaScript, tính riêng với pytest.")
     table(doc, "Bảng 6.2 Kết quả kiểm thử tự động theo nhóm",

@@ -116,7 +116,8 @@ def start(week):
     begin, end = PERIODS[week - 1].split(" – ")
     period = f"Tuần {week} theo lịch lớp từ {begin}/2026 đến {end}/2026"
     if week >= 4:
-        period = f"Lịch tuần {week} từ {begin} đến {end}/2026. Kết quả cập nhật ngày 16/12/2026."
+        updated = "17/12/2026" if week == 6 else "16/12/2026"
+        period = f"Lịch tuần {week} từ {begin} đến {end}/2026. Kết quả cập nhật ngày {updated}."
     line(doc, period, align=Align.LEFT, before=0, italic=True)
     return doc
 

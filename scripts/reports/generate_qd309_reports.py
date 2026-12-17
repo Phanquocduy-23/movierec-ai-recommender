@@ -62,19 +62,23 @@ def verify_chapters(full, submitted):
 
 
 def verify_dictionary(doc, tables):
-    """Đối chiếu từng cột và đích khóa ngoại ở Bảng 4.4–4.18 với DDL PostgreSQL."""
+    """Đối chiếu năm bảng minh họa và từ điển đầy đủ ở Phụ lục A với DDL PostgreSQL."""
     ddl = (ROOT / "backend/database/schema_movierec.sql").read_text(encoding="utf-8")
     definitions = dict(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+) \((.*?)\n\);", ddl, re.S))
-    seen = set()
+    examples = ["users", "movies", "ratings", "recommendation_events", "training_runs"]
+    seen = {"4": [], "A": []}
     for table in doc.tables:
         if table.cell(0, 0).text != "Tên cột":
             continue
         caption = "".join(table._tbl.getprevious().xpath(".//w:t/text()"))
-        match = re.fullmatch(r"Bảng 4\.(\d+) .+ \((\w+)\)", caption)
-        if not match or int(match[1]) != 4 + len(seen) or match[2] in seen or match[2] not in definitions:
+        match = re.fullmatch(r"Bảng ([4A])\.(\d+) .+ \((\w+)\)", caption)
+        if not match:
             raise ValueError(f"Sai chú thích bảng từ điển dữ liệu: {caption}")
-        name = match[2]
-        seen.add(name)
+        part, number, name = match.groups()
+        first = 5 if part == "4" else 1
+        if int(number) != first + len(seen[part]) or name in seen[part] or name not in definitions:
+            raise ValueError(f"Sai tên hoặc thứ tự bảng: {caption}")
+        seen[part].append(name)
         columns = {}
         composite = re.search(r"PRIMARY KEY \(([^)]+)\)", definitions[name])
         pk = {col.strip() for col in composite[1].split(",")} if composite else set()
@@ -99,8 +103,10 @@ def verify_dictionary(doc, tables):
             recorded[col] = (dtype, required == "Có", "PK" in keys, "UQ" in keys, fk[1] if fk else "")
         if recorded != columns:
             raise ValueError(f"Cột hoặc ràng buộc trong bảng {name} khác lược đồ SQL.")
-    if seen != set(tables):
-        raise ValueError("Từ điển dữ liệu chưa khớp danh sách bảng ở Bảng 4.3.")
+    if seen["4"] != examples:
+        raise ValueError("Kiểm tra năm bảng tiêu biểu ở Bảng 4.5–4.9.")
+    if sorted(seen["A"]) != sorted(tables):
+        raise ValueError("Từ điển dữ liệu ở Phụ lục A chưa khớp Phụ lục C.")
 
 
 def verify_data_tables(doc):
@@ -124,20 +130,29 @@ def verify_data_tables(doc):
     if recorded != [*counts, sum(counts)]:
         raise ValueError("Số lượt đánh giá theo tập không khớp với lần chạy trong Chương 5.")
 
-    schema = table_by_header(doc, "FK và ràng buộc chính")
-    tables = [row.cells[1].text.strip() for row in schema.rows[1:]]
+    # Hai lệnh minh họa ở Chương 4 cũng có trong Phụ lục C.
+    sql = []
+    in_ddl = False
+    for p in doc.paragraphs:
+        if p.style.name == "Heading 1":
+            in_ddl = p.text.startswith("PHỤ LỤC C\n")
+        elif in_ddl:
+            sql.append(p.text)
+    tables = re.findall(r"(?m)^CREATE TABLE (\w+) \(", "\n".join(sql))
+    if len(tables) != 15 or len(set(tables)) != len(tables):
+        raise ValueError("Phụ lục C phải có 15 lệnh tạo bảng khác nhau.")
     for filename, pattern in [("schema_movierec.sql", r"(?im)^CREATE TABLE IF NOT EXISTS (\w+)"),
                               ("movierec_schema.dbml", r"(?im)^Table (\w+)")]:
         source = (ROOT / "backend/database" / filename).read_text(encoding="utf-8")
         if sorted(tables) != sorted(re.findall(pattern, source)):
-            raise ValueError(f"Danh sách bảng trong Bảng 4.3 khác {filename}.")
+            raise ValueError(f"Danh sách bảng trong Phụ lục C khác {filename}.")
 
     verify_dictionary(doc, tables)
     design = (DOCS / "design/SYSTEM_DESIGN_UML_AND_DB.md").read_text(encoding="utf-8")
     erd = design.split("erDiagram", 1)[-1].split("```", 1)[0]
     entities = re.findall(r"(?m)^\s*([A-Z_]+)\s*\{\s*$", erd)
     if sorted(tables) != sorted(name.lower() for name in entities):
-        raise ValueError("Các bảng trong sơ đồ ERD chưa khớp Bảng 4.3.")
+        raise ValueError("Các bảng trong sơ đồ ERD chưa khớp Phụ lục C.")
 
 
 def verify_test_totals(doc):

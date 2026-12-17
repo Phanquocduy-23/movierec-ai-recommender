@@ -6,7 +6,7 @@
 
 | Giai đoạn | Yêu cầu | Sản phẩm để đối chiếu |
 |---|---|---|
-| Giai đoạn 2 | Hoàn thành Chương 1–4. | [Bản sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) có phần phân tích dữ liệu, UML, hai ERD và từ điển 15 bảng ở Chương 3–4. |
+| Giai đoạn 2 | Hoàn thành Chương 1–4. | [Bản sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) có phần phân tích dữ liệu, UML, hai ERD và [sơ đồ từ pgAdmin](data/processed/figures/postgresql_database_diagram.png) ở Hình 4.17. Phụ lục A–C gồm từ điển 15 bảng, ràng buộc, chỉ mục và SQL. |
 | Giai đoạn 3 | Hoàn thành và nộp kết quả, đánh giá ngày **31/12/2026**. | [Thực nghiệm](artifacts/experiments/20261109-224136/test_results.csv) và [kiểm thử](backend/tests/) ở Chương 5. |
 | Nộp báo cáo | **04/01/2027** | [Báo cáo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
 | Chấm và chỉnh sửa | **04/01/2027 đến 11/01/2027** | [Slide](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) và [ghi chú thuyết trình](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md) |
@@ -47,6 +47,6 @@ Giữ mã theo sổ lớp để tra cứu. Hạn nộp và tuần chấm áp d�
 ## Cách đối chiếu
 
 - [Số liệu tham chiếu](artifacts/experiments/20261109-224136/run_info.json) của lần chạy `20261128-225013` dùng cho Bảng 5.1–5.3.
-- [Bộ kiểm thử](backend/tests/) đạt 26/26 ca trên PostgreSQL 17.11 ngày 16/12/2026 (Bảng 5.5). Bộ kiểm thử sao lưu trên giao diện đạt 5/5 ca JavaScript, tính riêng với pytest.
+- [Bộ kiểm thử](backend/tests/) đạt 26/26 ca trên PostgreSQL 17.11 ngày 17/12/2026 (Bảng 5.5 và Phụ lục E). Bộ kiểm thử sao lưu trên giao diện đạt 5/5 ca JavaScript, tính riêng với pytest.
 - [Mô hình gốc](artifacts/models/model_manifest.json) và các lần huấn luyện lại được lưu riêng.
 - [Notebook và kiểm thử](README.md) hướng dẫn cách chạy lại và so sánh kết quả.

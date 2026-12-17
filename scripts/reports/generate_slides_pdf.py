@@ -115,7 +115,7 @@ class Slides:
         self.text(550, 229, "FastAPI kiểm tra điểm rồi dùng SQLAlchemy để lưu điểm vào bảng ratings của PostgreSQL 17.11.", 16, INK, width=360)
         self.text(550, 336, "2. Lấy gợi ý", 18, TEAL, True)
         self.text(550, 365, "Khi thành viên mở trang gợi ý, bộ điều phối chọn thuật toán theo hồ sơ mới và loại các phim đã chấm.", 16, INK, width=360)
-        self.credit("Hình 4.14 trong báo cáo, sơ đồ thành phần của MovieRec. Hình 4.9 mô tả trình tự hai yêu cầu.")
+        self.credit("Hình 4.5 trong báo cáo, sơ đồ thành phần của MovieRec. Hình 4.10 mô tả trình tự hai yêu cầu.")
         self.slide("Dữ liệu MovieLens và cách chia tập",
                    "610 người chấm 9.724 trong số 9.742 phim. Tôi giữ 18 phim chưa có điểm trong danh mục tra cứu.")
         self.text(50, 205, "100.836 lượt chấm theo thứ tự thời gian của từng người", 18, INK, True)
@@ -161,7 +161,7 @@ class Slides:
         self.text(520, 172, "Dữ liệu nguồn, huấn luyện và kết quả", 16, TEAL, True)
         self.image("erd_database_diagram", 50, 182, 418, 282)
         self.image("erd_training_diagram", 492, 182, 418, 282)
-        self.credit("Hình 4.19 và Hình 4.20 trong báo cáo. Bảng 4.3 đến Bảng 4.18 mô tả các khóa và từng cột")
+        self.credit("Hình 4.15–4.16 là hai ERD. Hình 4.17 là sơ đồ từ pgAdmin. Phụ lục A–B liệt kê các cột và khóa.")
         self.slide("Khi nào website thay đổi gợi ý?",
                    "Chế độ tự động xét lịch sử chấm điểm và phiên bản mô hình đang phục vụ.")
         self.image("cold_start_flow", 50, 165, 393, 300)
@@ -173,9 +173,9 @@ class Slides:
             y = 185 + i * 99
             self.text(470, y, label, 16, TEAL, True, 439)
             self.text(470, y+23, detail, 14, INK, False, 439)
-        self.credit("Hình 4.6 trong báo cáo, sơ đồ hoạt động chọn phương pháp gợi ý")
+        self.credit("Hình 4.2 trong báo cáo, sơ đồ hoạt động chọn phương pháp gợi ý")
         self.slide("Kết quả kiểm thử website",
-                   f"Ngày 16/12/2026, MovieRec đạt {postgres_score()} ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript.")
+                   f"Ngày 17/12/2026, MovieRec đạt {postgres_score()} ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript.")
         self.rows([
             ("Chức năng và mô hình", "Bộ pytest gồm 16 ca API, 5 ca thuật toán, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu."),
             ("Đối chiếu dữ liệu", "Cả 142.519 dòng khớp sau khi chuyển và phục hồi, gồm 100.836 lượt chấm MovieLens và 38 lượt trên web."),

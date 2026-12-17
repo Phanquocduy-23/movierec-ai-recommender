@@ -176,14 +176,14 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
+Bảng 5.5 ngày 17/12/2026 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
 
 Ngoài Bảng 5.5, [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.test.js) kiểm tra xuất đủ các trang, nhập tệp cũ, ghi chú, dữ liệu lỗi và giới hạn 12 phim gần đây. Chạy bằng `npm --prefix frontend test`.
 
 Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 26 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
 
-Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn đầu. Bản 6 chương cập nhật mục tiêu, lịch nộp, bố cục, thiết kế UML và bổ sung mục 2.2.4. Lệnh `python scripts/reports/generate_qd309_reports.py` đối chiếu các phần chung, kiểm tra các mục đã sửa, mục lục, số lượt đánh giá, Bảng 3.2, Bảng 4.3–4.18 và Bảng 5.1–5.3 trước khi xuất hai bản Word vào `exports/`.
+Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn đầu. Bản 6 chương cập nhật mục tiêu, lịch nộp, bố cục, thiết kế UML và bổ sung mục 2.2.4. Lệnh `python scripts/reports/generate_qd309_reports.py` đối chiếu các phần chung, kiểm tra các mục đã sửa, mục lục, số lượt đánh giá, Bảng 3.2, năm bảng tiêu biểu 4.5–4.9, từ điển 15 bảng ở Phụ lục A, danh sách bảng trong SQL ở Phụ lục C và Bảng 5.1–5.3 trước khi xuất hai bản Word vào `exports/`.
 
-Khi thay hình trong bản 6 chương, chạy `python scripts/reports/system_figures.py` để trích Hình 2.1–2.2 và 4.1–4.20 vào `data/processed/figures/` rồi chạy lại bước kiểm tra. Lệnh trích hình giữ nguyên file Word. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
+Khi thay hình trong bản 6 chương, chạy `python scripts/reports/system_figures.py` để trích Hình 2.1–2.2, 4.1–4.17 và D.1–D.5 vào `data/processed/figures/` rồi chạy lại bước kiểm tra. Lệnh trích hình giữ nguyên file Word. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 
 Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/design/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)

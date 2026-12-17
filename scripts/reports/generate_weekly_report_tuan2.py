@@ -38,7 +38,7 @@ def build_weekly_report():
         ["G2.2", "05/12/2026", "Nhật ký làm sạch và ba tập dữ liệu theo thời gian."],
         ["G2.3", "10/12/2026", "Đặc trưng phim và mô hình cơ sở ở tuần 3."],
     ], [1.7, 3.0, 10.8])
-    line(doc, "Giai đoạn 2 yêu cầu hoàn thành Chương 1–4. Chương 4 trình bày UML, ERD và từ điển 15 bảng PostgreSQL 17.11. Khi huấn luyện, tôi dùng tiền tố ml: và web: để phân biệt người dùng MovieLens với tài khoản website.")
+    line(doc, "Giai đoạn 2 yêu cầu hoàn thành Chương 1–4. Chương 4 trình bày UML và ERD. Phụ lục A mô tả 15 bảng PostgreSQL 17.11. Khi huấn luyện, tôi dùng tiền tố ml: và web: để phân biệt người dùng MovieLens với tài khoản website.")
     line(doc, REPO, align=Align.LEFT, single=True)
     return finish(doc, 2)
 

@@ -8,25 +8,27 @@ FIGURES = {
     "2.1": "ch2_phan_loai_he_goi_y",
     "2.2": "ch2_nguyen_ly_knn_svd",
     "4.1": "use_case_diagram",
-    "4.2": "use_case_guest",
-    "4.3": "use_case_member",
-    "4.4": "use_case_admin",
-    "4.5": "use_case_recommendations",
-    "4.6": "cold_start_flow",
-    "4.7": "activity_rating",
-    "4.8": "communication_rating",
-    "4.9": "sequence_rating",
-    "4.10": "sequence_training",
-    "4.11": "state_training",
-    "4.12": "state_model_version",
-    "4.13": "deployment_diagram",
-    "4.14": "architecture_diagram",
-    "4.15": "class_sequence_diagram",
-    "4.16": "class_accounts_movies_ratings",
-    "4.17": "class_dataset_training",
-    "4.18": "conceptual_data_model",
-    "4.19": "erd_database_diagram",
-    "4.20": "erd_training_diagram",
+    "4.2": "cold_start_flow",
+    "4.3": "activity_rating",
+    "4.4": "three_tier_architecture",
+    "4.5": "architecture_diagram",
+    "4.6": "deployment_diagram",
+    "4.7": "class_sequence_diagram",
+    "4.8": "class_accounts_movies_ratings",
+    "4.9": "class_dataset_training",
+    "4.10": "sequence_rating",
+    "4.11": "sequence_training",
+    "4.12": "state_training",
+    "4.13": "state_model_version",
+    "4.14": "conceptual_data_model",
+    "4.15": "erd_database_diagram",
+    "4.16": "erd_training_diagram",
+    "4.17": "postgresql_database_diagram",
+    "D.1": "use_case_guest",
+    "D.2": "use_case_member",
+    "D.3": "use_case_admin",
+    "D.4": "use_case_recommendations",
+    "D.5": "communication_rating",
 }
 TARGET = ROOT / "data/processed/figures"
 
@@ -36,7 +38,7 @@ def diagram_images(doc):
     images = {}
     paragraphs = doc.paragraphs
     for paragraph, caption in zip(paragraphs, paragraphs[1:]):
-        if not caption.text.startswith(("Hình 2.", "Hình 4.")) or caption.style.name != "Tên hình":
+        if not caption.text.startswith(("Hình 2.", "Hình 4.", "Hình D.")) or caption.style.name != "Tên hình":
             continue
         number = caption.text.split()[1]
         links = paragraph._p.xpath(".//a:blip")
@@ -47,7 +49,7 @@ def diagram_images(doc):
             raise ValueError(f"Cần ảnh PNG cho Hình {number}.")
         images[number] = media.blob
     if list(images) != list(FIGURES):
-        raise ValueError("Thiếu hoặc sai thứ tự hình ở Chương 2 và 4.")
+        raise ValueError("Thiếu hoặc sai thứ tự hình ở Chương 2, Chương 4 và Phụ lục D.")
     return {TARGET / (FIGURES[num] + ".png"): png for num, png in images.items()}
 
 
