@@ -6,7 +6,7 @@
 
 Đề tài “Xây dựng website gợi ý phim cá nhân hóa ứng dụng trí tuệ nhân tạo sử dụng lọc cộng tác dựa trên đánh giá người dùng” so sánh bốn phương pháp trên MovieLens. Website cho phép tìm phim, chấm điểm, viết nhận xét và nhận danh sách gợi ý. Quản trị viên có thể huấn luyện lại, đổi phiên bản và xem kết quả thực nghiệm.
 
-[Báo cáo 6 chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) · [Chương 1–2](docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx) · [Slide thuyết trình](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) · [Sản phẩm từng tuần](PROGRESS.md)
+Báo cáo 6 chương ([Word](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) · [PDF](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf)) · [Chương 1–2](docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx) · [Slide thuyết trình](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) · [Sản phẩm từng tuần](PROGRESS.md)
 
 ## Tìm tài liệu và mã nguồn
 
@@ -176,9 +176,11 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ngày 17/12/2026 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
+Bảng 5.5 ngày 24/12/2026 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
 
-Ngoài Bảng 5.5, [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.test.js) kiểm tra xuất đủ các trang, nhập tệp cũ, ghi chú, dữ liệu lỗi và giới hạn 12 phim gần đây. Chạy bằng `npm --prefix frontend test`.
+Bảng 5.6–5.10 mô tả từng ca TC01–TC26 theo thứ tự ở Phụ lục E. Bảng 5.11 trình bày [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.test.js) kiểm tra xuất đủ các trang, nhập tệp cũ, ghi chú, dữ liệu lỗi và giới hạn 12 phim gần đây. Chạy bằng `npm --prefix frontend test`.
+
+Để tính lại Bảng 5.12–5.15, chạy `python scripts/reports/prediction_errors.py` từ thư mục gốc. Chương trình kiểm tra mã băm của ba tập dữ liệu, huấn luyện lại bốn phương pháp theo cấu hình `20261128-225013` và đối chiếu RMSE, MAE cùng kết quả xếp hạng của SVD với số liệu đã công bố. Kết quả JSON gồm phân bố sai số trên 13.875 cặp đủ điều kiện, thống kê theo điểm thật và số lượt chấm của phim, cùng ba trường hợp minh họa. Lệnh này không ghi đè mô hình hay kết quả đã lưu.
 
 Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 26 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
 
