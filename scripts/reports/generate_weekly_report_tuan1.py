@@ -16,7 +16,7 @@ def build_tuan1_report():
     heading(doc, "1.2 Mục tiêu và cách đánh giá")
     line(doc, "Tôi dùng RMSE và MAE để đo chênh lệch giữa điểm dự đoán và điểm thực tế. Với danh sách 10 phim đầu, tôi dùng Precision@10, Recall@10 và độ phủ danh mục. Phim phù hợp là phim người dùng chấm từ 4,0 sao trở lên trong tập kiểm tra.")
     heading(doc, "1.3 Phạm vi website")
-    line(doc, "Khách tra cứu phim và xem gợi ý phổ biến. Thành viên chấm điểm, viết bình luận, lưu phim muốn xem và nhận gợi ý theo hồ sơ. Quản trị viên quản lý danh mục, nhập dữ liệu và theo dõi quá trình huấn luyện.")
+    line(doc, "Khách tra cứu phim và xem gợi ý phổ biến. Thành viên chấm điểm, viết bình luận, lưu phim muốn xem và nhận gợi ý theo hồ sơ. Quản trị viên quản lý danh mục, nhập dữ liệu và theo dõi huấn luyện. Bản cập nhật ngày 24/12/2026 bổ sung Top 3 phim theo thể loại và tỷ lệ dự phòng AI trên trang Thống kê.")
     heading(doc, "2. Cơ sở lý luận và các phương pháp so sánh", new_page=True)
     line(doc, "Sarwar và cộng sự (2001) dự đoán sở thích từ những phim tương tự. Koren, Bell và Volinsky (2009) biểu diễn người dùng và phim bằng vectơ nhân tố ẩn. Hai hướng này khai thác cùng một lịch sử đánh giá nhưng tính điểm theo hai cách khác nhau.")
     heading(doc, "2.1 Xếp hạng theo độ phổ biến")
