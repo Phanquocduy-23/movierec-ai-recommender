@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if not exist ".demo" goto normal
+call scripts\demo_windows.bat start
+if errorlevel 1 goto error
+:normal
 set "PY=python"
 set "PYOPT="
 if exist ".venv\Scripts\python.exe" (

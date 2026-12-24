@@ -4,19 +4,21 @@
 
 ---
 
-## Phần 1: Kịch bản Demo Bảo vệ (5 – 7 phút)
+## Phần 1. Trình diễn khi bảo vệ (5–7 phút)
+
+Để quay video G4.3, dùng [bộ cài trên bản giải nén mới](g43/HUONG_DAN_CAI_DAT.md) và [kịch bản có lời thoại từng cảnh](g43/KICH_BAN_QUAY_DEMO.md). Phần dưới gợi ý thêm các thao tác khi thầy đặt câu hỏi.
 
 > **Chuẩn bị trước giờ lên bảng 10 phút:**
 > 1. Mở `run_web.bat` trên máy đã cấu hình PostgreSQL. Kiểm tra dữ liệu MovieLens, mô hình đang phục vụ, ba tài khoản người dùng mẫu và tài khoản quản trị. Lần đầu cài đặt, làm theo [README](../../README.md).
-> 2. Mở sẵn 2 tab trình duyệt: `http://localhost:5173` (Giao diện Web) và `http://localhost:8000/docs` (Swagger API).
+> 2. Mở sẵn 2 tab trình duyệt: `http://127.0.0.1:5173` (Giao diện Web) và `http://127.0.0.1:8000/docs` (Swagger API).
 
 ### Phút 1: Giới thiệu & Trạng thái Cold-start (Khách / Tài khoản mới)
 1. Mở trang chủ khi chưa đăng nhập hoặc dùng `demo_new` / `Demo@123` nếu tài khoản này vẫn chưa chấm phim nào.
-2. Mở [Gợi ý phim](http://localhost:5173/recommendations) và chọn **Tự động điều phối**. Khi chưa có điểm, hệ thống hiển thị nhãn **Dự phòng** và xếp hạng phim theo điểm phổ biến có trọng số.
+2. Mở [Gợi ý phim](http://127.0.0.1:5173/recommendations) và chọn **Tự động điều phối**. Khi chưa có điểm, hệ thống hiển thị nhãn **Popularity WR** và xếp hạng phim theo điểm phổ biến có trọng số.
 
 ### Phút 2–3: Chấm điểm thực tế & Cá nhân hóa tức thời bằng Item-based KNN
 1. Đăng nhập bằng tài khoản chưa có điểm. Vào **Khám phá** (`/movies`), chọn 3–4 phim, chấm từ 4,5 đến 5 sao và lưu một phim vào danh sách muốn xem.
-2. Quay lại trang **Gợi ý cho bạn (`/recommendations`)**:
+2. Quay lại trang **Gợi ý AI (`/recommendations`)**:
    - Khi có mô hình đang hoạt động, kiểm tra chế độ tự động đã chuyển sang **Item-based KNN** sau lần chấm đầu tiên.
    - Đọc ký hiệu của phương pháp, điểm và lời giải thích trên thẻ phim. KNN có thể nêu tên phim tương tự mà người dùng đã chấm từ 3,5 sao. Nhãn WR cho biết phim được xếp theo độ phổ biến, kể cả phim bổ sung khi thiếu láng giềng.
    - Có 4 lựa chọn gồm **Tự động điều phối**, **Phân rã ma trận SVD**, **Item-based KNN** và **Độ phổ biến**. Bật **Đối sánh 3 mô hình** để so sánh ba danh sách Top-10. Kiểm tra phương pháp thực tế vì tài khoản mới chưa có trong SVD.
@@ -25,15 +27,15 @@
 1. Đăng xuất và đăng nhập lần lượt:
    - `demo_action` (`Demo@123` — thích *Action/Sci-Fi*, ghét *Romance*).
    - `demo_romance` (`Demo@123` — thích *Romance/Drama*, ghét *Horror*).
-2. Mở trang Gợi ý cho bạn. So sánh thứ tự phim, những phim chung và những phim riêng của từng tài khoản. Kiểm tra các phim đã chấm đều được loại khỏi danh sách.
+2. Mở trang Gợi ý AI. So sánh thứ tự phim, những phim chung và những phim riêng của từng tài khoản. Kiểm tra các phim đã chấm đều được loại khỏi danh sách.
 
 ### Phút 5–6: Quản trị hệ thống, Huấn luyện nền & Kết quả thực nghiệm
 1. Đăng nhập tài khoản Quản trị (`admin` / `Admin@123`), vào mục **Quản trị (`/admin`)**:
    - **Thống kê:** Xem tổng số phim, số đánh giá MovieLens vs Web, biểu đồ phân bố điểm, biểu đồ thể loại, thống kê số lượt gọi từng nhánh AI và bấm **Xuất báo cáo phim (CSV)**.
    - **Người dùng (Form Chính – Chi tiết):** Bấm vào một người dùng ở bảng bên trái để xem ngay lịch sử đánh giá chi tiết ở khung bên phải.
-   - **Huấn luyện & Mô hình (`/admin/models`):** Bấm chạy thử job huấn luyện hoặc bấm **Phát hành / Rollback** giữa các phiên bản mô hình.
+   - **Huấn luyện & Mô hình (`/admin/models`):** Chỉ phiên bản đang hoạt động. Nếu thầy yêu cầu chạy huấn luyện hoặc chuyển phiên bản, thực hiện sau khi đã so sánh hai hồ sơ SVD.
    - Mở `/admin/experiments`, chọn lần chạy `20261128-225013` và đối chiếu với Bảng 5.1–5.3. Biased SVD có RMSE thấp nhất (0,8721). User-KNN dẫn đầu về Precision@10 (5,52%) và Recall@10 (6,89%). Item-KNN đạt độ phủ cao nhất (21,77%).
-   - Sau khi chuyển dữ liệu và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
+   - Phép thử chuyển dữ liệu và khôi phục bản sao lưu trong báo cáo đối chiếu thành công 142.519 dòng trên 15 bảng. Bản demo G4.3 có dữ liệu mẫu riêng.
 
 ### Phút 7. Giải thích một dự đoán và minh họa kết quả kiểm thử
 

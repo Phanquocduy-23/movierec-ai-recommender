@@ -14,11 +14,24 @@ Báo cáo 6 chương ([Word](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) �
 - [Giao diện React](frontend/src/) và [API FastAPI](backend/app/) dùng các mô hình do [thư viện gợi ý](recsys/) triển khai. [Quy trình thực nghiệm](ml/) và [notebook](notebooks/) dùng cùng thư viện.
 - [Dữ liệu](data/) và [kết quả tham chiếu](artifacts/) phục vụ kiểm tra Chương 5. Bản chạy web lưu riêng trong `artifacts/models/v*/`. Khi chuyển sang máy khác, chạy bước khởi tạo để đăng ký đường dẫn mô hình trên máy mới.
 
+## Bản demo G4.3 trên Windows
+
+[Tải mã nguồn ZIP](https://github.com/Phanquocduy-23/movierec-ai-recommender/archive/refs/heads/main.zip) · [Hướng dẫn cài đặt](docs/defense/g43/HUONG_DAN_CAI_DAT.md) ([PDF](docs/defense/g43/HUONG_DAN_CAI_DAT.pdf)) · [Kịch bản quay 7 phút](docs/defense/g43/KICH_BAN_QUAY_DEMO.md) ([PDF](docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf))
+
+Dùng Windows x64, Python 3.14 x64 có lệnh `py`, Node.js 20 trở lên kèm npm, PostgreSQL 17 (đã thử với 17.11) và Internet khi cài lần đầu. Nếu máy đã cấu hình MovieRec, bạn vẫn mở `run_web.bat` như trước. Dùng bản giải nén riêng để quay với hồ sơ mẫu.
+
+1. Giải nén vào thư mục trống. Đóng phiên web cũ trên cổng 8000 và 5173. Mở [CAI_DAT_DEMO.bat](CAI_DAT_DEMO.bat) một lần bằng tài khoản Windows thông thường.
+2. Mở [KIEM_TRA_DEMO.bat](KIEM_TRA_DEMO.bat). Bản mới có 15 bảng, 9.742 phim, 100.836 đánh giá MovieLens, 38 lượt chấm mẫu trên web, 4 tài khoản và 1 mô hình đang hoạt động.
+3. Mở [run_web.bat](run_web.bat), vào [MovieRec](http://127.0.0.1:5173) và chọn tài khoản mẫu trên trang đăng nhập. Những lần sau chỉ cần bước này.
+4. Khi quay xong, nhấn `Ctrl+C` ở cả hai cửa sổ web rồi chạy [DUNG_CSDL_DEMO.bat](DUNG_CSDL_DEMO.bat). Lần mở sau vẫn giữ dữ liệu của bản demo.
+
+Bộ cài tạo cụm PostgreSQL riêng trong `.demo/` trên `127.0.0.1`, ưu tiên cổng 55433, và sinh khóa trong `backend/.env`. Giữ nguyên đường dẫn sau khi cài. Chỉ chia sẻ ZIP gốc. Không chạy thêm các bước cài thủ công hoặc Docker bên dưới trong cùng bản demo.
+
 ## Chạy trên Windows với PostgreSQL
 
 Khi đã cấu hình xong, nhấp đúp `run_web.bat` để mở [MovieRec](http://127.0.0.1:5173). Trình khởi động kiểm tra PostgreSQL trước khi bật FastAPI và Vite. Có thể xem [trạng thái CSDL](http://127.0.0.1:8000/api/health) và [tài liệu API](http://127.0.0.1:8000/docs). Không cần nhập lại dữ liệu mỗi lần mở web.
 
-### Cài lần đầu
+### Cài thủ công lần đầu
 
 Dùng Python 3.14, Node.js 20 trở lên và PostgreSQL (bản 17.11 trong báo cáo). Chạy PowerShell tại thư mục gốc của dự án.
 

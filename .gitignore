@@ -38,3 +38,6 @@ artifacts/models/v*/
 artifacts/notebooks/
 
 /exports/
+
+# Cụm PostgreSQL và cấu hình của bản demo Windows G4.3
+/.demo/
