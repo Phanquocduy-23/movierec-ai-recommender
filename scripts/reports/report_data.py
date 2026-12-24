@@ -1,6 +1,8 @@
 """Số liệu dùng chung cho Chương 5, báo cáo tuần và slide."""
 import csv
 import json
+import re
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +42,58 @@ def postgres_table(doc=None):
 
 def postgres_score(doc=None):
     return postgres_table(doc).rows[-1].cells[-1].text.strip()
+
+
+@lru_cache(maxsize=1)
+def chapter5():
+    """Đọc đúng bảng sau chú thích trong báo cáo, bỏ qua mục lục và danh sách bảng."""
+    from docx import Document
+    from docx.table import Table
+
+    doc = Document(FULL)
+    tables = {}
+    dates = set()
+    for p in doc.paragraphs:
+        if p.style.name != "Tên bảng":
+            continue
+        match = re.match(r"Bảng 5\.(\d+) ", p.text)
+        if not match or not 5 <= int(match[1]) <= 15:
+            continue
+        number = int(match[1])
+        element = p._p.getnext()
+        if number in tables or element is None or not element.tag.endswith("}tbl"):
+            raise ValueError(f"Kiểm tra vị trí Bảng 5.{number}.")
+        tables[number] = [[c.text.strip() for c in r.cells] for r in Table(element, doc).rows]
+        if number <= 11:
+            source = element.getnext()
+            credit = "".join(source.xpath(".//w:t/text()")) if source is not None else ""
+            date = re.search(r"\d{2}/\d{2}/\d{4}", credit)
+            if not date:
+                raise ValueError(f"Thiếu ngày kiểm thử dưới Bảng 5.{number}.")
+            dates.add(date[0])
+    if set(tables) != set(range(5, 16)) or len(dates) != 1:
+        raise ValueError("Thiếu bảng hoặc ngày kiểm thử ở Bảng 5.5–5.11 không thống nhất.")
+    cases = [row for n in range(6, 12) for row in tables[n][1:]]
+    python_total = int(postgres_score(doc).split("/")[1])
+    js_total = len(tables[11]) - 1
+    expected = [f"TC{i:02}" for i in range(1, python_total + 1)]
+    expected.extend(f"JS{i:02}" for i in range(1, js_total + 1))
+    if [r[0] for r in cases] != expected or any(r[-1] != "Đạt" for r in cases):
+        raise ValueError("Cần đối chiếu lại mã ca và kết quả trong Bảng 5.6–5.11.")
+    eligible = TEST["svd"]["n_pairs_eligible"]
+    for n, col in ((12, 2), (13, 1), (14, 1)):
+        counts = [[int(v.replace(".", "")) for v in row[col:col + (3 if n == 12 else 1)]]
+                  for row in tables[n][1:]]
+        totals = [sum(r) for r in counts] if n == 12 else [sum(r[0] for r in counts)]
+        if not totals or any(total != eligible for total in totals):
+            raise ValueError(f"Bảng 5.{n} không khớp số cặp tính sai số trong Bảng 5.1.")
+    return tables, dates.pop()
+
+
+def js_score():
+    tables, _ = chapter5()
+    total = len(tables[11]) - 1
+    return f"{total}/{total}"
 
 
 def by_method(key):

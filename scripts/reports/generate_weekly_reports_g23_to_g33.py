@@ -1,5 +1,5 @@
 """Báo cáo tuần 3–6, lấy kết quả từ cùng lần chạy với Chương 5."""
-from report_data import baseline_rows, postgres_table, test_rows, tuning_rows
+from report_data import baseline_rows, chapter5, js_score, test_rows, tuning_rows
 from weekly_format import figure, finish, heading, line, start, table
 
 
@@ -38,6 +38,17 @@ def training(doc):
     line(doc, "Tôi đánh giá 10 vị trí đầu cho 582 người có ít nhất một phim đạt từ 4,0 sao trong tập kiểm tra. User-KNN đạt Precision@10 và Recall@10 cao nhất. Item-KNN có độ phủ lớn nhất, đạt 21,77% trên 8.604 phim.")
     heading(doc, "3. Kiểm tra cấu hình")
     line(doc, "Notebook 02 lưu bốn mô hình cùng tham số đã chọn. Ở G3.2, tôi dùng kiểm định chéo để xem sai số thay đổi thế nào khi chia lại dữ liệu.")
+    tables, updated = chapter5()
+    heading(doc, "4. Phân bố sai số của bốn phương pháp", new_page=True)
+    line(doc, f"Ngày {updated}, tôi đối chiếu lại kết quả của tuần 4 với Bảng 5.12 trong báo cáo sáu chương. Tôi giữ nguyên ba tập dữ liệu và các tham số của lần chạy 20261128-225013. RMSE và MAE tính lại cho cả bốn phương pháp đều khớp Bảng 4.1 đến bốn chữ số thập phân.")
+    line(doc, "Tôi lấy điểm dự đoán trừ điểm người dùng đã chấm. Độ lệch trung bình dương cho biết mô hình dự đoán cao hơn thực tế khi xét trên toàn tập. Để đếm số lượt sai ở từng mức, tôi dùng giá trị tuyệt đối của chênh lệch này.")
+    table(doc, "Bảng 4.2 Số lượt theo mức sai số trên 13.875 cặp người dùng và phim",
+          tables[12][0], tables[12][1:], [3.2, 2.4, 2.4, 2.9, 2.3, 2.3], range(1, 6),
+          "Nguồn: Bảng 5.12 trong báo cáo sáu chương, dữ liệu MovieLens Latest Small.")
+    line(doc, "Ba cột từ “Tối đa 0,5 sao” đến “Trên 1 sao” cộng lại bằng 13.875 lượt ở mỗi dòng. Cột cuối cho biết trong nhóm sai trên 1 sao có bao nhiêu lượt sai trên 2 sao.")
+    heading(doc, "5. Mức cải thiện so với phương pháp phổ biến")
+    line(doc, "Biased SVD dự đoán lệch không quá 1 sao ở 10.799 lượt, chiếm 77,83%. So với cách tính theo trọng số Bayes, số lượt sai trên 1 sao giảm từ 3.867 xuống 3.076, tức giảm 791 lượt. Số lượt sai trên 2 sao giảm từ 694 xuống 438.")
+    line(doc, "Độ lệch trung bình của SVD chỉ là −0,0001 sao, trong khi MAE là 0,6710 sao. Khi lấy trung bình có dấu, các dự đoán quá cao và quá thấp có thể bù trừ cho nhau. Vì vậy, tôi phân tích riêng các nhóm điểm thực tế trong báo cáo tuần 5.")
 
 
 def tuning(doc):
@@ -51,6 +62,20 @@ def tuning(doc):
           "Nguồn: Bảng 5.2 và Bảng 5.3 trong báo cáo sáu chương.")
     line(doc, "Hai cột đầu sau tên mô hình ghi RMSE trên tập kiểm tra. Tôi chia 85.725 lượt chấm của hai tập đầu thành ba phần để kiểm định chéo. Cột cuối ghi trung bình và độ lệch chuẩn qua ba lượt kiểm định.")
     line(doc, "Item-KNN giảm RMSE nhiều nhất theo tỷ lệ, đạt 6,08%. Với Biased SVD, RMSE giảm 0,23% nhưng chênh lệch giữa sai số kiểm tra và huấn luyện giảm từ 0,3992 xuống 0,1729, tương ứng 56,7%.")
+    tables, _ = chapter5()
+    heading(doc, "3. Phân tích sai số của Biased SVD theo điểm thực tế", new_page=True)
+    line(doc, "Tôi chia 13.875 lượt kiểm tra đủ điều kiện thành ba nhóm theo điểm người xem đã chấm. Cột cuối của Bảng 5.2 tính tỷ lệ sai trên 1 sao trong từng nhóm.")
+    table(doc, "Bảng 5.2 Sai số của Biased SVD theo điểm người xem đã chấm",
+          tables[13][0], tables[13][1:], [2.4, 1.7, 2.35, 1.95, 1.95, 3.25, 1.9], range(1, 7),
+          "Nguồn: Bảng 5.13 trong báo cáo sáu chương, tập kiểm tra MovieLens.")
+    line(doc, "Ở nhóm 0,5–2,0 sao, SVD dự đoán cao hơn điểm thật trung bình 1,3901 sao. Nhóm này chiếm 13,89% số lượt kiểm tra đủ điều kiện nhưng có tới 374 trong 438 lượt sai trên 2 sao (85,39%). Ở nhóm 4,0–5,0 sao, SVD dự đoán thấp hơn trung bình 0,5979 sao.")
+    line(doc, "Theo Bảng 5.14 của báo cáo sáu chương, MAE không giảm đều theo số lượt chấm của phim trong hai tập đầu. MAE lần lượt là 0,6841 sao ở nhóm 1–9 lượt, 0,6626 sao ở nhóm 10–49 lượt và 0,6699 sao ở nhóm từ 50 lượt trở lên.")
+    heading(doc, "4. Vì sao dự đoán đúng điểm vẫn có thể bỏ sót phim?")
+    table(doc, "Bảng 5.3 Ba dự đoán của SVD và thứ hạng sau khi loại phim đã chấm",
+          tables[15][0], tables[15][1:], [2.2, 5.0, 2.1, 2.25, 2.25, 1.7], (0, 2, 3, 4, 5),
+          "Nguồn: Bảng 5.15 trong báo cáo sáu chương, lần chạy 20261128-225013.")
+    line(doc, "Với người dùng 43, SVD dự đoán đúng 5,0 sao cho Bonnie and Clyde. Sau khi giới hạn điểm tối đa ở 5,0, có 333 phim bằng điểm. Thuật toán giữ thứ tự ban đầu giữa các phim này nên phim đứng thứ 43, ngoài 10 vị trí đầu.")
+    line(doc, "Trong 2.897 lượt đạt từ 4 sao mà SVD dự đoán lệch tối đa 0,5 sao, có 2.793 lượt nằm ngoài 10 vị trí đầu. Tôi dự kiến so sánh Recall@10 trước và sau khi dùng điểm gốc để phân hạng các phim bằng điểm.")
 
 
 def integration(doc):
@@ -66,20 +91,29 @@ def integration(doc):
               ["Đã huấn luyện lại", "Biased SVD", "Phiên bản đang chạy đã học hồ sơ."],
               ["Sửa một điểm", "Item-KNN", "Hồ sơ thay đổi sau lần huấn luyện."],
           ], [4.3, 3.0, 8.2], credit="Nguồn: Hình 4.2 và Hình 4.10 trong báo cáo sáu chương.")
-    line(doc, "Nếu chưa có mô hình hoạt động, website trả phim phổ biến. Khi có đủ dữ liệu, Item-KNN nêu tối đa hai phim tương tự mà thành viên đã chấm từ 3,5 sao. Phim bổ sung theo độ phổ biến có lời giải thích riêng.")
-    heading(doc, "3. Kết quả kiểm thử ngày 17/12/2026")
-    results = postgres_table().rows
-    line(doc, f"MovieRec đạt {results[-1].cells[-1].text} ca pytest trên PostgreSQL 17.11 (Bảng 5.5). Bộ kiểm thử sao lưu và khôi phục trên giao diện đạt 5/5 ca JavaScript, tính riêng với pytest.")
+    tables, updated = chapter5()
+    results = tables[5]
+    heading(doc, "3. Kiểm thử các chức năng đã tích hợp", new_page=True)
+    line(doc, f"Ngày {updated}, tôi chạy lại bộ kiểm thử để chuẩn bị cho tuần 6. MovieRec đạt {results[-1][-1]} ca pytest trên PostgreSQL 17.11 và {js_score()} ca JavaScript về sao lưu và khôi phục hồ sơ. Bảng 6.2 chỉ tổng hợp các ca pytest.")
     table(doc, "Bảng 6.2 Kết quả kiểm thử tự động theo nhóm",
-          [cell.text for cell in results[0].cells],
-          [[cell.text for cell in row.cells] for row in results[1:]],
+          results[0], results[1:],
           [3.5, 9.6, 2.4], (2,), "Nguồn: Bảng 5.5 trong báo cáo sáu chương.")
-    line(doc, "Trang quản trị trình bày ba bảng kết quả và bốn biểu đồ. Tôi đối chiếu số liệu với lần chạy đầy đủ 20261128-225013 trong Chương 5.")
+    line(doc, "Các mã TC01–TC16 kiểm tra API, TC17 kiểm tra chuyển dữ liệu, TC18–TC22 kiểm tra thuật toán và TC23–TC26 kiểm tra cấu hình, báo cáo. Nhóm JS01–JS05 chạy riêng bằng Node.js. Phụ lục E của báo cáo sáu chương liệt kê các ca theo thứ tự chạy.")
+    line(doc, "TC09 kiểm tra trường hợp chưa có mô hình hoạt động. Tài khoản mới nhận 10 phim phổ biến. Khi có đủ dữ liệu, Item-KNN có thể nêu hai phim tương tự mà thành viên đã chấm từ 3,5 sao. TC16 kiểm tra việc ẩn phim và ghi đúng nguồn của các gợi ý bổ sung.")
+    heading(doc, "4. Đối chiếu dữ liệu và kết quả trên website")
+    line(doc, "Tôi đối chiếu ba bảng kết quả và bốn biểu đồ trên trang quản trị với lần chạy 20261128-225013. Phần phân tích lỗi ở mục 5.4 của báo cáo sáu chương dùng 13.875 lượt chấm MovieLens đủ điều kiện. Các điểm nhập trực tiếp trên website chỉ phục vụ thử nghiệm tích hợp.")
     line(doc, "Sau khi chuyển dữ liệu và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn. Trong đó có 100.836 lượt chấm MovieLens và 38 lượt trên web, gồm 20 lượt kèm bình luận.")
     line(doc, "Trên Chrome, tôi nhập và xuất lại 201 đánh giá, 101 phim muốn xem và một phim vừa xem. Hệ thống báo một mã phim không tồn tại, bỏ qua một mục trùng và một mục sai.")
-    heading(doc, "4. Kế hoạch nộp và chỉnh sửa")
+    heading(doc, "5. Các ca kiểm thử tiêu biểu", new_page=True)
+    line(doc, "Bảng 6.3 minh họa cách kiểm tra việc sửa điểm, chọn mô hình, tính sai số và khôi phục hồ sơ. Mã từng ca trùng với mã trong Chương 5.")
+    cases = {row[0]: row for n in range(6, 12) for row in tables[n][1:]}
+    table(doc, "Bảng 6.3 Dữ liệu thử và kết quả đối chiếu trên MovieRec",
+          tables[7][0], [cases[k] for k in ("TC07", "TC10", "TC18", "JS01")],
+          [1.54, 4.36, 3.65, 4.45, 1.5], credit="Nguồn: Bảng 5.7, 5.9 và 5.11 trong báo cáo sáu chương.")
+    line(doc, "JS01 dùng 401 đánh giá để kiểm tra việc đọc sang trang thứ ba. Lần thử trực tiếp trên Chrome dùng 201 đánh giá. Hai lần thử có mục đích khác nhau và tôi thống kê riêng kết quả.")
+    heading(doc, "6. Kế hoạch nộp và chỉnh sửa")
     line(doc, "Giai đoạn 2 yêu cầu hoàn thành Chương 1–4. Hạn hoàn thành giai đoạn 3 và nộp phần kết quả, đánh giá ở Chương 5 là ngày 31/12/2026.")
-    line(doc, "Theo lịch điều chỉnh, hạn nộp báo cáo là ngày 04/01/2027. Thời gian chấm và chỉnh sửa từ ngày 04/01/2027 đến ngày 11/01/2027. Trước khi nộp, tôi sẽ rà lại sổ tiến độ của lớp từ giai đoạn 1.")
+    line(doc, "Hạn nộp báo cáo là ngày 04/01/2027. Thời gian chấm và chỉnh sửa từ ngày 04/01/2027 đến ngày 11/01/2027.")
 
 
 def build(week):

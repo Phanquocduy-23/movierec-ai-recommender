@@ -34,7 +34,7 @@ Giữ mã theo sổ lớp để tra cứu. Hạn nộp và tuần chấm áp d�
 | Mã | Sản phẩm hoặc công việc |
 |---|---|
 | G4.1 | [Đánh giá trên tập kiểm tra](artifacts/experiments/20261109-224136/test_results.csv) |
-| G4.2 | [Kiểm thử và phân tích lỗi](backend/tests/) |
+| G4.2 | [Kiểm thử Python](backend/tests/), [kiểm thử JavaScript](frontend/tests/profileBackup.test.js) và [phân tích sai số dự đoán](scripts/reports/prediction_errors.py) |
 | G4.3 | [Hướng dẫn cài đặt, chuẩn bị video demo](README.md) |
 | G5.1 | [Bản thảo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
 | G5.2 | [Slide và chỉnh sửa theo góp ý](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) |
@@ -47,6 +47,7 @@ Giữ mã theo sổ lớp để tra cứu. Hạn nộp và tuần chấm áp d�
 ## Cách đối chiếu
 
 - [Số liệu tham chiếu](artifacts/experiments/20261109-224136/run_info.json) của lần chạy `20261128-225013` dùng cho Bảng 5.1–5.3.
-- [Bộ kiểm thử](backend/tests/) đạt 26/26 ca trên PostgreSQL 17.11 ngày 17/12/2026 (Bảng 5.5 và Phụ lục E). Bộ kiểm thử sao lưu trên giao diện đạt 5/5 ca JavaScript, tính riêng với pytest.
+- Ngày 24/12/2026, [bộ kiểm thử Python](backend/tests/) đạt 26/26 ca trên PostgreSQL 17.11 và [bộ kiểm thử sao lưu](frontend/tests/profileBackup.test.js) đạt 5/5 ca JavaScript. Bảng 5.5–5.11 và Phụ lục E ghi kết quả từng ca. Báo cáo tuần 6 nêu bốn ví dụ ở Bảng 6.3.
+- Báo cáo tuần 4 đối chiếu phân bố sai số trên 13.875 lượt đủ điều kiện. Tuần 5 phân tích các nhóm điểm và ví dụ xếp hạng ở Bảng 5.13–5.15 của báo cáo sáu chương. Xem [ghi chú slide 9, 10 và 13](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md).
 - [Mô hình gốc](artifacts/models/model_manifest.json) và các lần huấn luyện lại được lưu riêng.
 - [Notebook và kiểm thử](README.md) hướng dẫn cách chạy lại và so sánh kết quả.

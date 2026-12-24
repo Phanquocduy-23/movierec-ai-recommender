@@ -1,4 +1,4 @@
-"""12 trang thuyết trình và một trang phụ lục về tiến độ."""
+"""14 trang thuyết trình và một trang phụ lục về tiến độ."""
 from pathlib import Path
 
 from matplotlib import get_data_path
@@ -8,13 +8,13 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from report_data import DOCS, ROOT, RUN, postgres_score, test_rows, tuning_rows
+from report_data import DOCS, ROOT, RUN, chapter5, js_score, test_rows, tuning_rows
 
 OUT_PDF = DOCS / "Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf"
 INK, QUIET, PAPER = "#142A35", "#415A63", "#FAF9F4"
 TEAL, GOLD, LINE = "#00695F", "#F4B449", "#D4DCD8"
 W, H = 960, 540
-SLIDE_COUNT = 13
+SLIDE_COUNT = 15
 
 
 def register_fonts():
@@ -80,12 +80,19 @@ class Slides:
             self.text(335, y+33, body, 16, INK, False, 570)
 
     def table(self, header, rows, edges, note):
+        height = 220 / (1 + len(rows))
         for i, row in enumerate([header] + rows):
-            y = 180 + 44*i
-            self.box(50, y, 860, 44, INK if not i else ("#E7F0ED" if i % 2 == 0 else "#F2F3EF"))
+            y = 180 + height*i
+            self.box(50, y, 860, height, INK if not i else ("#E7F0ED" if i % 2 == 0 else "#F2F3EF"))
+            previous = 50
             for j, val in enumerate(row):
                 color = PAPER if not i else (TEAL if j == 0 else INK)
-                self.text(edges[j], y+28, val, 14 if not i else 16, color, not i or not j, right=j>0)
+                size, bold = 14 if not i else 16, not i or not j
+                width = pdfmetrics.stringWidth(val, "Bold" if bold else "Book", size)
+                if j and edges[j] - width < previous + 10:
+                    raise ValueError(f"Ô quá rộng ở trang {self.page}: {val}")
+                previous = edges[j] if j else edges[j] + width
+                self.text(edges[j], y+height/2+6, val, size, color, bold, right=j>0)
         self.text(50, 428, note, 15, QUIET)
 
     def build(self):
@@ -155,6 +162,23 @@ class Slides:
                    [66, 367, 514, 664, 894],
                    "Với Biased SVD, RMSE kiểm tra giảm 0,23%. Chênh lệch RMSE giữa tập kiểm tra và tập huấn luyện giảm từ 0,3992 xuống 0,1729.")
         self.credit("Bảng 5.2 và Bảng 5.3 trong báo cáo. Cột cuối ghi trung bình và độ lệch chuẩn của ba lượt kiểm định")
+        tables, updated = chapter5()
+        self.slide("SVD thường dự đoán quá cao ở nhóm điểm thấp",
+                   "Trong 438 lượt sai trên 2 sao, có 374 lượt thuộc nhóm người xem chấm từ 0,5 đến 2 sao (85,39%).")
+        groups = [[score, n, bias, mae, misses, rate + "%"]
+                  for score, n, bias, mae, _, misses, rate in tables[13][1:]]
+        self.table(["Điểm thật (sao)", "Số lượt", "Độ lệch TB (sao)", "MAE (sao)", "Sai trên 1 sao", "Tỷ lệ"],
+                   groups, [66, 313, 500, 627, 784, 894],
+                   "Trên toàn tập, SVD dự đoán lệch tối đa 1 sao ở 10.799 trong 13.875 lượt (77,83%). Riêng nhóm điểm thấp, 67,25% số lượt có sai số trên 1 sao.")
+        self.credit("Bảng 5.12–5.13, MovieLens. Tỷ lệ tính trong từng nhóm. Độ lệch bằng điểm dự đoán trừ điểm thật.")
+        self.slide("Đúng 5 sao nhưng phim chỉ đứng thứ 43",
+                   "Người dùng 43 chấm Bonnie and Clyde đúng 5 sao như SVD dự đoán. Vì sao phim vẫn trượt Top 10?")
+        examples = [[title, uid, actual, predicted, error, rank]
+                    for uid, title, actual, predicted, error, rank in tables[15][1:]]
+        self.table(["Phim", "Mã người dùng", "Điểm thật", "Dự đoán", "Sai số", "Hạng"],
+                   examples, [66, 466, 590, 703, 811, 894],
+                   "Sau khi giới hạn điểm ở 5 sao, 333 phim cùng đạt mức này. Thuật toán giữ thứ tự ban đầu của các phim bằng điểm nên Bonnie and Clyde nằm ngoài 10 vị trí đầu.")
+        self.credit("Bảng 5.15, MovieLens. Đơn vị điểm và sai số là sao. Danh sách xếp hạng đã loại các phim người dùng từng chấm.")
         self.slide("15 bảng dữ liệu của MovieRec",
                    "Lược đồ PostgreSQL 17.11 có 105 cột và 15 khóa ngoại. Hai ERD dùng chung users và movies.")
         self.text(82, 172, "Tài khoản, phim và tương tác", 16, TEAL, True)
@@ -174,26 +198,26 @@ class Slides:
             self.text(470, y, label, 16, TEAL, True, 439)
             self.text(470, y+23, detail, 14, INK, False, 439)
         self.credit("Hình 4.2 trong báo cáo, sơ đồ hoạt động chọn phương pháp gợi ý")
-        self.slide("Kết quả kiểm thử website",
-                   f"Ngày 17/12/2026, MovieRec đạt {postgres_score()} ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript.")
+        self.slide("Kiểm thử chấm điểm, gợi ý và sao lưu",
+                   f"Ngày {updated}, MovieRec đạt {tables[5][-1][-1]} ca pytest trên PostgreSQL 17.11 và {js_score()} ca JavaScript.")
         self.rows([
-            ("Chức năng và mô hình", "Bộ pytest gồm 16 ca API, 5 ca thuật toán, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu."),
-            ("Đối chiếu dữ liệu", "Cả 142.519 dòng khớp sau khi chuyển và phục hồi, gồm 100.836 lượt chấm MovieLens và 38 lượt trên web."),
-            ("Thử trên Chrome", "Tôi nhập và xuất lại 201 đánh giá, 101 phim muốn xem và 1 phim vừa xem. Website báo một mã phim không tồn tại và bỏ qua hai mục."),
+            ("TC07   Sửa điểm", "Tôi đổi điểm từ 4,0 xuống 2,5 sao. Hệ thống chỉ giữ một đánh giá 2,5 sao và từ chối cả ba mức sai 0,0, 3,3 và 5,5 sao."),
+            ("TC10   Đổi mô hình", "Item-KNN loại phim đã chấm. Sau khi huấn luyện lại, hệ thống dùng SVD. Khi tôi sửa một điểm, hệ thống quay về Item-KNN."),
+            ("JS01   Khôi phục", "Ca thử đọc đủ 3 trang và khôi phục 401 đánh giá cùng 101 phim muốn xem. Bình luận và ghi chú đều khớp với bản sao."),
         ])
-        self.credit("Bảng 5.5 và mục 5.2 trong báo cáo. Năm ca JavaScript kiểm tra sao lưu và khôi phục trên giao diện")
+        self.credit("Bảng 5.5–5.11 và Phụ lục E. Ba ví dụ trên thuộc hai bộ kiểm thử độc lập, gồm TC01–TC26 và JS01–JS05.")
         self.slide("Kết luận và hướng phát triển",
                    "SVD dự đoán số sao sát nhất. User-KNN tìm lại nhiều phim phù hợp hơn trong 10 vị trí đầu.")
         self.rows([
             ("Giới hạn với phim mới", "Có 1.236 lượt kiểm tra thuộc các phim chưa có trong hai tập đầu. Tôi loại các lượt này khi tính RMSE và MAE."),
             ("Gợi ý cho phim mới", "Tôi dự kiến kết hợp thông tin nội dung, thể loại, đạo diễn và diễn viên với vectơ của mô hình Biased SVD."),
-            ("Cập nhật hồ sơ", "Sau mỗi lần chấm, có thể cập nhật riêng vectơ người dùng để giảm số lần phải huấn luyện lại toàn bộ mô hình."),
+            ("Phim bằng điểm", "Tôi dự kiến xếp các phim bằng điểm theo điểm gốc trước khi giới hạn ở 5 sao, rồi so sánh Recall@10 trên cùng tập kiểm tra."),
         ])
         self.slide("Tiến độ và lịch nộp báo cáo",
                    "Phụ lục theo lịch điều chỉnh của giảng viên hướng dẫn")
         self.rows([
             ("Giai đoạn 2", "Hoàn thành Chương 1–4, từ mục tiêu và phương pháp đến phân tích dữ liệu, sơ đồ UML, ERD và thiết kế 15 bảng."),
-            ("Ngày 31/12/2026", "Kết thúc giai đoạn 3 và nộp phần kết quả, đánh giá. Chương 5 trình bày thực nghiệm và kiểm thử trên website."),
+            ("Ngày 31/12/2026", "Kết thúc giai đoạn 3 và nộp phần kết quả, đánh giá. Chương 5 trình bày 31 ca kiểm thử và phân tích sai số trên 13.875 lượt chấm."),
             ("Tháng 01/2027", "Nộp báo cáo ngày 04/01/2027. Giảng viên chấm và hướng dẫn chỉnh sửa từ ngày 04/01/2027 đến ngày 11/01/2027."),
         ])
         self.credit("Theo thông báo của ThS. Võ Văn Phúc và mục 1.3.2 trong báo cáo")
