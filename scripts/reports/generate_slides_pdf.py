@@ -1,4 +1,4 @@
-"""14 trang thuyết trình và một trang phụ lục về tiến độ."""
+"""14 trang thuyết trình và hai trang phụ lục về tiến độ và SQL."""
 from pathlib import Path
 
 from matplotlib import get_data_path
@@ -14,7 +14,7 @@ OUT_PDF = DOCS / "Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf"
 INK, QUIET, PAPER = "#142A35", "#415A63", "#FAF9F4"
 TEAL, GOLD, LINE = "#00695F", "#F4B449", "#D4DCD8"
 W, H = 960, 540
-SLIDE_COUNT = 15
+SLIDE_COUNT = 16
 
 
 def register_fonts():
@@ -221,6 +221,15 @@ class Slides:
             ("Tháng 01/2027", "Nộp báo cáo ngày 04/01/2027. Giảng viên chấm và hướng dẫn chỉnh sửa từ ngày 04/01/2027 đến ngày 11/01/2027."),
         ])
         self.credit("Theo thông báo của ThS. Võ Văn Phúc và mục 1.3.2 trong báo cáo")
+        self.slide("Đối chiếu thống kê bằng PostgreSQL",
+                   "Từ 100.836 lượt chấm MovieLens và 38 lượt chấm web, SQL và API cho cùng 56 vị trí ở 19 thể loại.")
+        self.table(["Top 3 phim thể loại Action", "Năm", "Lượt chấm", "Điểm / 5"], [
+            ["1.  Fight Club", "1999", "220", "4,277"],
+            ["2.  The Dark Knight", "2008", "149", "4,238"],
+            ["3.  The Princess Bride", "1987", "143", "4,238"],
+        ], [65, 573, 740, 890],
+            "Chỉ tài khoản mới cần dự phòng trong 4 lượt thử (1/4 = 25%). Sai số dự đoán được đo riêng.")
+        self.credit("Phụ lục F, ngày 24/12/2026. Lược đồ có 15 bảng và 37 chỉ mục. Chỉ xếp phim đang hiển thị có từ 50 lượt chấm.")
         if self.page != SLIDE_COUNT:
             raise ValueError("Kiểm tra lại số trang slide.")
         self.canvas.save()

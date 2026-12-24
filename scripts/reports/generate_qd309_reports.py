@@ -66,6 +66,11 @@ def verify_dictionary(doc, tables):
     """Đối chiếu năm bảng minh họa và từ điển đầy đủ ở Phụ lục A với DDL PostgreSQL."""
     ddl = (ROOT / "backend/database/schema_movierec.sql").read_text(encoding="utf-8")
     definitions = dict(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+) \((.*?)\n\);", ddl, re.S))
+    unique_indexes = set(re.findall(
+        r"CREATE UNIQUE INDEX IF NOT EXISTS \w+ ON (\w+)\((\w+)\);", ddl))
+    expected = {("users", "email"), ("users", "username"), ("movies", "movielens_id")}
+    if unique_indexes != expected:
+        raise ValueError("Kiểm tra ba chỉ mục duy nhất độc lập của MovieRec.")
     examples = ["users", "movies", "ratings", "recommendation_events", "training_runs"]
     seen = {"4": [], "A": []}
     for table in doc.tables:
@@ -93,7 +98,8 @@ def verify_dictionary(doc, tables):
             primary = col in pk or "PRIMARY KEY" in line
             columns[col] = (
                 "integer" if dtype == "serial" else dtype, primary or "NOT NULL" in line,
-                primary, "UNIQUE" in line, f"{ref[1]}.{ref[2]}" if ref else "",
+                primary, "UNIQUE" in line or (name, col) in unique_indexes,
+                f"{ref[1]}.{ref[2]}" if ref else "",
             )
         recorded = {}
         for row in table.rows[1:]:
@@ -148,6 +154,18 @@ def verify_data_tables(doc):
         if sorted(tables) != sorted(re.findall(pattern, source)):
             raise ValueError(f"Danh sách bảng trong Phụ lục C khác {filename}.")
 
+    # Sáu câu lệnh trong Word và tệp dùng để trình diễn phải đồng nhất.
+    appendix = []
+    in_f = False
+    for p in doc.paragraphs:
+        if p.style.name == "Heading 1":
+            in_f = p.text.startswith("PHỤ LỤC F\n")
+        elif in_f and p.text.startswith(("WITH ", "SELECT ")):
+            appendix.append(p.text)
+    queries = (ROOT / "backend/database/verify_movierec.sql").read_text(encoding="utf-8")
+    queries = re.sub(r"(?m)^--.*$", "", queries)
+    if len(appendix) != 6 or " ".join(" ".join(appendix).split()) != " ".join(queries.split()):
+        raise ValueError("Sáu truy vấn trong Phụ lục F khác verify_movierec.sql.")
     verify_dictionary(doc, tables)
     design = (DOCS / "design/SYSTEM_DESIGN_UML_AND_DB.md").read_text(encoding="utf-8")
     erd = design.split("erDiagram", 1)[-1].split("```", 1)[0]

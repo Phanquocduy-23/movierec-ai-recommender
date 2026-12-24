@@ -133,6 +133,21 @@ docker compose up -d --build --wait
 
 Web học từ MovieLens cùng điểm của tài khoản demo. Chương 5 đo riêng trên dữ liệu MovieLens đã chia theo thời gian. [Mô tả luồng gợi ý](backend/app/services/recommender.py) · [Hướng dẫn trình diễn](docs/defense/DEMO_AND_DEFENSE_QA.md)
 
+### Đối chiếu SQL và thống kê quản trị
+
+Trên trang **Quản trị → Thống kê**, chọn thể loại để xem tối đa ba phim đang hiển thị có ít nhất 50 lượt chấm. Hệ thống xếp theo điểm trung bình của MovieLens và web trước khi làm tròn. Nếu bằng điểm, phim có nhiều lượt chấm hơn đứng trước, sau đó đến mã phim nhỏ hơn.
+
+**Tỷ lệ dự phòng AI** bằng 100 × số lượt có `fallback = true` chia cho toàn bộ lượt gợi ý đã ghi, kể cả khách. Bảng bên dưới tính lại tỷ lệ cho từng cặp phương pháp yêu cầu và phục vụ. Chế độ tự động chọn SVD có thể là một lượt bình thường. Nếu chưa có nhật ký, API trả về `null` cho tỷ lệ. Con số 25% trong [Phụ lục F](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=104) chỉ ứng với bốn lượt thử ngày 24/12/2026.
+
+Trong pgAdmin, mở [sáu truy vấn chỉ đọc](backend/database/verify_movierec.sql) trên CSDL MovieRec. Hai câu đầu kiểm tra 15 bảng và 37 chỉ mục (15 khóa chính, 8 ràng buộc UNIQUE và 14 chỉ mục riêng, trong đó có 3 chỉ mục duy nhất). Hai câu tiếp kiểm tra TC07 và tổng điểm từng phim. Hai câu cuối đối chiếu tỷ lệ dự phòng và Top 3. [Slide 16](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=16) minh họa kết quả.
+
+**CSDL có sẵn.** Kiểm tra hai truy vấn đầu trước khi nâng cấp. Nếu đã có đủ 37 chỉ mục và ba chỉ mục duy nhất thì giữ nguyên CSDL do bộ cài tạo. Tệp [schema_movierec.sql](backend/database/schema_movierec.sql) dùng để khởi tạo mới. Đối với bản cũ có 40 chỉ mục, sao lưu CSDL và kiểm tra `DATABASE_URL` trước khi thao tác trong thư mục `backend`.
+
+- Nếu `python -m alembic current` trả về `0001_initial`, chạy `python -m alembic upgrade head`.
+- Nếu đã xác nhận CSDL được tạo đúng từ tệp SQL cũ và chưa do Alembic quản lý, đánh dấu mốc bằng `python -m alembic stamp 0001_initial` rồi chạy `python -m alembic upgrade head`. Không đánh dấu mốc khi chưa xác định được nguồn lược đồ.
+
+Sau khi nâng cấp, chạy lại hai truy vấn đầu. Chỉ đếm bảng nghiệp vụ, loại trừ `alembic_version`. Lệnh `python scripts/check_sql.py` ở thư mục gốc kiểm tra ba cách tạo lược đồ, thứ hạng và tỷ lệ dự phòng trong các schema tạm trên `MOVIEREC_TEST_POSTGRES_URL` có tên CSDL kết thúc bằng `_test`.
+
 ## Tái lập Chương 5
 
 Dùng môi trường ảo đã kích hoạt. [Notebook 01](notebooks/01_EDA_and_Preprocessing_MovieLens.ipynb) kiểm tra dữ liệu gốc và phần giao của các tập. [Notebook 02](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) tự tạo dữ liệu, xây dựng mô hình cơ sở, huấn luyện đủ bốn phương pháp, thử 18 cấu hình và lưu các mô hình. Lệnh kiểm tra mở hai kernel mới.

@@ -182,11 +182,20 @@ def test_leaderboard_and_movie_comparator(client, dataset_dir):
 
 def test_admin_telemetry_and_review_moderation(client):
     admin = login(client, "admin", "Admin@123")
+    before = client.get("/api/admin/stats", headers=admin).json()["fallback_summary"]
     # Trigger a recommendation so telemetry logs have entries
     client.get("/api/recommendations")
     logs = client.get("/api/admin/recommendation-logs", headers=admin)
     assert logs.status_code == 200
     assert len(logs.json()) >= 1
+    stats = client.get("/api/admin/stats", headers=admin).json()
+    totals = stats["fallback_summary"]
+    assert totals["count"] == before["count"] + 1 == stats["counts"]["recommendation_requests"]
+    assert totals["fallback"] == before["fallback"] + int(logs.json()[0]["fallback"])
+    assert sum(r["count"] for r in totals["by_route"]) == totals["count"]
+    assert sum(m["fallback"] for m in stats["recommendation_methods"]) == totals["fallback"]
+    assert stats["min_ratings"] == 50
+    assert all(1 <= m["rank"] <= 3 and m["rating_count"] >= 50 for m in stats["top_movies_by_genre"])
 
     # Post a comment and moderate it via admin API
     h = register(client, "mod_target")

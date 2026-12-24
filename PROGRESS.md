@@ -47,6 +47,7 @@ Giữ mã theo sổ lớp để tra cứu. Hạn nộp và tuần chấm áp d�
 ## Cách đối chiếu
 
 - [Số liệu tham chiếu](artifacts/experiments/20261109-224136/run_info.json) của lần chạy `20261128-225013` dùng cho Bảng 5.1–5.3.
+- Ngày 24/12/2026, đối chiếu 37 chỉ mục và sáu truy vấn trên PostgreSQL 17.11. Trang Thống kê có Top 3 theo thể loại và tỷ lệ dự phòng AI. [Phụ lục F](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=104) và [slide 16](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=16) mô tả lần thử.
 - Ngày 24/12/2026, [bộ kiểm thử Python](backend/tests/) đạt 26/26 ca trên PostgreSQL 17.11 và [bộ kiểm thử sao lưu](frontend/tests/profileBackup.test.js) đạt 5/5 ca JavaScript. Bảng 5.5–5.11 và Phụ lục E ghi kết quả từng ca. Báo cáo tuần 6 nêu bốn ví dụ ở Bảng 6.3.
 - Báo cáo tuần 4 đối chiếu phân bố sai số trên 13.875 lượt đủ điều kiện. Tuần 5 phân tích các nhóm điểm và ví dụ xếp hạng ở Bảng 5.13–5.15 của báo cáo sáu chương. Xem [ghi chú slide 9, 10 và 13](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md).
 - [Mô hình gốc](artifacts/models/model_manifest.json) và các lần huấn luyện lại được lưu riêng.

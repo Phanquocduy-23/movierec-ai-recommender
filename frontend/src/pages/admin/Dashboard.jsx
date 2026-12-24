@@ -9,6 +9,73 @@ const LABELS = {
   users_with_ratings: 'Người dùng đã chấm',
 }
 
+const number = value => value.toLocaleString('vi-VN')
+const percent = value => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%'
+const method = id => ({ auto: 'Tự động', svd: 'SVD', popular: 'Phổ biến', item_knn: 'Item KNN' }[id] || id)
+
+function GenreRanking({ movies, minimum }) {
+  const [choice, setChoice] = useState(null)
+  const genres = new Map(movies.map(m => [m.genre_id, m.genre]))
+  const selected = genres.has(choice) ? choice : movies[0]?.genre_id
+  return (
+    <section className="card insight">
+      <div className="insight-head">
+        <h3>Top 3 phim theo thể loại</h3>
+        {genres.size > 0 && (
+          <select aria-label="Thể loại phim xếp hạng" value={selected}
+            onChange={e => setChoice(Number(e.target.value))}>
+            {[...genres].map(([id, genre]) => <option key={id} value={id}>{genre}</option>)}
+          </select>
+        )}
+      </div>
+      <p>Điểm trung bình từ MovieLens và web · Tối thiểu {minimum} lượt chấm</p>
+      {!movies.length && <p>Chưa có phim đủ lượt chấm.</p>}
+      <ol className="genre-ranking">
+        {movies.filter(m => m.genre_id === selected).map(m => (
+          <li key={m.id}>
+            <span className="rank mono">{String(m.rank).padStart(2, '0')}</span>
+            <div>
+              <Link to={`/movies/${m.id}`}>{cleanTitle(m.title)}</Link>
+              <div className="muted small">{m.year && <>{m.year} · </>}{number(m.rating_count)} lượt chấm</div>
+            </div>
+            <span className="mono">{m.rating_avg.toLocaleString('vi-VN', { minimumFractionDigits: 3 })}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function FallbackStats({ summary }) {
+  const { count, fallback, fallback_rate_pct: rate, by_route: routes } = summary
+  return (
+    <section className="card insight">
+      <div className="insight-head">
+        <h3>Tỷ lệ dự phòng AI</h3>
+        {rate !== null && <span className="stat-value">{percent(rate)}</span>}
+      </div>
+      {count === 0 ? <p>Chưa có dữ liệu. Hãy mở Gợi ý AI rồi làm mới trang.</p> : (
+        <>
+          <p>{number(fallback)} / {number(count)} lượt gợi ý đã dùng dự phòng · Toàn bộ nhật ký</p>
+          <table className="table compact routes">
+            <thead><tr><th>Yêu cầu → Phục vụ</th><th>Dự phòng / Lượt</th><th>Tỷ lệ</th></tr></thead>
+            <tbody>
+              {routes.map(r => (
+                <tr key={r.requested_method + '/' + r.served_method}>
+                  <td>{method(r.requested_method)} → {method(r.served_method)}</td>
+                  <td className="mono">{number(r.fallback)} / {number(r.count)}</td>
+                  <td className="mono">{percent(r.fallback_rate_pct)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>Mỗi yêu cầu tính một lượt. Tỷ lệ này không đo sai số dự đoán.</p>
+        </>
+      )}
+    </section>
+  )
+}
+
 export default function Dashboard() {
   const [s, setS] = useState(null)
   const [logs, setLogs] = useState([])
@@ -77,6 +144,11 @@ export default function Dashboard() {
       </div>
 
       <div className="two-col" style={{ marginBottom: 16 }}>
+        <GenreRanking movies={s.top_movies_by_genre} minimum={s.min_ratings} />
+        <FallbackStats summary={s.fallback_summary} />
+      </div>
+
+      <div className="two-col" style={{ marginBottom: 16 }}>
         <div className="card">
           <h3>Phân bố điểm (MovieLens + Web)</h3>
           <BarChart data={s.rating_distribution} labelKey="score" valueKey="count" format={v => v.toLocaleString()} />
@@ -103,7 +175,7 @@ export default function Dashboard() {
           )}
         </div>
         <div className="card">
-          <h3>Top 10 Phim điểm cao (≥ 50 lượt)</h3>
+          <h3>Top 10 phim điểm cao (≥ {s.min_ratings} lượt)</h3>
           <ol className="top-list">
             {s.top_movies.map(m => (
               <li key={m.id}>

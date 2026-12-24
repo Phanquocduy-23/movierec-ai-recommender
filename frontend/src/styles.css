@@ -1282,6 +1282,26 @@ label.inline {
   gap: 16px;
 }
 
+.insight-head, .genre-ranking li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.insight-head { justify-content: space-between; flex-wrap: wrap; min-height: 38px; }
+.insight-head h3 { margin: 0; }
+.insight-head select { width: auto; max-width: 100%; padding: 7px 10px; }
+.insight > p { margin: 8px 0 0; color: var(--text-secondary); font-size: 13px; }
+.genre-ranking { padding: 0; list-style: none; margin: 12px 0 0; }
+.genre-ranking li { padding: 10px 0; border-top: 1px solid var(--border); }
+.genre-ranking li:last-child { padding-bottom: 0; }
+.genre-ranking li > div { flex: 1; overflow-wrap: anywhere; }
+.genre-ranking .rank, .insight .stat-value { color: var(--accent); }
+.insight .routes { margin: 12px 0; }
+.insight .routes :is(th, td):nth-child(n+2) { text-align: right; }
+.insight .routes th { white-space: normal; }
+.insight .routes td { overflow-wrap: anywhere; }
+
 .master-detail {
   display: grid;
   grid-template-columns: 1.4fr 1fr;

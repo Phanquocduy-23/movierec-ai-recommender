@@ -233,7 +233,7 @@ sequenceDiagram
 
 ### 5.1. Sơ đồ Thực thể – Liên kết (ERD / PDM)
 
-Hình 4.15–4.16 thể hiện hai nhóm quan hệ. [Hình 4.17](../../data/processed/figures/postgresql_database_diagram.png) là ảnh chụp sơ đồ 15 bảng trên PostgreSQL 17.11 từ pgAdmin 4. Bảng 4.5–4.9 mô tả năm bảng tiêu biểu. Phụ lục B tổng hợp các ràng buộc và 37 chỉ mục. Phụ lục C trình bày SQL tạo lược đồ.
+Hình 4.15–4.16 thể hiện hai nhóm quan hệ. [Hình 4.17](../../data/processed/figures/postgresql_database_diagram.png) là ảnh chụp sơ đồ 15 bảng trên PostgreSQL 17.11 từ pgAdmin 4. Bảng 4.5–4.9 mô tả năm bảng tiêu biểu. Phụ lục B tổng hợp các ràng buộc và 37 chỉ mục. Phụ lục C trình bày SQL tạo lược đồ. Phụ lục F đối chiếu chỉ mục, tổng điểm, tỷ lệ dự phòng và Top 3 theo thể loại bằng [sáu truy vấn chỉ đọc](../../backend/database/verify_movierec.sql).
 
 Phụ lục A liệt kê 105 cột của 15 bảng, gồm cả bảng nối `movie_genres`. Trong lần chuyển dữ liệu tháng 12/2026, hệ thống giữ nguyên 100.836 lượt đánh giá MovieLens ở `dataset_ratings` và 38 lượt đánh giá web ở `ratings`, trong đó có 20 lượt kèm bình luận. Đây là số liệu tại thời điểm đối chiếu, có thể thay đổi khi người dùng tương tác.
 

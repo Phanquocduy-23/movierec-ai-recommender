@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -19,6 +19,7 @@ from ..models import (DatasetRating, DatasetVersion, Genre, ImportJob, ModelVers
                       WatchlistItem, utcnow, movie_genres)
 from ..schemas import (GenreOut, ImportJobOut, ModelVersionOut, MovieDetail, MovieIn, MovieOut,
                        RatingOut, TrainIn, TrainingRunOut, UserAdminUpdate, UserOut)
+from ..services.admin_stats import MIN_RATINGS, recommendation_stats, top_by_genre
 from ..services.experiments import sync_results
 from ..services.importer import default_dataset_dir, extract_upload, run_import_job
 from ..services.training import activate_model, is_training_running, run_training
@@ -39,22 +40,23 @@ def stats(db: Session = Depends(get_db)):
         .join(movie_genres, movie_genres.c.genre_id == Genre.id)
         .join(Movie, Movie.id == movie_genres.c.movie_id)
         .group_by(Genre.name).order_by(func.sum(Movie.rating_count).desc())).all()
-    top = db.scalars(select(Movie).where(Movie.rating_count >= 50)
-                     .order_by((Movie.rating_sum / Movie.rating_count).desc()).limit(10)).all()
-    methods = db.execute(select(RecommendationEvent.served_method, func.count(),
-                                func.sum(case((RecommendationEvent.fallback.is_(True), 1), else_=0)))
-                         .group_by(RecommendationEvent.served_method)).all()
+    top = db.scalars(select(Movie).where(Movie.is_active.is_(True), Movie.rating_count >= MIN_RATINGS)
+                     .order_by((Movie.rating_sum / Movie.rating_count).desc(),
+                               Movie.rating_count.desc(), Movie.id).limit(10)).all()
+    telemetry = recommendation_stats(db)
     active = db.scalar(select(ModelVersion).where(ModelVersion.status == "active"))
     web_rating_users = db.scalar(select(func.count(func.distinct(Rating.user_id))))
     return {
         "counts": {"users": count(User), "movies": count(Movie), "genres": count(Genre),
                    "web_ratings": count(Rating), "dataset_ratings": count(DatasetRating),
-                   "watchlist_items": count(WatchlistItem), "recommendation_requests": count(RecommendationEvent),
+                   "watchlist_items": count(WatchlistItem), "recommendation_requests": telemetry["fallback_summary"]["count"],
                    "users_with_ratings": web_rating_users},
         "rating_distribution": [{"score": s / 2, "count": dist.get(s / 2, 0)} for s in range(1, 11)],
         "genres": [{"genre": g, "movies": int(n), "ratings": int(r or 0)} for g, n, r in genre_rows],
         "top_movies": [MovieOut.model_validate(m) for m in top],
-        "recommendation_methods": [{"method": m, "count": c, "fallback": int(f or 0)} for m, c, f in methods],
+        "top_movies_by_genre": top_by_genre(db),
+        "min_ratings": MIN_RATINGS,
+        **telemetry,
         "active_model": ModelVersionOut.model_validate(active) if active else None,
     }
 

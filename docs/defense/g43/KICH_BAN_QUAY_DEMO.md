@@ -108,9 +108,9 @@ Bấm **Đăng xuất**, **Đăng nhập** rồi chọn **Fan Tình Cảm / Dram
 
 ### 04:50 - 05:08  |  Thống kê và xuất báo cáo phim
 
-Bấm **Đăng xuất**, **Đăng nhập**, chọn **Quản trị viên (Admin)**. Từ trang chủ bấm **Quản trị**. Trang **Thống kê** mở sẵn. Chỉ ba ô **Phim**, **Đánh giá từ web**, **Đánh giá MovieLens**. Bấm **Xuất báo cáo phim (CSV)**. Giữ nguyên trang sau khi tải.
+Bấm **Đăng xuất**, **Đăng nhập**, chọn **Quản trị viên (Admin)** rồi **Quản trị**. Ở **Thống kê**, chỉ số lượt chấm và bấm **Xuất báo cáo phim (CSV)**. Cuộn đến **Top 3 phim theo thể loại**, chọn **Action** và chỉ **Tỷ lệ dự phòng AI**.
 
-> Kho phim có 9.742 phim và 100.836 đánh giá MovieLens. Lượt chấm Inception vừa rồi nâng số đánh giá trên web từ 38 lên 39.
+> Điểm vừa chấm nâng số đánh giá web từ 38 lên 39. Đây là ba phim hành động có điểm cao nhất. Tỷ lệ dự phòng được tính trên các lượt gợi ý đã ghi nhận.
 
 ### 05:08 - 05:20  |  Xem phiên bản đang phục vụ
 

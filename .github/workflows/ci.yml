@@ -50,7 +50,9 @@ jobs:
       - name: Test PostgreSQL and SQLite migration
         env:
           MOVIEREC_TEST_POSTGRES_URL: postgresql+psycopg2://movierec_ci:ci_only@127.0.0.1:5432/movierec_test
-        run: python -m pytest backend/tests -q
+        run: |
+          python -m pytest backend/tests -q
+          python scripts/check_sql.py
 
   frontend-build:
     name: React 18 Frontend Build

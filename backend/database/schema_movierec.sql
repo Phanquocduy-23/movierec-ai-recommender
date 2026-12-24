@@ -1,3 +1,4 @@
+-- Khởi tạo mới. Với CSDL cũ, dùng Alembic 0002 trước khi chạy lại tệp này.
 -- ======================================================================================
 -- MovieRec AI Platform — Core PostgreSQL DDL Schema (15 Normalized 3NF Tables)
 -- Sinh viên thực hiện: Phan Quốc Duy | MSSV: 235019 | Lớp: DH23TIN05
@@ -12,8 +13,8 @@ CREATE TABLE IF NOT EXISTS roles (
 
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL,
+    username VARCHAR(50) NOT NULL,
     full_name VARCHAR(120),
     password_hash VARCHAR(255) NOT NULL,
     role_id INTEGER NOT NULL REFERENCES roles(id),
@@ -22,8 +23,8 @@ CREATE TABLE IF NOT EXISTS users (
     ratings_updated_at TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS ix_users_email ON users(email);
-CREATE INDEX IF NOT EXISTS ix_users_username ON users(username);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users(email);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users(username);
 
 CREATE TABLE IF NOT EXISTS genres (
     id SERIAL PRIMARY KEY,
@@ -32,7 +33,7 @@ CREATE TABLE IF NOT EXISTS genres (
 
 CREATE TABLE IF NOT EXISTS movies (
     id SERIAL PRIMARY KEY,
-    movielens_id INTEGER UNIQUE,
+    movielens_id INTEGER,
     title VARCHAR(300) NOT NULL,
     year INTEGER,
     overview TEXT,
@@ -43,7 +44,7 @@ CREATE TABLE IF NOT EXISTS movies (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS ix_movies_movielens_id ON movies(movielens_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_movies_movielens_id ON movies(movielens_id);
 CREATE INDEX IF NOT EXISTS ix_movies_title ON movies(title);
 CREATE INDEX IF NOT EXISTS ix_movies_year ON movies(year);
 
@@ -107,8 +108,8 @@ CREATE TABLE IF NOT EXISTS dataset_ratings (
     CONSTRAINT uq_dsrating UNIQUE (dataset_version_id, source_user_id, movie_id)
 );
 
-CREATE INDEX IF NOT EXISTS ix_dataset_ratings_version ON dataset_ratings(dataset_version_id);
-CREATE INDEX IF NOT EXISTS ix_dataset_ratings_movie ON dataset_ratings(movie_id);
+CREATE INDEX IF NOT EXISTS ix_dataset_ratings_dataset_version_id ON dataset_ratings(dataset_version_id);
+CREATE INDEX IF NOT EXISTS ix_dataset_ratings_movie_id ON dataset_ratings(movie_id);
 
 CREATE TABLE IF NOT EXISTS import_jobs (
     id SERIAL PRIMARY KEY,
