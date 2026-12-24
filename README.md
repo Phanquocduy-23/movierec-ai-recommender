@@ -162,6 +162,14 @@ Trang xếp hạng và chi tiết phim dùng trọng số Bayes mặc định `m
 
 ![Sai số dự đoán trên tập kiểm tra](artifacts/experiments/20261109-224136/figures/rating_metrics.png)
 
+### Khi nào SVD dự đoán sai?
+
+Trên 13.875 lượt đủ điều kiện, Biased SVD dự đoán lệch tối đa 1 sao ở 10.799 lượt (77,83%). Trong 438 lượt sai trên 2 sao, 374 lượt (85,39%) thuộc nhóm người xem chấm từ 0,5 đến 2 sao. Ở nhóm này, mô hình dự đoán cao hơn điểm thật trung bình 1,3901 sao.
+
+Với người dùng 43, SVD dự đoán đúng 5 sao cho *Bonnie and Clyde* (1967). Sau khi giới hạn điểm, 333 phim cùng đạt 5 sao. Thuật toán giữ thứ tự ban đầu của các phim bằng điểm nên phim đứng thứ 43. Ví dụ này cho thấy dự đoán đúng điểm vẫn có thể bỏ sót phim trong Top 10. Trên toàn tập kiểm tra, SVD có RMSE thấp nhất và User-KNN dẫn đầu về Recall@10.
+
+Xem [mục 5.4 của báo cáo](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74), [Notebook 02](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) và [ghi chú slide 9–10](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md).
+
 ## Kiểm thử và tài liệu
 
 ```sh
@@ -170,21 +178,30 @@ npm --prefix frontend test
 npm --prefix frontend run build
 python -m pip install -r requirements-docs.txt
 python scripts/reports/generate_qd309_reports.py
+python scripts/reports/prediction_errors.py --check-report
 python scripts/reports/generate_weekly_report_tuan1.py
 python scripts/reports/generate_weekly_report_tuan2.py
 python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Bảng 5.5 ngày 24/12/2026 ghi nhận 26/26 ca kiểm thử đạt yêu cầu trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán gợi ý, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu từ SQLite sang PostgreSQL. Khi chuyển và khi phục hồi bản sao lưu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt chấm trên web (20 lượt kèm bình luận).
+Ngày 24/12/2026, MovieRec đạt **26/26 ca pytest** trên PostgreSQL 17.11 và **5/5 ca JavaScript**. [Mục 5.2 của báo cáo](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61) ghi riêng kết quả hai bộ kiểm thử. Phụ lục E liệt kê các ca theo thứ tự chạy.
 
-Bảng 5.6–5.10 mô tả từng ca TC01–TC26 theo thứ tự ở Phụ lục E. Bảng 5.11 trình bày [5 ca kiểm thử JavaScript](frontend/tests/profileBackup.test.js) kiểm tra xuất đủ các trang, nhập tệp cũ, ghi chú, dữ liệu lỗi và giới hạn 12 phim gần đây. Chạy bằng `npm --prefix frontend test`.
+| Mã ca | Phạm vi | Nơi đối chiếu |
+|---|---|---|
+| TC01–TC16 | Xác thực, phân quyền, nhập dữ liệu, đánh giá, gợi ý và quản trị | [16 ca API](backend/tests/test_api.py), Bảng 5.6–5.8 |
+| TC17 | Hoàn tác khi lỗi và đối chiếu dữ liệu sau chuyển đổi | [Chuyển sang PostgreSQL](backend/tests/test_postgres_migration.py), Bảng 5.9 |
+| TC18–TC22 | Kiểm tra công thức, chia tập và loại phim đã chấm | [5 ca thuật toán](backend/tests/test_recsys.py), Bảng 5.9 |
+| TC23–TC26 | Kết quả thực nghiệm, tham số mặc định và cấu hình kết nối | [4 ca báo cáo và cấu hình](backend/tests/test_report.py), Bảng 5.10 |
+| JS01–JS05 | Sao lưu, khôi phục, xử lý lỗi và lịch sử xem | [5 ca JavaScript](frontend/tests/profileBackup.test.js), Bảng 5.11 |
 
-Để tính lại Bảng 5.12–5.15, chạy `python scripts/reports/prediction_errors.py` từ thư mục gốc. Chương trình kiểm tra mã băm của ba tập dữ liệu, huấn luyện lại bốn phương pháp theo cấu hình `20261128-225013` và đối chiếu RMSE, MAE cùng kết quả xếp hạng của SVD với số liệu đã công bố. Kết quả JSON gồm phân bố sai số trên 13.875 cặp đủ điều kiện, thống kê theo điểm thật và số lượt chấm của phim, cùng ba trường hợp minh họa. Lệnh này không ghi đè mô hình hay kết quả đã lưu.
+JS01 đọc ba trang để khôi phục **401 đánh giá** và 101 phim muốn xem. Lần thử trực tiếp trên Chrome dùng **201 đánh giá**, 101 phim muốn xem và một phim vừa xem. Khi chuyển và phục hồi dữ liệu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt trên web (20 lượt kèm bình luận).
+
+Chạy `python scripts/reports/prediction_errors.py` để xem kết quả JSON. Chương trình đối chiếu mã băm của ba tập dữ liệu, huấn luyện lại bốn phương pháp theo cấu hình `20261128-225013` và kiểm tra RMSE, MAE của cả bốn cùng các chỉ số xếp hạng của SVD. Thêm `--check-report` để so sánh từng dòng của Bảng 5.12–5.15, gồm phân bố sai số, nhóm điểm thật, số lượt chấm theo phim và ba ví dụ xếp hạng. Lệnh giữ nguyên các mô hình đã lưu.
 
 Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 26 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
 
-Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn đầu. Bản 6 chương cập nhật mục tiêu, lịch nộp, bố cục, thiết kế UML và bổ sung mục 2.2.4. Lệnh `python scripts/reports/generate_qd309_reports.py` đối chiếu các phần chung, kiểm tra các mục đã sửa, mục lục, số lượt đánh giá, Bảng 3.2, năm bảng tiêu biểu 4.5–4.9, từ điển 15 bảng ở Phụ lục A, danh sách bảng trong SQL ở Phụ lục C và Bảng 5.1–5.3 trước khi xuất hai bản Word vào `exports/`.
+Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn đầu. Lệnh `python scripts/reports/generate_qd309_reports.py` kiểm tra hai bản Word, mục lục, dữ liệu, UML, thiết kế 15 bảng và Bảng 5.1–5.3. Lệnh cũng đối chiếu ngày kiểm thử, số ca Python và JavaScript cùng các bảng trích lại ở tuần 4–6 trước khi sao chép hai bản Word đã duyệt vào `exports/`. GitHub Actions chạy riêng bước tính lại sai số và đối chiếu với Bảng 5.12–5.15.
 
 Khi thay hình trong bản 6 chương, chạy `python scripts/reports/system_figures.py` để trích Hình 2.1–2.2, 4.1–4.17 và D.1–D.5 vào `data/processed/figures/` rồi chạy lại bước kiểm tra. Lệnh trích hình giữ nguyên file Word. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 

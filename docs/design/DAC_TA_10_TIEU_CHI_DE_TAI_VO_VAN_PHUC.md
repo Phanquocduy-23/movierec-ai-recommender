@@ -40,7 +40,7 @@
 17. **Thực nghiệm.** So sánh bốn phương pháp gồm trọng số Bayes, User-KNN, Item-KNN và Biased SVD. Thử 18 cấu hình, chọn theo RMSE trên tập xác thực và kiểm định chéo ba phần trên tập huấn luyện gộp với tập xác thực. Dùng tập kiểm tra riêng cho đánh giá cuối.
 18. **Gợi ý trên website.** Chế độ tự động chọn giữa phổ biến, Item-KNN và Biased SVD. Mỗi phim có lý do và phương pháp thực tế, kể cả phim phổ biến được bổ sung khi thiếu láng giềng. Màn hình so sánh chỉ đếm phim trùng giữa SVD và KNN khi hai mô hình thực sự trả kết quả. Màn hình đối chiếu hai phim dùng độ tương đồng thể loại nếu thiếu dữ liệu KNN.
 19. **Quản trị và báo cáo.** Thống kê, nhập dữ liệu, huấn luyện nền, kiểm tra mô hình trước khi phát hành, kích hoạt lại phiên bản cũ và ghi nhật ký gợi ý. Quản trị viên xuất danh mục phim dạng CSV. Thành viên xuất lịch sử đánh giá và danh sách gợi ý từ màn hình tương ứng.
-20. **Kiểm thử.** Ngày 17/12/2026, Bảng 5.5 ghi nhận 26/26 ca pytest đạt trên PostgreSQL 17.11, gồm 16 ca API, 5 ca thuật toán, 4 ca cấu hình và báo cáo, 1 ca chuyển dữ liệu. Ngoài bảng này, 5/5 ca JavaScript kiểm tra sao lưu và khôi phục đều đạt. Phép thử trên Chrome dùng tài khoản và cơ sở dữ liệu riêng.
+20. **Kiểm thử.** Ngày 24/12/2026, MovieRec đạt 26/26 ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript. Bảng 5.5 tổng hợp các ca Python. Bảng 5.6–5.11 mô tả dữ liệu, thao tác, kết quả mong đợi và thực tế của từng ca. Phụ lục E liệt kê các ca theo thứ tự chạy.
 
 **Minh chứng cho các yêu cầu 6, 7, 9, 12 và 16**
 
@@ -52,7 +52,7 @@
 | Khôi phục và xuất lại tệp JSON trong Chrome | Ghi được 201 đánh giá, 101 phim muốn xem và 1 phim gần đây. Một mã phim không tồn tại gây lỗi. Một mục trùng và một mục sai bị bỏ qua. |
 | So sánh kết quả với tài khoản mới và tài khoản đã huấn luyện | Tài khoản mới nhận phim phổ biến, sau khi chấm nhận Item-KNN. Hồ sơ đã được học trả về dự đoán SVD. |
 
-Các số liệu trên thuộc môi trường thử. Việc phát video thực tế phụ thuộc nhà cung cấp. Dữ liệu thử được tách khỏi dữ liệu dùng cho Bảng 5.1–5.3.
+Ca tự động JS01 kiểm tra việc đọc đủ ba trang, gồm 401 đánh giá và 101 phim muốn xem. Lần thử trên Chrome ở bảng trên dùng 201 đánh giá. Dữ liệu thử tách riêng với dữ liệu MovieLens dùng cho Bảng 5.1–5.3 và 5.12–5.15. Việc phát video thực tế phụ thuộc nhà cung cấp.
 
 ## 4. Công cụ – công nghệ sử dụng
 
@@ -93,7 +93,7 @@ Tài liệu đọc thêm về scikit-learn và thư viện Surprise trong đề 
 - **Chia tập.** Theo thứ tự thời gian của từng người dùng, tập huấn luyện có 70.580 lượt, tập xác thực có 15.145 lượt và tập kiểm tra có 15.111 lượt. Sau khi chọn tham số, bốn phương pháp được huấn luyện lại trên 85.725 lượt của hai tập đầu.
 - **Dự đoán điểm.** RMSE và MAE được tính trên 13.875 lượt hợp lệ. Có 1.236 lượt kiểm tra thuộc về phim chưa từng xuất hiện trong hai tập đầu.
 - **Xếp hạng.** Tính Precision@10 và Recall@10 trên 582 người có ít nhất một phim đạt từ 4,0 sao trong tập kiểm tra. Độ phủ là tỷ lệ phim khác nhau xuất hiện trong các danh sách gợi ý trên 8.604 phim của tập dùng để huấn luyện lại.
-- **Vận hành.** Website dùng dữ liệu MovieLens và đánh giá trên web khi huấn luyện phiên bản phục vụ người dùng. Kết quả ở Chương 5 được đo riêng trên MovieLens.
+- **Vận hành.** Website dùng cả dữ liệu MovieLens và đánh giá trên web khi huấn luyện phiên bản phục vụ người dùng. Kết quả so sánh thuật toán và phân tích sai số chỉ dùng MovieLens. Các ca kiểm thử chức năng dùng môi trường riêng.
 
 ## 7. Đối tượng nghiên cứu
 
@@ -114,5 +114,9 @@ Website có thể trình diễn trên máy cá nhân. Trong lần kiểm tra chu
 | Phương pháp nào dự đoán điểm sát nhất? | Biased SVD có RMSE 0,8721 và MAE 0,6710 sao. |
 | Phương pháp nào tìm được nhiều phim phù hợp trong 10 vị trí đầu nhất? | User-KNN dẫn đầu với Precision@10 đạt 5,52% và Recall@10 đạt 6,89%. |
 | Phương pháp nào bao phủ danh mục rộng nhất? | Item-KNN đạt độ phủ 21,77%. |
+| Nhóm nào dễ gặp sai số lớn? | Nhóm 0,5–2 sao chiếm 13,89% số lượt đủ điều kiện nhưng có 374 trong 438 lượt SVD sai trên 2 sao (85,39%). |
+| Vì sao dự đoán sát vẫn có thể bỏ sót phim? | Trong 2.897 lượt đạt từ 4 sao và có sai số SVD tối đa 0,5 sao, 2.793 lượt nằm ngoài Top 10. |
+
+[Bảng 5.12–5.15](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74) phân tích sai số theo điểm thật và số lượt chấm của phim. Với 1–9, 10–49 và từ 50 lượt chấm ở hai tập đầu, MAE của SVD lần lượt là 0,6841, 0,6626 và 0,6699 sao. Số lượt chấm tăng chưa bảo đảm sai số giảm đều.
 
 Khi chưa có điểm hoặc chưa có mô hình hoạt động, MovieRec gợi ý theo độ phổ biến. Khi hồ sơ mới có điểm hoặc vừa thay đổi, hệ thống có thể dùng Item-KNN và bổ sung phim phổ biến nếu thiếu láng giềng. Biased SVD được dùng tự động khi mô hình đã học hồ sơ hiện tại. Phim mới chưa có đánh giá vẫn là một hạn chế. Hướng phát triển là kết hợp thông tin nội dung với tín hiệu từ đánh giá.

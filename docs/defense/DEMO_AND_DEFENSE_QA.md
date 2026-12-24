@@ -33,7 +33,12 @@
    - **Người dùng (Form Chính – Chi tiết):** Bấm vào một người dùng ở bảng bên trái để xem ngay lịch sử đánh giá chi tiết ở khung bên phải.
    - **Huấn luyện & Mô hình (`/admin/models`):** Bấm chạy thử job huấn luyện hoặc bấm **Phát hành / Rollback** giữa các phiên bản mô hình.
    - Mở `/admin/experiments`, chọn lần chạy `20261128-225013` và đối chiếu với Bảng 5.1–5.3. Biased SVD có RMSE thấp nhất (0,8721). User-KNN dẫn đầu về Precision@10 (5,52%) và Recall@10 (6,89%). Item-KNN đạt độ phủ cao nhất (21,77%).
-   - Phân biệt 18 cấu hình thực nghiệm với 26/26 ca pytest trên PostgreSQL 17.11 ở Bảng 5.5. Năm ca JavaScript về sao lưu và khôi phục đều đạt (5/5) và được tính riêng. Sau khi chuyển dữ liệu và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
+   - Sau khi chuyển dữ liệu và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn.
+
+### Phút 7. Giải thích một dự đoán và minh họa kết quả kiểm thử
+
+1. Mở slide 9–10 và [Bảng 5.12–5.15](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74). Trong 438 lượt SVD sai trên 2 sao, có 374 lượt người xem chỉ chấm từ 0,5 đến 2 sao. Sau đó dùng ví dụ *Bonnie and Clyde* ở Câu 11 để phân biệt dự đoán điểm và xếp hạng.
+2. Chuyển sang slide 13 và [Bảng 5.5–5.11](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61). Ngày 24/12/2026, MovieRec đạt 26/26 ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript. Minh họa TC07 bằng cách chấm một phim 4 sao rồi sửa thành 2,5 sao. Mở danh sách đánh giá để xác nhận phim chỉ có một dòng với điểm mới.
 
 ---
 
@@ -93,5 +98,19 @@
 - **Trả lời:**
   1. Mật khẩu người dùng được băm một chiều có salt bằng `bcrypt` trước khi lưu vào PostgreSQL.
   2. Khi đăng nhập thành công, hệ thống cấp JWT có thời hạn (`exp`).
-  3. Trên mọi API thao tác dữ liệu cá nhân (`ratings`, `watchlist`, `profile`), `user_id` luôn được trích xuất từ JWT đã xác thực tại Backend (`get_current_user`), không bao giờ nhận `user_id` từ phía client gửi lên, chống hoàn toàn lỗi IDOR (truy cập/sửa xóa dữ liệu của người khác).
+  3. Backend xác định chủ tài khoản qua JWT. Trong TC08, khi tài khoản B thử xóa điểm và mục muốn xem của A, cả hai yêu cầu đều trả về 404. TC15 xác nhận quản trị viên xem được danh sách phim nhưng không thấy ghi chú riêng.
   4. Mọi API `/api/admin/*` đều qua dependency `require_admin` kiểm tra trực tiếp vai trò của người dùng trong CSDL.
+
+### Nhóm 4. Diễn giải kết quả ở Chương 5
+
+**Câu 11. Vì sao SVD có RMSE thấp nhất mà User-KNN lại dẫn đầu về Recall@10?**
+
+RMSE đo độ lệch điểm. Recall@10 đo tỷ lệ phim phù hợp mà hệ thống đưa vào mười vị trí đầu. Với người dùng 43, SVD dự đoán đúng 5 sao cho *Bonnie and Clyde* (1967). Sau khi giới hạn điểm, 333 phim cùng đạt 5 sao. Thuật toán giữ thứ tự ban đầu khi bằng điểm nên phim đứng thứ 43. Trong 2.897 lượt được chấm từ 4 sao và dự đoán lệch tối đa 0,5 sao, có 2.793 lượt nằm ngoài Top 10.
+
+**Câu 12. SVD thường sai ở đâu và kiểm tra lại bằng cách nào?**
+
+Ở nhóm điểm thật từ 0,5 đến 2 sao, dự đoán cao hơn thực tế trung bình 1,3901 sao. Nhóm này chỉ chiếm 13,89% trong 13.875 lượt đủ điều kiện nhưng chiếm 85,39% số lượt sai trên 2 sao. Chạy `python scripts/reports/prediction_errors.py --check-report` để đối chiếu bốn bảng với lần chạy `20261128-225013`. [Notebook 02](../../notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) trình bày các bước tính và ba ví dụ cụ thể.
+
+**Câu 13. Cả 31 ca đều đạt thì có thể kết luận AI dự đoán chính xác không?**
+
+Các ca kiểm thử xác nhận hành vi trong từng tình huống. Chẳng hạn, TC18 kiểm tra cách tính MAE và RMSE bằng hai cặp điểm. TC10 kiểm tra việc chuyển từ SVD về Item-KNN sau khi người dùng sửa điểm. JS01 kiểm tra khôi phục 401 đánh giá từ ba trang và 101 phim muốn xem. Để kết luận về chất lượng gợi ý, cần xem riêng sai số dự đoán và các chỉ số Top 10 trên tập kiểm tra MovieLens.

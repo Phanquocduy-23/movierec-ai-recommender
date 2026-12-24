@@ -7,7 +7,7 @@
 
 ## 1. Đối chiếu Tiêu chí Chấm điểm (Sheet Phần mềm & Sheet AI)
 
-Bảng dưới đây đối chiếu các chức năng của MovieRec với tiêu chí phần mềm. Chương 5 đánh giá các phương pháp gợi ý và trình bày kết quả kiểm thử.
+Bảng dưới đây đối chiếu các chức năng của MovieRec với tiêu chí phần mềm. [Mục 5.2](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61) ghi kết quả kiểm thử. [Mục 5.4](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74) đánh giá sai số dự đoán trên MovieLens.
 
 ### 1.1. Đối chiếu Sheet Phần mềm (Tối thiểu 10 chức năng đối tượng + 2 chức năng quy trình)
 | STT | Phân loại | Tên chức năng / Màn hình | Đường dẫn UI / Endpoint API | Ghi chú kỹ thuật |
@@ -26,6 +26,20 @@ Bảng dưới đây đối chiếu các chức năng của MovieRec với tiêu
 | 12 | **Quy trình (1)** | **Quy trình Gợi ý Cá nhân hóa Đa nhánh & Fallback** | `/recommendations` · `GET /api/recommendations` | Tự động điều phối Cold-start → Item-KNN → SVD + giải thích lý do |
 | 13 | **Quy trình (2)** | **Quy trình Nhập dữ liệu MovieLens & Huấn luyện nền** | `/admin/data`, `/admin/models` · `POST /api/admin/import`, `/train` | Kiểm tra SHA-256 → Làm sạch → Huấn luyện nền → Validate → Phát hành |
 | 14 | **Thống kê & Report** | **Bảng điều khiển Thống kê & Xuất Báo cáo CSV** | `/admin` · `GET /api/admin/stats`, `/report/movies.csv` | Biểu đồ phân bố điểm, thể loại, lượt gọi AI + Xuất CSV có BOM UTF-8 |
+
+### 1.2. Đối chiếu thiết kế với các ca kiểm thử
+
+| Nghiệp vụ | Mã ca tiêu biểu | Kết quả quan sát |
+|---|---|---|
+| UC04, chấm và sửa điểm | TC07 | Đổi 4,0 thành 2,5 sao chỉ giữ một dòng. Ba mức 0,0, 3,3 và 5,5 đều nhận mã 422. |
+| UC05, danh sách muốn xem | TC08, TC15 | Người khác không xóa được dữ liệu của chủ tài khoản. Quản trị viên không nhận ghi chú riêng. |
+| UC06 và UC10, gợi ý và huấn luyện | TC09, TC10, TC16 | Tài khoản mới nhận phim phổ biến. Khi hồ sơ đã học thay đổi, hệ thống chuyển từ SVD về Item-KNN. Lời giải thích loại phim ẩn. |
+| Chuyển dữ liệu | TC17 | Lần chuyển có lỗi hoàn tác toàn bộ. Lần chuyển hợp lệ có đủ 15 bảng. |
+| Chỉ số và thuật toán | TC18–TC22 | Công thức khớp phép tính tay. Các tập không trùng cặp người dùng và phim. |
+| Báo cáo và cấu hình | TC23–TC26 | Lần chạy đầy đủ và chạy nhanh trả đúng các bảng tương ứng. Chương trình giữ nguyên cấu hình khi thiếu địa chỉ kết nối mới. |
+| Sao lưu hồ sơ | JS01–JS05 | Khôi phục đủ 401 đánh giá từ ba trang và phát hiện trường hợp dữ liệu thiếu hoặc ghi thất bại. |
+
+TC18 dùng hai cặp điểm để kiểm tra công thức tính MAE và RMSE. Để đánh giá mô hình, [chương trình phân tích lỗi](../../scripts/reports/prediction_errors.py) tính lại dự đoán trên 13.875 cặp người dùng và phim đủ điều kiện của lần chạy `20261128-225013`. Kết quả nằm ở Bảng 5.12–5.15. Ba bảng trên trang quản trị dùng để đối chiếu Bảng 5.1–5.3.
 
 ---
 

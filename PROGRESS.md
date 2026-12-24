@@ -7,8 +7,8 @@
 | Giai đoạn | Yêu cầu | Sản phẩm để đối chiếu |
 |---|---|---|
 | Giai đoạn 2 | Hoàn thành Chương 1–4. | [Bản sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) có phần phân tích dữ liệu, UML, hai ERD và [sơ đồ từ pgAdmin](data/processed/figures/postgresql_database_diagram.png) ở Hình 4.17. Phụ lục A–C gồm từ điển 15 bảng, ràng buộc, chỉ mục và SQL. |
-| Giai đoạn 3 | Hoàn thành và nộp kết quả, đánh giá ngày **31/12/2026**. | [Thực nghiệm](artifacts/experiments/20261109-224136/test_results.csv) và [kiểm thử](backend/tests/) ở Chương 5. |
-| Nộp báo cáo | **04/01/2027** | [Báo cáo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
+| Giai đoạn 3 | Hoàn thành và nộp kết quả, đánh giá ngày **31/12/2026**. | [Thực nghiệm](artifacts/experiments/20261109-224136/test_results.csv), [31 ca kiểm thử](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61) và [phân tích lỗi dự đoán](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74) ở Chương 5. |
+| Nộp báo cáo | **04/01/2027** | Báo cáo sáu chương ([Word](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx), [PDF](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf)) |
 | Chấm và chỉnh sửa | **04/01/2027 đến 11/01/2027** | [Slide](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) và [ghi chú thuyết trình](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md) |
 
 Các mốc trên theo thông báo điều chỉnh của ThS. Võ Văn Phúc và mục 1.3.2 của báo cáo. Khi cập nhật phiếu lớp, rà từ giai đoạn 1 và ghi riêng ngày nộp thực tế, nhận xét của giảng viên. Các liên kết chỉ xác nhận sản phẩm hiện có.
@@ -24,7 +24,7 @@ Các mốc trên theo thông báo điều chỉnh của ThS. Võ Văn Phúc và 
 | G2.2 | 05/12/2026 | [Làm sạch và chia tập](ml/prepare_data.py) |
 | G2.3 | 10/12/2026 | [Đặc trưng và mô hình cơ sở](artifacts/baseline/baseline_grid_results.csv) |
 | G3.1 | 17/12/2026 | [Huấn luyện bốn mô hình](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) |
-| G3.2 | 24/12/2026 | [Tinh chỉnh tham số và kiểm định chéo](artifacts/experiments/20261109-224136/before_after_optimization.csv) |
+| G3.2 | 24/12/2026 | [Tinh chỉnh tham số và kiểm định chéo](artifacts/experiments/20261109-224136/before_after_optimization.csv), [phân tích sai số trong Notebook 02](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) |
 | G3.3 | 31/12/2026 | [Trình diễn trên website](docs/defense/DEMO_AND_DEFENSE_QA.md) |
 
 ## Mã công việc giai đoạn 4–5

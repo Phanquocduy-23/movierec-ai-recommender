@@ -7,7 +7,8 @@ import zipfile
 
 from docx import Document
 from system_figures import diagram_images
-from report_data import CHANGE, CV, DOCS, FULL, SHORT, METHODS, ROOT, RUN, postgres_score, test_rows, variation, vn
+from report_data import (CHANGE, CV, DOCS, FULL, SHORT, METHODS, ROOT, RUN, chapter5,
+                         js_score, postgres_score, test_rows, variation, vn)
 
 EXPORT_DIR = ROOT / "exports"
 
@@ -156,19 +157,53 @@ def verify_data_tables(doc):
 
 
 def verify_test_totals(doc):
-    """Tách số ca JavaScript khỏi tổng pytest khi kiểm tra tài liệu đi kèm."""
-    expected = postgres_score(doc)
+    """Đối chiếu riêng hai bộ kiểm thử và ngày chạy với Chương 5."""
+    tables, date = chapter5()
+    scores = {"pytest": postgres_score(doc), "JavaScript": js_score()}
+    score_pattern = re.compile(r"\b(\d+/\d+)\s+ca\b(?:\s+(pytest|Python|JavaScript))?")
+
+    def check_scores(path, text):
+        found = set()
+        for line in text.splitlines():
+            for match in score_pattern.finditer(line):
+                value, label = match.groups()
+                if not label and not ("PostgreSQL" in line or "Bảng 5.5" in line):
+                    continue
+                suite = "JavaScript" if label == "JavaScript" else "pytest"
+                if value != scores[suite]:
+                    raise ValueError(f"{path.name}: {suite} ghi {value}, cần {scores[suite]}.")
+                found.add(suite)
+                sentence = line[:match.start()].rsplit(". ", 1)[-1]
+                for stamp in re.findall(r"\b\d{2}/\d{2}/\d{4}\b", sentence):
+                    if stamp != date:
+                        raise ValueError(f"{path.name}: kiểm thử ghi ngày {stamp}, cần {date}.")
+        return found
+
     paths = [ROOT / "README.md", ROOT / "PROGRESS.md", *DOCS.rglob("*.md")]
     for path in paths:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if "PostgreSQL" in line or "Bảng 5.5" in line:
-                for score in re.findall(r"\b(\d+/\d+)\s+ca\b(?!\s+JavaScript)", line):
-                    if score != expected:
-                        raise ValueError(f"{path.name} ghi {score}, Bảng 5.5 ghi {expected}.")
-    for path in (DOCS / "weekly").glob("*BaoCaoTuan6.docx"):
-        text = "\n".join(p.text for p in Document(path).paragraphs)
-        if re.findall(r"\b(\d+/\d+)\s+ca pytest\b", text) != [expected]:
-            raise ValueError(f"Tổng số ca pytest của {path.name} chưa khớp Bảng 5.5.")
+        check_scores(path, path.read_text(encoding="utf-8"))
+
+    cases = {r[0]: r for n in range(6, 12) for r in tables[n][1:]}
+    for week, numbers in [(4, [12]), (5, [13, 15]), (6, [5])]:
+        path, = (DOCS / "weekly").glob(f"*BaoCaoTuan{week}.docx")
+        weekly = Document(path)
+        text = "\n".join(p.text for p in weekly.paragraphs)
+        rows = [[[c.text.strip() for c in r.cells] for r in t.rows] for t in weekly.tables]
+        for n in numbers:
+            if tables[n] not in rows:
+                raise ValueError(f"Tuần {week} khác Bảng 5.{n}.")
+        if week == 6:
+            if check_scores(path, text) != set(scores) or date not in text:
+                raise ValueError("Tuần 6 thiếu kết quả hoặc ngày kiểm thử.")
+            samples = table_by_header(weekly, "Mã ca")
+            seen = set()
+            for row in samples.rows[1:]:
+                cells = [c.text.strip() for c in row.cells]
+                if cells[0] in seen or cases.get(cells[0]) != cells:
+                    raise ValueError(f"Tuần 6 khác Chương 5 ở ca {cells[0]}.")
+                seen.add(cells[0])
+            if {code[:2] for code in seen} != {"TC", "JS"}:
+                raise ValueError("Tuần 6 cần có ví dụ của cả hai bộ kiểm thử.")
 
 
 def verify():

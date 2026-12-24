@@ -1,4 +1,5 @@
 """Recompute Chapter 5 from the published split, without loading model files."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -127,5 +128,54 @@ def analyze():
     return result
 
 
+def check_report(result):
+    """Compare the four Word tables at their displayed precision, including labels."""
+    from scripts.reports.report_data import chapter5, vn
+
+    tables, _ = chapter5()
+
+    def count(value):
+        return f"{value:,}".replace(",", ".")
+
+    def signed(value):
+        return ("+" if value > 0 else "−" if value < 0 else "") + vn(abs(value))
+
+    def compare(number, rows):
+        actual = tables[number][1:]
+        if len(actual) != len(rows):
+            raise ValueError(f"Bảng 5.{number} thiếu hoặc thừa dòng.")
+        for row, expected in zip(actual, rows):
+            if row != expected:
+                raise ValueError(f"Bảng 5.{number}: {row} khác kết quả tính lại {expected}")
+
+    distribution = []
+    for key, label in METHODS.items():
+        s = result["methods"][key]
+        distribution.append([label, signed(s["bias"]), count(s["within_half"]),
+                             count(s["within_one"] - s["within_half"]),
+                             count(s["over_one"]), count(s["over_two"])])
+    compare(12, distribution)
+    for number, group, labels in [
+        (13, "rating", {"0.5-2": "0,5–2,0", "2.5-3.5": "2,5–3,5", "4-5": "4,0–5,0"}),
+        (14, "support", {"1-9": "1–9", "10-49": "10–49", "50+": "Từ 50"}),
+    ]:
+        rows = []
+        for key, label in labels.items():
+            s = result[group][key]
+            rows.append([label, count(s["n"]), signed(s["bias"]), vn(s["mae"]),
+                         vn(s["rmse"]), count(s["over_one"]), vn(100 * s["over_one"] / s["n"], 2)])
+        compare(number, rows)
+    compare(15, [[str(r["user"]), r["title"], vn(r["actual"], 1), vn(r["prediction"]),
+                  signed(r["error"]), count(r["rank"])] for r in result["examples"].values()])
+
+
 if __name__ == "__main__":
-    print(json.dumps(analyze(), ensure_ascii=False, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-report", action="store_true", help="Verify Word tables 5.12–5.15")
+    args = parser.parse_args()
+    result = analyze()
+    if args.check_report:
+        check_report(result)
+        print(f"{result['run']} OK: tables 5.12–5.15, {result['eligible']} eligible ratings")
+    else:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
