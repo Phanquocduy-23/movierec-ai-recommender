@@ -35,7 +35,7 @@ Giữ mã theo sổ lớp để tra cứu. Hạn nộp và tuần chấm áp d�
 |---|---|
 | G4.1 | [Đánh giá trên tập kiểm tra](artifacts/experiments/20261109-224136/test_results.csv) |
 | G4.2 | [Kiểm thử Python](backend/tests/), [kiểm thử JavaScript](frontend/tests/profileBackup.test.js) và [phân tích sai số dự đoán](scripts/reports/prediction_errors.py) |
-| G4.3 | [Bộ cài Windows](CAI_DAT_DEMO.bat), [hướng dẫn cài đặt](docs/defense/g43/HUONG_DAN_CAI_DAT.pdf) và [kịch bản quay 7 phút](docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf). Còn quay, kiểm tra và nộp video. |
+| G4.3 | [Bộ cài Windows](CAI_DAT_DEMO.bat), [hướng dẫn cài đặt](docs/defense/g43/HUONG_DAN_CAI_DAT.pdf) và [kịch bản video 10 phút](docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf). Đã kiểm tra bản ghi có lời thuyết minh ngày 27/12/2026. Video lưu riêng ngoài kho. Chưa xác nhận nộp video và hướng dẫn cho giảng viên. |
 | G5.1 | [Bản thảo sáu chương](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) |
 | G5.2 | [Slide và chỉnh sửa theo góp ý](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) |
 | G5.3 | [Đóng gói, nộp và bảo vệ](docs/defense/TONG_HOP_DONG_GOI_DO_AN_235019.md) |

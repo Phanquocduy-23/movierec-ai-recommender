@@ -6,14 +6,14 @@
 
 ## Phần 1. Trình diễn khi bảo vệ (5–7 phút)
 
-Để quay video G4.3, dùng [bộ cài trên bản giải nén mới](g43/HUONG_DAN_CAI_DAT.md) và [kịch bản có lời thoại từng cảnh](g43/KICH_BAN_QUAY_DEMO.md). Phần dưới gợi ý thêm các thao tác khi thầy đặt câu hỏi.
+Kịch bản bảo vệ trực tiếp được rút gọn. Để thực hiện video G4.3 dài 10 phút, dùng [bộ cài trên bản giải nén mới](g43/HUONG_DAN_CAI_DAT.md) và [kịch bản có lời thoại từng cảnh](g43/KICH_BAN_QUAY_DEMO.md). Phần dưới gợi ý thêm các thao tác khi thầy đặt câu hỏi.
 
 > **Chuẩn bị trước giờ lên bảng 10 phút:**
 > 1. Mở `run_web.bat` trên máy đã cấu hình PostgreSQL. Kiểm tra dữ liệu MovieLens, mô hình đang phục vụ, ba tài khoản người dùng mẫu và tài khoản quản trị. Lần đầu cài đặt, làm theo [README](../../README.md).
 > 2. Mở sẵn 2 tab trình duyệt: `http://127.0.0.1:5173` (Giao diện Web) và `http://127.0.0.1:8000/docs` (Swagger API).
 
 ### Phút 1: Giới thiệu & Trạng thái Cold-start (Khách / Tài khoản mới)
-1. Mở trang chủ khi chưa đăng nhập hoặc dùng `demo_new` / `Demo@123` nếu tài khoản này vẫn chưa chấm phim nào.
+1. Mở trang chủ khi chưa đăng nhập hoặc nhập thủ công tên tài khoản và mật khẩu `demo_new` / `Demo@123` nếu tài khoản này vẫn chưa chấm phim nào.
 2. Mở [Gợi ý phim](http://127.0.0.1:5173/recommendations) và chọn **Tự động điều phối**. Khi chưa có điểm, hệ thống hiển thị nhãn **Popularity WR** và xếp hạng phim theo điểm phổ biến có trọng số.
 
 ### Phút 2–3: Chấm điểm thực tế & Cá nhân hóa tức thời bằng Item-based KNN

@@ -3,13 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { ErrorBox } from '../components/ui'
 
-const DEMO_ACCOUNTS = [
-  { label: 'Quản trị viên (Admin)', user: 'admin', pass: 'Admin@123', desc: 'Toàn quyền thống kê, quản lý phim, train & rollback mô hình' },
-  { label: 'Fan Hành Động / Sci-Fi', user: 'demo_action', pass: 'Demo@123', desc: 'Ban đầu có 20 lượt chấm, ưu tiên Action và Sci-Fi' },
-  { label: 'Fan Tình Cảm / Drama', user: 'demo_romance', pass: 'Demo@123', desc: 'Ban đầu có 18 lượt chấm, ưu tiên Romance và Drama' },
-  { label: 'Tài khoản mới (Cold-start)', user: 'demo_new', pass: 'Demo@123', desc: 'Ban đầu chưa có điểm, nhận gợi ý theo độ phổ biến' },
-]
-
 export function Login() {
   const { login } = useAuth()
   const nav = useNavigate()
@@ -24,45 +17,22 @@ export function Login() {
     catch (err) { setError(err.message) } finally { setBusy(false) }
   }
 
-  const quickLogin = async (u, p) => {
-    setForm({ username: u, password: '' })
-    setBusy(true); setError('')
-    try { await login(u, p); nav(loc.state?.from || '/') }
-    catch (err) { setError(err.message) } finally { setBusy(false) }
-  }
-
   return (
-    <div className="auth-wrap">
-      <form className="auth-card card" onSubmit={submit}>
-        <h1>Đăng nhập</h1>
-        <label>Email hoặc tên đăng nhập<input required value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} /></label>
-        <label>Mật khẩu<input required type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label>
-        <ErrorBox error={error} />
-        <button className="btn block" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
-        <p className="muted small">Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>
-      </form>
-
-      {['localhost', '127.0.0.1'].includes(location.hostname) && (
-      <div className="auth-card card">
-        <h3>Đăng nhập nhanh (Phục vụ Demo Bảo vệ)</h3>
-        <p className="muted small">Bấm 1 chạm để chuyển nhanh giữa các kịch bản người dùng trong buổi bảo vệ:</p>
-        <div className="demo-account-list">
-          {DEMO_ACCOUNTS.map(acc => (
-            <button
-              key={acc.user}
-              type="button"
-              disabled={busy}
-              className="demo-acc-btn"
-              onClick={() => quickLogin(acc.user, acc.pass)}
-            >
-              <div className="demo-acc-title">{acc.label}</div>
-              <div className="muted small">{acc.desc}</div>
-              <code className="small">{acc.user}</code>
-            </button>
-          ))}
-        </div>
-      </div>)}
-    </div>
+    <form className="auth-card card login-card" onSubmit={submit}>
+      <h1>Đăng nhập</h1>
+      <p className="muted">Đăng nhập để xem gợi ý theo sở thích và lưu lại những phim bạn muốn xem.</p>
+      <label>Email hoặc tên đăng nhập
+        <input name="username" autoComplete="username" required value={form.username}
+          onChange={e => setForm({ ...form, username: e.target.value })} />
+      </label>
+      <label>Mật khẩu
+        <input name="password" type="password" autoComplete="current-password" required
+          value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+      </label>
+      <ErrorBox error={error} />
+      <button type="submit" className="btn block" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
+      <p className="muted small">Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>
+    </form>
   )
 }
 

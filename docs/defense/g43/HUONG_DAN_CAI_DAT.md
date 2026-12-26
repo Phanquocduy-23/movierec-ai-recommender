@@ -12,7 +12,7 @@ Mở PowerShell. Chạy lần lượt `py -3.14 -V`, `node -v` và `npm.cmd -v`.
 
 ### 02  |  Giải nén trước khi mở
 
-Trên GitHub chọn **Code**, rồi **Download ZIP**. Nhấp phải tệp ZIP, chọn **Extract All** vào thư mục trống như `C:\Demo`. Mở thư mục con có **CAI_DAT_DEMO.bat**, **run_web.bat**, backend và frontend. Giữ nguyên vị trí này sau khi cài.
+Dùng ZIP G4.3 được gửi kèm hoặc chọn **Code** rồi **Download ZIP** trên GitHub. Nhấp phải tệp ZIP, chọn **Extract All** vào thư mục trống như `C:\Demo`. Mở thư mục con có **CAI_DAT_DEMO.bat**, **run_web.bat**, backend và frontend. Giữ nguyên vị trí này sau khi cài.
 
 ### 03  |  Chạy CAI_DAT_DEMO.bat
 
@@ -32,9 +32,9 @@ Từ lần thứ hai, mở trực tiếp run_web.bat. Bản demo dùng hai cửa
 
 Mở **run_web.bat** và chờ API sẵn sàng. Nếu trang tải trước API, bấm F5. Nếu trình duyệt chưa mở, vào `http://127.0.0.1:5173`. Kiểm tra `http://127.0.0.1:8000/api/health` rồi `http://127.0.0.1:5173/api/health`. Cả hai phải trả về trường **status** bằng **ok**.
 
-### 02  |  Đăng nhập nhanh bằng tài khoản mẫu
+### 02  |  Nhập tài khoản và mật khẩu
 
-Bấm **Đăng nhập** và chọn thẻ tài khoản bên cạnh biểu mẫu. Ba tài khoản `demo_new`, `demo_action`, `demo_romance` dùng `Demo@123`. Tài khoản `admin` dùng `Admin@123`. Chỉ dùng các tài khoản mẫu trên máy cục bộ.
+Vào **Đăng nhập**, nhập tên và mật khẩu rồi bấm **Đăng nhập**. Đăng xuất trước khi đổi tài khoản. Ba tài khoản `demo_new`, `demo_action`, `demo_romance` dùng `Demo@123`. Tài khoản `admin` dùng `Admin@123`. Chỉ dùng trên máy cá nhân.
 
 ### 03  |  Xác nhận gợi ý và dữ liệu thực nghiệm
 

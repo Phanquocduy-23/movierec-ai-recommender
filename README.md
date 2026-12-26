@@ -16,13 +16,13 @@ Báo cáo 6 chương ([Word](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) �
 
 ## Bản demo G4.3 trên Windows
 
-[Tải mã nguồn ZIP](https://github.com/Phanquocduy-23/movierec-ai-recommender/archive/refs/heads/main.zip) · [Hướng dẫn cài đặt](docs/defense/g43/HUONG_DAN_CAI_DAT.md) ([PDF](docs/defense/g43/HUONG_DAN_CAI_DAT.pdf)) · [Kịch bản quay 7 phút](docs/defense/g43/KICH_BAN_QUAY_DEMO.md) ([PDF](docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf))
+[Tải mã nguồn ZIP](https://github.com/Phanquocduy-23/movierec-ai-recommender/archive/refs/heads/main.zip) · [Hướng dẫn cài đặt](docs/defense/g43/HUONG_DAN_CAI_DAT.md) ([PDF](docs/defense/g43/HUONG_DAN_CAI_DAT.pdf)) · [Kịch bản video 10 phút](docs/defense/g43/KICH_BAN_QUAY_DEMO.md) ([PDF](docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf))
 
 Dùng Windows x64, Python 3.14 x64 có lệnh `py`, Node.js 20 trở lên kèm npm, PostgreSQL 17 (đã thử với 17.11) và Internet khi cài lần đầu. Nếu máy đã cấu hình MovieRec, bạn vẫn mở `run_web.bat` như trước. Dùng bản giải nén riêng để quay với hồ sơ mẫu.
 
 1. Giải nén vào thư mục trống. Đóng phiên web cũ trên cổng 8000 và 5173. Mở [CAI_DAT_DEMO.bat](CAI_DAT_DEMO.bat) một lần bằng tài khoản Windows thông thường.
 2. Mở [KIEM_TRA_DEMO.bat](KIEM_TRA_DEMO.bat). Bản mới có 15 bảng, 9.742 phim, 100.836 đánh giá MovieLens, 38 lượt chấm mẫu trên web, 4 tài khoản và 1 mô hình đang hoạt động.
-3. Mở [run_web.bat](run_web.bat), vào [MovieRec](http://127.0.0.1:5173) và chọn tài khoản mẫu trên trang đăng nhập. Những lần sau chỉ cần bước này.
+3. Mở [run_web.bat](run_web.bat), vào [MovieRec](http://127.0.0.1:5173) rồi bấm **Đăng nhập**. Nhập tên tài khoản và mật khẩu theo [bảng tài khoản mẫu](backend/AUTHENTICATION_SETUP.md). Những lần sau chỉ cần bước này.
 4. Khi quay xong, nhấn `Ctrl+C` ở cả hai cửa sổ web rồi chạy [DUNG_CSDL_DEMO.bat](DUNG_CSDL_DEMO.bat). Lần mở sau vẫn giữ dữ liệu của bản demo.
 
 Bộ cài tạo cụm PostgreSQL riêng trong `.demo/` trên `127.0.0.1`, ưu tiên cổng 55433, và sinh khóa trong `backend/.env`. Giữ nguyên đường dẫn sau khi cài. Chỉ chia sẻ ZIP gốc. Không chạy thêm các bước cài thủ công hoặc Docker bên dưới trong cùng bản demo.
@@ -121,7 +121,7 @@ docker compose up -d --build --wait
 
 ## Kịch bản demo
 
-Ở trang đăng nhập, chọn tài khoản mẫu. Chỉ sử dụng các tài khoản và cơ sở dữ liệu demo ở môi trường cục bộ.
+Nhập tên tài khoản và mật khẩu vào biểu mẫu rồi bấm **Đăng nhập**. Đăng xuất trước khi chuyển sang hồ sơ khác. Xem [thông tin đăng nhập của bốn tài khoản mẫu](backend/AUTHENTICATION_SETUP.md). Chỉ dùng chúng trong bản demo cục bộ.
 
 | Tài khoản | Cách kiểm tra |
 |---|---|
@@ -238,7 +238,7 @@ Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đ�
 
 ## Vận hành bản G4.3 trên máy cá nhân
 
-Chỉ dùng tài khoản mẫu trên máy riêng. Nút đăng nhập nhanh ẩn mật khẩu nhưng thông tin demo vẫn có trong gói cài. Không mở máy chủ demo ra Internet. Khi triển khai ở môi trường khác, bỏ tài khoản mẫu và dùng HTTPS. Web dùng cookie HttpOnly, SameSite Strict và đường dẫn `/api`. Các công cụ gọi API riêng vẫn có thể dùng Bearer. Phiên và bộ đếm đăng nhập được giữ trong một tiến trình API. Khởi động lại API sẽ buộc đăng nhập lại. Nhiều tiến trình cần dùng kho phiên và bộ đếm chung.
+Chỉ dùng tài khoản mẫu trên máy riêng. Mật khẩu mẫu có trong hướng dẫn cài đặt. Không mở máy chủ demo ra Internet. Khi triển khai ở môi trường khác, bỏ tài khoản mẫu và dùng HTTPS. Web dùng cookie HttpOnly, SameSite Strict và đường dẫn `/api`. Các công cụ gọi API riêng vẫn có thể dùng Bearer. Phiên và bộ đếm đăng nhập được giữ trong một tiến trình API. Khởi động lại API sẽ buộc đăng nhập lại. Nhiều tiến trình cần dùng kho phiên và bộ đếm chung.
 
 Sau 5 lần sai liên tiếp trong cửa sổ 5 phút, lần thử tiếp theo bị giới hạn. Tệp nhập MovieLens giới hạn 16 MiB nén, 64 MiB giải nén và 32 mục. Chỉ movies.csv, ratings.csv và links.csv được dùng. Trên bản Windows cài mới, tài khoản chạy ứng dụng không sở hữu các bảng, không có quyền tạo bảng hay TRUNCATE.
 

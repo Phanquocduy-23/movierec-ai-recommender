@@ -1,191 +1,205 @@
-# Kịch bản quay video MovieRec
+# Kịch bản video MovieRec 10 phút
 
 MovieRec • Phan Quốc Duy • 235019 • DH23TIN05
 
-## Chuẩn bị trước khi quay
+## Chuẩn bị bản trình diễn
 
-Lời thoại gợi ý được in nghiêng ở trang 2–6. Khi quay, đọc những số đang hiện trên màn hình. Các mốc thời gian tính trên video sau khi cắt đoạn chờ tải.
+MovieRec  •  Video 10 phút có lời thuyết minh, không phụ đề. Dùng bản cài mới để đối chiếu các thao tác và số liệu ngày 27/12/2026.
 
-### Mở web  |  Dùng bản riêng để quay
+### Bước 1  |  Mở đúng bản demo
 
-Trong thư mục G4.3 đã cài, chạy **KIEM_TRA_DEMO.bat**, rồi mở **run_web.bat**. Giữ hai cửa sổ dịch vụ chạy. Mở `http://127.0.0.1:5173` trong cửa sổ riêng tư. Phóng to cửa sổ để thấy thanh điều hướng phía trên. Thử ghi 10 giây ở 1920 × 1080, 30 hình/giây và nghe lại tiếng.
+Chạy `KIEM_TRA_DEMO.bat` rồi `run_web.bat`. Mở `http://127.0.0.1:5173`. Kiểm tra 9.742 phim, 100.836 đánh giá MovieLens và 38 đánh giá web trên bản cài mới.
 
-### Hồ sơ  |  Xác nhận trạng thái trước khi ghi
+### Bước 2  |  Kiểm tra bốn hồ sơ
 
-Bấm **Đăng nhập** ở góc trên bên phải. Tại **Đăng nhập nhanh**, bấm một lần vào **Tài khoản mới (Cold-start)**. Kiểm tra **Đã chấm** hiện **Lịch sử đánh giá (0)** và **Muốn xem** hiện **Danh sách Muốn xem (0)**. Bấm **Đăng xuất** để về trang chủ. Nếu còn dữ liệu tập, xem trang 7.
+Nhập tên và mật khẩu tại **Đăng nhập**. Dùng `demo_new` chưa chấm phim, `demo_action` đã chấm 20 phim, `demo_romance` đã chấm 18 phim và `admin` để xem thống kê. Đăng xuất sau mỗi lượt. Mật khẩu mẫu nằm ở trang 2 của hướng dẫn cài đặt.
 
-### Tài liệu  |  Chuẩn bị báo cáo và slide trong thư mục docs
+### Bước 3  |  Mở tài liệu đối chiếu
 
-Mở hai thẻ PDF báo cáo sáu chương ở trang **74** và **61**. Dùng số trang của trình đọc PDF. Mở sẵn **slide 13** cho phần kiểm thử. **Slide 16** và trang PDF **106–107** dùng để giải thích số liệu nếu thầy hỏi. Khi ghi nhiều thẻ, chọn ghi cả cửa sổ trình duyệt.
+Chuẩn bị báo cáo sáu chương, các Bảng 5.12, 5.13 và 5.15. Mở thêm trang 13 của slide để minh họa kiểm thử. Các mốc ở những trang sau tính từ đầu video. Lời in nghiêng là lời gợi ý khi trình bày.
 
-### Khung hình  |  Giữ các đoạn chuyển cảnh gọn
+### Bước 4  |  Bắt đầu ở trạng thái khách
 
-Ẩn thông báo và các thẻ cá nhân. Thẻ đăng nhập nhanh trên máy cục bộ đã ẩn mật khẩu. Giữ tên tài khoản trên thanh điều hướng. Chờ áp phích và số liệu tải xong. Tránh mở trailer, tệp cấu hình hoặc cửa sổ lệnh khi quay.
+Đóng thông báo cá nhân, đăng xuất và trở về trang chủ. Không hiển thị mật khẩu lúc nhập. Khi đổi hồ sơ, kiểm tra tên tài khoản ở góc trên bên phải.
 
-**Lưu ý**  Đổi tài khoản bằng Đăng xuất, Đăng nhập rồi bấm thẻ mới. Mỗi lần mở Gợi ý AI, dùng ô Top 20 phim phía trên để chọn Top 10 phim. Giữ nguyên ô Lọc thể loại trong danh sách bên dưới.
+**Lưu ý**  Nếu chỉ xem lại video, mở 08_235019_PhanQuocDuy_Demo_G43.mp4. Tệp này được lưu riêng, không nằm trong kho mã nguồn hoặc ZIP cài đặt.
 
 ## 01   Từ khách đến tài khoản mới
 
-00:00 - 01:20    /    Mở đầu bằng câu hỏi. Dùng cùng một phim và giữ nguyên chế độ tự động để thấy tác động của lượt chấm.
+00:00 – 01:53    /    Quan sát cách website gợi ý khi người xem chưa chấm phim.
 
-### 00:00 - 00:22  |  Trang chủ của khách
+### 00:00–00:36  |  Nêu câu hỏi trên trang chủ
 
-Bắt đầu từ đầu trang. Giữ logo **MovieRec** và thanh điều hướng trong khung hình. Cuộn đến một hàng phim, dừng hai giây rồi trở lên. Phim nổi bật có thể tự thay đổi.
+Giới thiệu Phan Quốc Duy, 235019, lớp DH23TIN05, đồ án cơ sở 2 và website MovieRec. Lướt qua danh sách phim.
 
-> Em chào thầy Phúc. Em là Phan Quốc Duy, mã số sinh viên 235019, lớp DH23TIN05. Đề tài của em là xây dựng website gợi ý phim cá nhân hóa ứng dụng trí tuệ nhân tạo sử dụng lọc cộng tác dựa trên đánh giá người dùng. Một lượt chấm phim sẽ thay đổi gợi ý ra sao?
+> Em muốn thử xem chỉ một lần chấm điểm có làm thay đổi danh sách gợi ý hay không.
 
-### 00:22 - 00:47  |  Tìm Inception khi chưa đăng nhập
+### 00:36–01:10  |  Tìm phim và xác định điểm ban đầu
 
-Bấm **Khám phá**. Giữ **Tất cả thể loại**. Nhập **2010** ở cả **Từ năm** và **Đến năm**. Gõ **Inception** vào **Tìm theo tên phim** trong bộ lọc rồi bấm **Lọc phim**. Mở kết quả duy nhất. Trỏ vào năm, thể loại, **Điểm cộng đồng MovieLens** và **Điểm của bạn**.
+Mở **Khám phá**. Nhập Inception, đặt cả hai ô năm là 2010, bấm **Lọc phim**. Mở kết quả duy nhất và chỉ vào **Điểm của bạn**.
 
-> Em lọc phim theo tên và năm phát hành. Đây là Inception năm 2010. Điểm cộng đồng được tổng hợp từ các lượt đánh giá. Ở mục Điểm của bạn, màn hình hiện Chưa chấm.
+> Điểm bên cạnh tên phim là điểm cộng đồng. Còn ở mục Điểm của bạn, phim vẫn chưa được chấm.
 
-### 00:47 - 01:20  |  Ghi lại mốc khi tài khoản chưa chấm
+### 01:10–01:28  |  Đăng nhập bằng hồ sơ chưa có điểm
 
-Bấm **Đăng nhập** trên thanh đầu trang, chọn **Tài khoản mới (Cold-start)**. Mở **Gợi ý AI** và đổi **Top 20 phim** thành **Top 10 phim**. Trỏ vào **Đã chấm: 0 phim** rồi bấm **Ẩn chấm nhanh**. Giữ **Tự động điều phối**. Trỏ vào **Popularity WR**, nhãn **Dự phòng** và hai phim đầu.
+Bấm **Đăng nhập**, nhập `demo_new` cùng mật khẩu và xác nhận. Mở **Gợi ý AI**. Giữ **Tự động điều phối**, chọn **Top 10 phim**.
 
-> Tài khoản demo_new chưa chấm phim nào. Hệ thống dùng điểm phổ biến có trọng số để gợi ý ban đầu. Nhãn Dự phòng ở đây sẽ giúp em giải thích thống kê quản trị ở phần sau.
+> Em chọn tài khoản này vì nó chưa có lịch sử đánh giá. Em để hệ thống tự chọn phương pháp và giới hạn danh sách ở 10 phim.
 
-**Lưu ý**  Trong lần tập, hai phim đầu là The Shawshank Redemption và A Streetcar Named Desire. Nếu thứ tự khác, đọc tên đang hiện. Ô Tìm phim cạnh Ctrl K là ô tìm nhanh riêng.
+### 01:28–01:53  |  Đọc phương pháp đang phục vụ
 
-## 02   Chấm điểm và nhận gợi ý
+Chỉ vào nhãn **Dự phòng**, phương pháp Popularity WR và các phim đầu danh sách.
 
-01:20 - 03:10    /    Theo dõi một phim từ lúc lưu vào danh sách đến lúc kiểm tra đề xuất mới.
+> MovieRec xét cả điểm trung bình lẫn số lượt chấm. Nhờ vậy, một phim chỉ có vài đánh giá cao sẽ khó lên đầu bảng.
 
-### 01:20 - 01:45  |  Thử danh sách muốn xem
+**Lưu ý**  Không dùng lượt lưu phim làm điểm đánh giá. Tài khoản ban đầu chưa có điểm nên hệ thống chưa học được sở thích cá nhân.
 
-Vào **Khám phá**, tìm Inception bằng tên, bấm **Lọc phim** rồi mở phim. Bấm **Thêm vào muốn xem**. Khi nút đổi thành **Đã lưu muốn xem**, mở **Muốn xem**. Trỏ vào **Danh sách Muốn xem (1)**, bấm **Bỏ lưu** bên phải dòng phim rồi chờ số (0). Bấm **Quay lại** của trình duyệt một lần để về chi tiết.
+## 02   Thay đổi một đánh giá
 
-> Em có thể lưu một phim để xem sau. Danh sách đã trở về trống và em vẫn chưa chấm điểm.
+01:53 – 04:06    /    Kiểm tra sự khác nhau giữa lưu phim, chấm điểm và nhận gợi ý.
 
-### 01:45 - 02:25  |  Sửa điểm rồi lưu bình luận
+### 01:53–02:24  |  Thêm rồi bỏ lưu Inception
 
-Ở hàng sao phía trên, bấm nửa phải sao 4, nửa trái sao 3 rồi nửa phải sao 5. Sau mỗi lần bấm, rời chuột khỏi hàng sao và chờ **Đã lưu đánh giá** lần lượt hiện **4**, **2.5**, **5**. Cuộn đến **Viết đánh giá & bình luận**. Kiểm tra điểm kèm là **5.0**. Gõ “Bối cảnh giấc mơ và nhịp dựng khiến em muốn xem lại.” Bấm **Lưu cập nhật**.
+Tìm lại phim. Bấm **Thêm vào muốn xem**. Vào **Muốn xem**, kiểm tra Inception và bấm **Bỏ lưu**.
 
-> Em sửa điểm từ bốn xuống hai sao rưỡi. Sau đó em chọn năm sao để thử gợi ý và ghi thêm cảm nhận về phim.
+> Em có thể lưu phim để xem sau. Thao tác này chưa cho biết em thích bộ phim ở mức nào.
 
-### 02:25 - 02:40  |  Kiểm tra đúng một đánh giá
+### 02:24–02:59  |  Chấm điểm và ghi bình luận
 
-Khi tiêu đề đổi thành **Cập nhật bình luận của bạn**, mở **Đã chấm**. Trỏ vào **Lịch sử đánh giá (1)**, dòng Inception, câu nhận xét và **5.0**.
+Mở lại Inception. Chấm 4 sao, chọn nửa trái ngôi sao thứ ba để đổi thành 2,5 rồi chốt 5 sao. Nhập nhận xét về bối cảnh giấc mơ và nhịp dựng. Bấm **Lưu cập nhật**.
 
-> Đây vẫn là một đánh giá. Hệ thống giữ điểm mới nhất và bình luận em vừa nhập.
+> Em giữ mức 5 sao vì muốn tìm thêm những phim tương tự Inception.
 
-### 02:40 - 03:10  |  Đọc lý do gợi ý trên thẻ phim
+### 02:59–03:20  |  Kiểm tra lịch sử
 
-Vào **Gợi ý AI**, chọn **Top 10 phim** và bấm **Ẩn chấm nhanh** nếu đang mở. Trỏ vào **Item-based KNN** cùng lý do ngay trên danh sách. Chỉ dòng **KNN · 5.00** dưới phim đầu và cuộn qua đủ mười phim.
+Mở **Đã chấm**. Đối chiếu một dòng Inception với 5 sao và bình luận vừa lưu.
 
-> Tài khoản mới chưa có trong mô hình SVD. Sau một lượt chấm, hệ thống dùng Item-KNN. Saving Private Ryan được đề xuất vì tương tự Inception. Phim em đã chấm chỉ xuất hiện trong lời giải thích.
+> Dù em đổi điểm hai lần, lịch sử vẫn chỉ có một đánh giá. Vậy danh sách gợi ý đã khác chưa?
 
-**Lưu ý**  Hai phim đầu khi tập là Saving Private Ryan và The Matrix. Số 4.2 trên ảnh là điểm cộng đồng, còn KNN · 5.00 là điểm dự đoán. Lần này hệ thống chọn KNN và không hiện nhãn Dự phòng.
+### 03:20–04:06  |  Giải thích vì sao có Item-KNN
 
-## 03   So sánh các danh sách
+Trở lại **Gợi ý AI**, chọn 10 phim và giữ chế độ tự động. Chỉ vào Item-based KNN, Saving Private Ryan và lời giải thích dưới thẻ. Kiểm tra Inception đã được loại khỏi danh sách.
 
-03:10 - 04:20    /    Giữ nguyên điểm của hai hồ sơ mẫu. Thay đổi lịch sử có thể khiến chế độ tự động chuyển sang Item-KNN.
+> Mô hình SVD chưa học điểm mới. MovieRec dùng Item-KNN để tìm những phim có mẫu đánh giá tương tự Inception.
 
-### 03:10 - 03:32  |  Mở hồ sơ hành động
+**Lưu ý**  Giữ nguyên mô hình đang hoạt động trong suốt lần trình diễn. Huấn luyện lại sẽ thay đổi điều kiện của phép so sánh.
 
-Bấm **Đăng xuất**, **Đăng nhập**, chọn **Fan Hành Động / Sci-Fi**. Mở **Gợi ý AI**, chọn **Top 10 phim** và giữ **Tự động điều phối**. Chỉ **@demo_action**, **20 phim**, điểm trung bình **4.10** và **Biased SVD (Main)**. Dừng ở hai tựa phim đầu.
+## 03   Đối chiếu hai hồ sơ
 
-> Hồ sơ hành động có hai mươi lượt chấm khi huấn luyện. Hệ thống dùng SVD để dự đoán sở thích. Ở đây The Shawshank Redemption đứng đầu, còn Lawrence of Arabia đứng thứ hai.
+04:06 – 05:45    /    Đổi lần lượt phương pháp và tài khoản để nhận ra tác động của từng yếu tố.
 
-### 03:32 - 03:58  |  Một người xem, ba phương pháp
+### 04:06–04:40  |  Xem hồ sơ hành động
 
-Bấm **Đối sánh 3 mô hình**. Chỉ ba cột **SVD**, **Item-based KNN** và **Độ phổ biến**, rồi hai chỉ số phía trên. Bấm **Đang bật: Đối sánh 3 mô hình** để tắt. Khi vẫn ở demo_action, bấm **Xuất gợi ý (CSV)**.
+Đăng xuất, nhập tài khoản `demo_action` và mật khẩu. Vào **Gợi ý AI**, chọn Top 10. Chỉ vào 20 phim đã chấm, trung bình 4,10/5, nhãn Biased SVD và hai phim đầu.
 
-> Với cùng hồ sơ hành động, SVD và KNN gợi ý trùng một phim. Bốn trong mười phim SVD đề xuất nằm ngoài danh sách phổ biến.
+> SVD đã học các đánh giá của hồ sơ này. The Shawshank Redemption đứng đầu, tiếp theo là Lawrence of Arabia.
 
-### 03:58 - 04:20  |  Hai người xem, cùng một phương pháp
+### 04:40–05:06  |  Giữ người xem, đổi phương pháp
 
-Bấm **Đăng xuất**, **Đăng nhập** rồi chọn **Fan Tình Cảm / Drama**. Vào **Gợi ý AI**, đổi về **Top 10 phim**. Chỉ **@demo_romance**, **18 phim**, trung bình **3.94** và nhãn SVD. Trỏ vào **Lawrence of Arabia** ở vị trí đầu.
+Bấm **Đối sánh 3 mô hình**. Chỉ vào SVD, Item-based KNN và độ phổ biến. So sánh hai chỉ số phía trên ba cột.
 
-> Bây giờ em giữ nguyên SVD và thay đổi người xem. Với hồ sơ tình cảm, Lawrence of Arabia lên vị trí thứ nhất. Hai người vẫn có thể thích cùng một phim nhưng thứ tự ưu tiên khác nhau.
+> SVD và Item-KNN chỉ có một phim chung. Bốn trong mười phim SVD đề xuất nằm ngoài danh sách phổ biến.
 
-**Lưu ý**  Hai danh sách SVD của hai người xem có 6 phim chung trong lần tập. Con số 1 trên màn hình đối sánh là số phim chung giữa SVD và KNN của riêng demo_action.
+### 05:06–05:14  |  Lưu kết quả
 
-## 04   Quản trị và thực nghiệm
+Tắt đối sánh, bấm **Xuất gợi ý (CSV)** và kiểm tra tệp `goi_y_ai_svd.csv`.
 
-04:20 - 06:00    /    Giữ hai thẻ thống kê trong khung hình. Đọc số đang hiện thay cho các phần trong ngoặc vuông.
+> Em lưu danh sách để có thể đối chiếu lại.
 
-### 04:20 - 04:35  |  Kiểm tra lượt chấm trên web
+### 05:14–05:45  |  Giữ SVD, đổi hồ sơ
 
-Chọn **Đăng xuất**, **Đăng nhập**, **Quản trị viên (Admin)** rồi **Quản trị**. Ở **Thống kê**, chỉ **Đánh giá từ web** và bấm **Xuất báo cáo phim (CSV)**.
+Đăng xuất rồi đăng nhập bằng `demo_romance`. Chọn Top 10 trong **Gợi ý AI**. Đối chiếu 18 phim, điểm trung bình 3,94/5 và thứ hạng Lawrence of Arabia.
 
-> Em vừa chấm Inception. Dù sửa điểm nhiều lần, số đánh giá trên web chỉ tăng từ 38 lên 39.
+> Vẫn là SVD, nhưng với hồ sơ thích phim tình cảm, Lawrence of Arabia chuyển từ vị trí thứ hai lên đầu.
 
-### 04:35 - 04:58  |  Đổi thể loại và giải thích điều kiện xếp hạng
+**Lưu ý**  Các phim trùng nhau vẫn có thể được ưu tiên khác nhau. Không thay đổi điểm của hai hồ sơ đã huấn luyện trong lúc đối chiếu.
 
-Ở **Top 3 phim theo thể loại**, giữ **Action**. Chỉ **Fight Club**, **The Dark Knight** và **The Princess Bride**. Chuyển sang **Documentary**, trỏ vào **Super Size Me** vừa đủ 50 lượt, rồi trở lại **Action**.
+## 04   Thống kê quản trị
 
-> Em xếp phim theo điểm trung bình từ MovieLens và web. Fight Club dẫn đầu nhóm hành động với 4,277 điểm từ 220 lượt chấm. Ở nhóm phim tài liệu, chỉ hai phim đủ 50 lượt chấm.
+05:45 – 07:28    /    Theo dõi hoạt động trên web và phân biệt nhật ký gợi ý với dữ liệu huấn luyện.
 
-### 04:58 - 05:20  |  Đọc tỷ lệ dự phòng từ toàn bộ nhật ký
+### 05:45–06:03  |  Kiểm tra dữ liệu sau khi chấm
 
-Ở **Tỷ lệ dự phòng AI**, chỉ số lượt dự phòng, tổng lượt và phần trăm lớn. So sánh **Tự động → Phổ biến** và **Tự động → SVD**.
+Đăng nhập bằng `admin`, vào **Quản trị** và mở **Thống kê**. Xuất báo cáo phim. Tệp `movies_report.csv` chứa 9.742 dòng phim.
 
-> Trong [tổng] lượt gợi ý, có [số lượt] dùng dự phòng, chiếm [tỷ lệ] phần trăm. Ví dụ, tài khoản mới được gợi ý phim phổ biến. Với hồ sơ đã học, hệ thống tự chọn SVD và không cần dự phòng.
+> Sau khi em chấm Inception, số đánh giá trên web tăng từ 38 lên 39.
 
-### 05:20 - 05:32  |  Xem mô hình đang phục vụ
+### 06:03–06:33  |  Đọc Top 3 theo thể loại
 
-Mở **Huấn luyện & mô hình**. Trong **Các phiên bản mô hình**, chỉ **Đang hoạt động** và **Dữ liệu fit**. Giữ nguyên phiên bản.
+Chọn Action rồi Documentary. Quan sát điểm và số lượt chấm. Mỗi phim cần ít nhất 50 lượt chấm. Thứ hạng được tính trước khi làm tròn.
 
-> Mô hình đã học 100.874 lượt đánh giá, trước khi em chấm Inception.
+> Fight Club có 4,277 trên 5 sao từ 220 lượt chấm. Nhóm tài liệu chỉ có hai phim đủ điều kiện. Super Size Me vừa đủ 50 lượt.
 
-### 05:32 - 06:00  |  Đối chiếu kết quả Chương 5
+### 06:33–07:09  |  Đọc tỷ lệ dự phòng AI
 
-Mở **Kết quả thực nghiệm**, chọn **20261128-225013 (Chương 5)**. Chỉ hai dòng SVD và User-based KNN. Cuộn qua bảng tối ưu, **Kiểm định chéo 3 phần** và bốn biểu đồ, rồi trở lại bảng đầu.
+Trỏ vào thống kê bên cạnh. Đọc số lượt dự phòng, tổng lượt yêu cầu và tỷ lệ. Liên hệ với lúc `demo_new` chưa chấm phim.
 
-> Trên tập kiểm tra, SVD có sai số thấp nhất với RMSE 0,8721 và MAE 0,6710. User-based KNN dẫn đầu về Precision tại mười và Recall tại mười, lần lượt là 5,52% và 6,89%.
+> Ở lần ghi hình này, 17 trong 35 lượt gợi ý dùng dự phòng, chiếm 48,57%. Tỷ lệ thay đổi mỗi khi có thêm yêu cầu.
 
-**Lưu ý**  Mỗi yêu cầu là một lượt, kể cả yêu cầu của khách. Tỷ lệ dự phòng không đo sai số dự đoán. Con số 25% ở slide 16 chỉ áp dụng cho bốn lượt thử riêng.
+### 07:09–07:28  |  Xác định phiên bản mô hình
 
-## 05   Giải thích kết quả và kết thúc
+Mở màn hình huấn luyện. Chỉ vào phiên bản hoạt động và số lượt đánh giá dùng khi huấn luyện.
 
-06:00 - 07:00    /    Số trang in trong báo cáo nằm trong ngoặc. Dùng số đứng trước ngoặc để chuyển trang trong trình đọc PDF.
+> Mô hình học từ 100.874 lượt đánh giá. Điểm em vừa chấm cho Inception chưa nằm trong số đó.
 
-### 06:00 - 06:15  |  Chỉ hai con số 438 và 374
+**Lưu ý**  Slide 16 và Phụ lục F.5 dùng một phép thử riêng với 1/4 lượt dự phòng (25%). Khi chạy lại, đọc nhật ký hiện tại. Tỷ lệ này không đo sai số AI.
 
-Chuyển sang PDF báo cáo sáu chương, trang **74** (62). Chỉ ô **438** ở cuối dòng **Biased SVD** của Bảng 5.12. Sang trang **75** (63). Trỏ vào đoạn **ngay dưới Bảng 5.13** có số **374 (85,39%)**.
+## 05   Kết quả thực nghiệm
 
-> Trong 438 lượt SVD dự đoán lệch trên hai sao, 374 lượt thuộc nhóm người xem chấm từ nửa sao đến hai sao.
+07:28 – 08:54    /    Mở Kết quả thực nghiệm, chọn lần chạy 20261128-225013 của Chương 5.
 
-### 06:15 - 06:30  |  Giải thích một dự đoán đúng nhưng xếp thấp
+### 07:28–07:55  |  Độ chính xác khi dự đoán điểm
 
-Sang trang **76** (64). Phóng **Bảng 5.15**, trỏ dòng cuối **Bonnie and Clyde (1967)**. Đi từ cột điểm thật sang dự đoán và cuối cùng là hạng. Số 333 nằm trong đoạn giải thích dưới bảng.
+Chỉ dòng Biased SVD và hai cột RMSE, MAE trên tập kiểm tra MovieLens.
 
-> Với người dùng 43, SVD dự đoán đúng năm sao. Có 333 phim cùng đạt mức này. Sau khi sắp thứ tự, phim đứng hạng 43 nên nằm ngoài Top 10.
+> SVD dự đoán điểm sát nhất. RMSE là 0,8721 và MAE là 0,6710. Trung bình mỗi dự đoán lệch khoảng hai phần ba sao.
 
-### 06:30 - 06:45  |  Liên hệ với thao tác sửa điểm
+### 07:55–08:13  |  Chất lượng danh sách 10 phim
 
-Chuyển sang **slide 13**. Chỉ kết quả **34/34**, **5/5** và dòng **TC07**. Nếu dùng báo cáo, mở trang **61** (49), Bảng 5.5, rồi trang **63** (51), dòng đầu Bảng 5.7.
+Chỉ vào dòng User-KNN và các cột Precision@10, Recall@10.
 
-> Cả 34 ca Python trên PostgreSQL 17.11 và 5 ca JavaScript đều đạt. Thao tác sửa điểm từ bốn xuống hai sao rưỡi minh họa một phần của TC07.
+> User-KNN dẫn đầu với Precision@10 là 5,52% và Recall@10 là 6,89%. Dự đoán điểm sát hơn chưa chắc đã giúp xếp hạng tốt hơn.
 
-### 06:45 - 07:00  |  Trở về MovieRec
+### 08:13–08:32  |  Đối chiếu độ ổn định
 
-Quay lại thẻ **Kết quả thực nghiệm**. Giữ bảng đầu trong khung hình. Sau lời cảm ơn, chờ hai giây rồi dừng ghi.
+Cuộn đến bảng tối ưu tham số, kiểm định chéo ba phần và bốn biểu đồ.
 
-> Từ một lượt chấm, MovieRec đã chuyển sang gợi ý theo sở thích. Em muốn bổ sung thông tin nội dung để gợi ý tốt hơn cho phim mới. Em cảm ơn thầy.
+> Em so sánh trước và sau khi chỉnh tham số, rồi kiểm tra chéo để xem kết quả có ổn định không.
 
-**Lưu ý**  Bảng 5.13 có cột sai số trên 1 sao. Con số 374 của nhóm sai trên 2 sao nằm trong đoạn văn sau bảng. Bước chấm 5 sao dùng để minh họa Item-KNN.
+### 08:32–08:54  |  Xem các dự đoán lệch nhiều
 
-## Sau khi tập và trước khi nộp
+Chuyển sang Bảng 5.12, cột trên 2 sao. Đọc tiếp phần diễn giải dưới Bảng 5.13.
 
-Giữ nguyên điểm của hai hồ sơ hành động và tình cảm. Chỉ hoàn tác đánh giá và lượt lưu do bạn vừa tạo trên tài khoản tập.
+> Trong 438 lượt SVD dự đoán lệch hơn 2 sao, có 374 lượt thuộc nhóm được chấm từ 0,5 đến 2 sao. Nhóm này chiếm 85,39%.
 
-### Đặt lại  |  Đưa demo_new về trạng thái chưa chấm
+**Lưu ý**  Các kết quả ngoại tuyến ở đây được tính trên dữ liệu MovieLens chia theo thời gian. Không lấy 100.874 lượt của mô hình phục vụ làm mẫu số để tính sai số.
 
-Đăng xuất khỏi admin. Chọn **Đăng nhập**, **Tài khoản mới (Cold-start)** rồi **Đã chấm**. Tại dòng Inception vừa tập, bấm **Xóa**, xác nhận **Xóa đánh giá này?** để bỏ cả điểm lẫn bình luận. Trong **Muốn xem**, bấm **Bỏ lưu** nếu còn phim vừa thêm. Kiểm tra cả hai danh sách đều bằng 0. Mở **Gợi ý AI** trên thanh đầu trang, kiểm tra **Popularity WR** rồi đăng xuất.
+## 06   Kiểm thử và kết luận
 
-### Dự phòng  |  Cách đọc khi số liệu thay đổi
+08:54 – 10:00    /    Trở lại câu hỏi mở đầu và nêu hướng phát triển.
 
-Tỷ lệ chung bằng số lượt dùng dự phòng chia cho toàn bộ lượt gợi ý rồi nhân 100. Khi tập, có thể nói “Trong 40 lượt gợi ý, 22 lượt dùng dự phòng, chiếm 55%.” Khi quay, thay cả ba số. Mỗi dòng trong bảng có mẫu số riêng. Nếu chưa có dữ liệu, mở **Gợi ý AI**, quay lại **Thống kê** và bấm **Làm mới**.
+### 08:54–09:15  |  Vì sao dự đoán đúng mà xếp hạng thấp
 
-### Đối chiếu  |  Phân biệt các mốc trong báo cáo và trên web
+Mở Bảng 5.15 và phần giải thích bên dưới. Chỉ vào người dùng 43 và phim Bonnie and Clyde.
 
-**Slide 16** và **Phụ lục F.5** (trang PDF **106**) ghi 1/4 = 25% cho bốn lượt thử. Sau khi bỏ điểm thử và xem lại gợi ý, số đánh giá web về 38 nhưng nhật ký đã có 52 lượt, trong đó 31 lượt dùng dự phòng (59,62%). RMSE và MAE mới là các chỉ số đo sai số dự đoán. Để giải thích Top 3, xem **F.6** (trang **107**). Phim được xếp hạng trước khi làm tròn điểm.
+> Điểm thật và điểm dự đoán đều là 5 sao. Vì có 333 phim cùng mức điểm, phim này chỉ xếp thứ 43, ngoài Top 10.
 
-### Tệp quay  |  Kiểm tra bản ghi và hai tệp CSV
+### 09:15–09:33  |  Liên hệ với ca kiểm thử sửa điểm
 
-**Xuất gợi ý (CSV)** ở SVD của demo_action tạo `goi_y_ai_svd.csv`. **Xuất báo cáo phim (CSV)** tạo `movies_report.csv`. Trình duyệt có thể thêm số vào tên. Kiểm tra tiếng, chữ và hai thẻ thống kê trong video. Gợi ý tên `08_235019_PhanQuocDuy_Demo_G43.mp4`. Nếu dùng Drive, kiểm tra quyền xem trước khi gửi.
+Mở slide 13. Đối chiếu TC07 với thao tác sửa từ 4 xuống 2,5 sao đã làm trên Inception.
 
-**Lưu ý**  Kết thúc buổi quay, đăng xuất, dừng hai cửa sổ dịch vụ bằng Ctrl+C rồi chạy DUNG_CSDL_DEMO.bat. Lần sau mở lại bằng run_web.bat.
+> Cả 34 ca kiểm thử bằng Python và 5 ca bằng JavaScript đều đạt. Khi sửa điểm, hệ thống cập nhật đánh giá cũ và không thêm dòng mới.
+
+### 09:33–09:44  |  Trả lời câu hỏi ban đầu
+
+Trở về trang chủ MovieRec. Nhắc lại quá trình từ gợi ý phổ biến đến Item-KNN.
+
+> Chỉ cần chấm một phim, em đã nhận được gợi ý dựa trên sở thích của mình.
+
+### 09:44–10:00  |  Hướng phát triển và kết thúc
+
+Giữ trang chủ trong lúc trình bày hướng phát triển. Kết thúc bằng lời cảm ơn.
+
+> Với những phim mới có ít lượt chấm, em dự định kết hợp thêm thông tin về nội dung phim để cải thiện gợi ý. Em cảm ơn thầy đã theo dõi.
+
+**Lưu ý**  Sau khi thực hành, đăng xuất rồi dừng hai cửa sổ web bằng Ctrl+C và chạy DUNG_CSDL_DEMO.bat. Giữ riêng bản ghi và chỉ gửi đúng bản đã kiểm tra.
