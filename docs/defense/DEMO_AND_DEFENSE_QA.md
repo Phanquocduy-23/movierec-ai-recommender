@@ -40,7 +40,7 @@
 ### Phút 7. Giải thích một dự đoán và minh họa kết quả kiểm thử
 
 1. Mở slide 9–10 và [Bảng 5.12–5.15](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74). Trong 438 lượt SVD sai trên 2 sao, có 374 lượt người xem chỉ chấm từ 0,5 đến 2 sao. Sau đó dùng ví dụ *Bonnie and Clyde* ở Câu 11 để phân biệt dự đoán điểm và xếp hạng.
-2. Chuyển sang slide 13 và [Bảng 5.5–5.11](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61). Ngày 24/12/2026, MovieRec đạt 26/26 ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript. Minh họa TC07 bằng cách chấm một phim 4 sao rồi sửa thành 2,5 sao. Mở danh sách đánh giá để xác nhận phim chỉ có một dòng với điểm mới.
+2. Chuyển sang slide 13 và [Bảng 5.5–5.11](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61). Ngày 26/12/2026, MovieRec đạt 34/34 ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript. Minh họa TC07 bằng cách chấm một phim 4 sao rồi sửa thành 2,5 sao. Mở danh sách đánh giá để xác nhận phim chỉ có một dòng với điểm mới.
 
 ---
 
@@ -113,6 +113,6 @@ RMSE đo độ lệch điểm. Recall@10 đo tỷ lệ phim phù hợp mà hệ 
 
 Ở nhóm điểm thật từ 0,5 đến 2 sao, dự đoán cao hơn thực tế trung bình 1,3901 sao. Nhóm này chỉ chiếm 13,89% trong 13.875 lượt đủ điều kiện nhưng chiếm 85,39% số lượt sai trên 2 sao. Chạy `python scripts/reports/prediction_errors.py --check-report` để đối chiếu bốn bảng với lần chạy `20261128-225013`. [Notebook 02](../../notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) trình bày các bước tính và ba ví dụ cụ thể.
 
-**Câu 13. Cả 31 ca đều đạt thì có thể kết luận AI dự đoán chính xác không?**
+**Câu 13. Cả 39 ca đều đạt thì có thể kết luận AI dự đoán chính xác không?**
 
 Các ca kiểm thử xác nhận hành vi trong từng tình huống. Chẳng hạn, TC18 kiểm tra cách tính MAE và RMSE bằng hai cặp điểm. TC10 kiểm tra việc chuyển từ SVD về Item-KNN sau khi người dùng sửa điểm. JS01 kiểm tra khôi phục 401 đánh giá từ ba trang và 101 phim muốn xem. Để kết luận về chất lượng gợi ý, cần xem riêng sai số dự đoán và các chỉ số Top 10 trên tập kiểm tra MovieLens.

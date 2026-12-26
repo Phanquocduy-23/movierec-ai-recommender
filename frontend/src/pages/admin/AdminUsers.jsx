@@ -47,7 +47,7 @@ export default function AdminUsers() {
         <div>
           {!data ? <Loading /> : (
             <>
-              <table className="table">
+              <div className="table-scroll" tabIndex={0}><table className="table">
                 <thead><tr><th>ID</th><th>Tài khoản</th><th>Vai trò</th><th>Số điểm</th><th>Trạng thái</th><th></th></tr></thead>
                 <tbody>{data.items.map(u => (
                   <tr key={u.id} className={detail?.user.id === u.id ? 'selected' : ''} onClick={() => select(u.id)}>
@@ -63,7 +63,7 @@ export default function AdminUsers() {
                     <td><button className="btn ghost sm" disabled={u.id === me.id} onClick={e => { e.stopPropagation(); update(u, { is_active: !u.is_active }) }}>{u.is_active ? 'Khóa' : 'Mở khóa'}</button></td>
                   </tr>
                 ))}</tbody>
-              </table>
+              </table></div>
               <Pagination page={data.page} size={data.size} total={data.total} onChange={setPage} />
             </>
           )}
@@ -76,7 +76,7 @@ export default function AdminUsers() {
               <h4>Danh sách muốn xem ({detail.watchlist_count})</h4>
               {detail.watchlist_count === 0 ? <p className="muted small">Chưa lưu phim nào.</p> : (
                 <>
-                  <table className="table compact">
+                  <div className="table-scroll" tabIndex={0}><table className="table compact">
                     <thead><tr><th>Phim</th><th>Năm</th><th>Ngày thêm</th></tr></thead>
                     <tbody>{detail.watchlist.items.map(item => (
                       <tr key={item.movie_id}>
@@ -84,16 +84,16 @@ export default function AdminUsers() {
                         <td>{new Date(item.added_at + 'Z').toLocaleDateString('vi-VN')}</td>
                       </tr>
                     ))}</tbody>
-                  </table>
+                  </table></div>
                   <Pagination page={detail.watchlist.page} size={detail.watchlist.size}
                     total={detail.watchlist_count} onChange={p => select(detail.user.id, p)} />
                 </>
               )}
               <h4>Lịch sử đánh giá ({detail.ratings.length})</h4>
-              <table className="table compact">
+              <div className="table-scroll" tabIndex={0}><table className="table compact">
                 <thead><tr><th>Phim</th><th>Điểm</th><th>Cập nhật</th></tr></thead>
                 <tbody>{detail.ratings.map(r => <tr key={r.movie_id}><td>{r.movie.title}</td><td>★ {r.score}</td><td className="small">{new Date(r.updated_at + 'Z').toLocaleString('vi-VN')}</td></tr>)}</tbody>
-              </table>
+              </table></div>
             </>
           )}
         </div>

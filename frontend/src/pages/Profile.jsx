@@ -17,13 +17,7 @@ export default function Profile() {
   const [report, setReport] = useState(null)
   const [loadError, setLoadError] = useState('')
 
-  const sessionApi = () => {
-    const token = localStorage.getItem('token')
-    return async (...args) => {
-      if (!token || token !== localStorage.getItem('token')) throw new Error('Phiên đăng nhập đã thay đổi')
-      return api(...args)
-    }
-  }
+  const sessionApi = () => (path, options) => api(path, { ...options, expectedUser: user.id })
   const checkAccount = async request => {
     const current = await request('/api/auth/me')
     if (current.id !== user.id) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại trang.')
@@ -156,6 +150,11 @@ export default function Profile() {
     if (form.new_password) Object.assign(body, { current_password: form.current_password, new_password: form.new_password })
     try {
       setUser(await api('/api/auth/me', { method: 'PUT', body }))
+      if (form.new_password) {
+        window.alert('Đã đổi mật khẩu. Vui lòng đăng nhập lại.')
+        setUser(null)
+        return
+      }
       setMsg('Đã lưu thay đổi thông tin tài khoản')
       setForm({ ...form, current_password: '', new_password: '' })
     } catch (err) { setError(err.message) }

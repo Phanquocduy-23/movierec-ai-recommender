@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..database import get_db
 from ..deps import require_admin
+from ..security import revoke_user
 from ..models import (DatasetRating, DatasetVersion, Genre, ImportJob, ModelVersion,
                       Movie, MovieLink, Rating, RecommendationEvent, Role, TrainingRun, User,
                       WatchlistItem, utcnow, movie_genres)
@@ -21,7 +22,7 @@ from ..schemas import (GenreOut, ImportJobOut, ModelVersionOut, MovieDetail, Mov
                        RatingOut, TrainIn, TrainingRunOut, UserAdminUpdate, UserOut)
 from ..services.admin_stats import MIN_RATINGS, recommendation_stats, top_by_genre
 from ..services.experiments import sync_results
-from ..services.importer import default_dataset_dir, extract_upload, run_import_job
+from ..services.importer import default_dataset_dir, store_upload, run_import_job
 from ..services.training import activate_model, is_training_running, run_training
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -128,6 +129,8 @@ def update_user(user_id: int, data: UserAdminUpdate, admin: User = Depends(requi
         u.is_active = data.is_active
     db.commit()
     db.refresh(u)
+    if data.role or data.is_active is False:
+        revoke_user(u.id)
     return u
 
 
@@ -235,28 +238,28 @@ def delete_genre(genre_id: int, db: Session = Depends(get_db)):
 async def start_import(bg: BackgroundTasks, file: UploadFile | None = File(None),
                        admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     """Nhập MovieLens: tải lên file ZIP, hoặc bỏ trống để dùng data/raw/ml-latest-small."""
-    if file is not None and file.filename:
-        if not file.filename.lower().endswith(".zip"):
+    if db.scalar(select(ImportJob).where(ImportJob.status.in_(["pending", "running"]))):
+        raise HTTPException(409, "Đang có công việc nhập dữ liệu chạy")
+    if file is not None:
+        if not (file.filename or "").lower().endswith(".zip"):
             raise HTTPException(422, "Chỉ nhận file .zip của MovieLens")
-        up = settings.data_dir / "uploads"
-        up.mkdir(parents=True, exist_ok=True)
-        dest = up / f"{utcnow():%Y%m%d%H%M%S}_{Path(file.filename).name}"
-        with open(dest, "wb") as f:
-            shutil.copyfileobj(file.file, f)
         try:
-            src = extract_upload(dest)
-        except ValueError as e:
-            raise HTTPException(422, str(e))
+            src = store_upload(file.file, settings.data_dir / "uploads")
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
     else:
         src = default_dataset_dir()
         if not src.exists():
-            raise HTTPException(422, f"Không thấy {src}. Chạy python ml/download_data.py hoặc tải ZIP lên.")
-    if db.scalar(select(ImportJob).where(ImportJob.status.in_(["pending", "running"]))):
-        raise HTTPException(409, "Đang có job nhập dữ liệu chạy")
-    job = ImportJob(source=str(src), created_by=admin.id)
-    db.add(job)
-    db.commit()
-    bg.add_task(run_import_job, job.id, str(src))
+            raise HTTPException(422, "Chưa có MovieLens. Hãy tải ZIP lên.")
+    job = ImportJob(source="MovieLens ZIP" if file else "ml-latest-small", created_by=admin.id)
+    try:
+        db.add(job)
+        db.commit()
+    except Exception:
+        if file:
+            shutil.rmtree(src, ignore_errors=True)
+        raise
+    bg.add_task(run_import_job, job.id, str(src), temporary=file is not None)
     return job
 
 

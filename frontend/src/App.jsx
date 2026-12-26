@@ -356,7 +356,7 @@ function Navbar({ theme, onToggleTheme }) {
               <span>{user.username}</span>
               {isAdmin && <span className="role-pill">Admin</span>}
             </NavLink>
-            <button className="btn ghost sm" onClick={() => { logout(); nav('/') }}>Đăng xuất</button>
+            <button className="btn ghost sm" onClick={() => logout().then(() => nav('/')).catch(() => window.alert('Chưa đăng xuất được. Vui lòng kiểm tra kết nối và thử lại.'))}>Đăng xuất</button>
           </>
         ) : (
           <>

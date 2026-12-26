@@ -57,7 +57,7 @@ function FallbackStats({ summary }) {
       {count === 0 ? <p>Chưa có dữ liệu. Hãy mở Gợi ý AI rồi làm mới trang.</p> : (
         <>
           <p>{number(fallback)} / {number(count)} lượt gợi ý đã dùng dự phòng · Toàn bộ nhật ký</p>
-          <table className="table compact routes">
+          <div className="table-scroll" tabIndex={0}><table className="table compact routes">
             <thead><tr><th>Yêu cầu → Phục vụ</th><th>Dự phòng / Lượt</th><th>Tỷ lệ</th></tr></thead>
             <tbody>
               {routes.map(r => (
@@ -68,7 +68,7 @@ function FallbackStats({ summary }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <p>Mỗi yêu cầu tính một lượt. Tỷ lệ này không đo sai số dự đoán.</p>
         </>
       )}
@@ -160,7 +160,7 @@ export default function Dashboard() {
         <div className="card">
           <h3>Thống kê Nhánh Thuật toán đã phục vụ</h3>
           {s.recommendation_methods.length === 0 ? <p className="muted">Chưa có lượt gợi ý</p> : (
-            <table className="table">
+            <div className="table-scroll" tabIndex={0}><table className="table">
               <thead><tr><th>Phương pháp</th><th>Số lượt phục vụ</th><th>Lượt dự phòng (Fallback)</th></tr></thead>
               <tbody>
                 {s.recommendation_methods.map(m => (
@@ -171,7 +171,7 @@ export default function Dashboard() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
         <div className="card">
@@ -191,7 +191,7 @@ export default function Dashboard() {
         <div className="card">
           <h3>Nhật ký Phục vụ Gợi ý Thời gian thực (Live AI Telemetry)</h3>
           {logs.length === 0 ? <p className="muted">Chưa có nhật ký gợi ý</p> : (
-            <table className="table">
+            <div className="table-scroll" tabIndex={0}><table className="table">
               <thead>
                 <tr>
                   <th>Người dùng</th>
@@ -216,7 +216,7 @@ export default function Dashboard() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
 

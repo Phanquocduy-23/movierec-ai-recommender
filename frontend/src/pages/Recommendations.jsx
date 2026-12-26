@@ -1,3 +1,4 @@
+import { useRequest } from '../useRequest'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAllRatings } from '../profileBackup'
@@ -20,8 +21,13 @@ export default function Recommendations() {
   const [limit, setLimit] = useState(20)
   const [genreFilter, setGenreFilter] = useState('')
   const [compareMode, setCompareMode] = useState(false)
-  const [compareData, setCompareData] = useState(null)
-  const [data, setData] = useState(null)
+  const { data, error: loadError, retry: loadRecs } = useRequest(
+    `/api/recommendations?method=${method}&n=${limit}`, user?.id)
+  const { data: results, error: compareError, retry: loadComparison } = useRequest(
+    compareMode ? ['svd', 'item_knn', 'popular'].map(m => `/api/recommendations?method=${m}&n=10`) : null, user?.id)
+  const compareData = useMemo(() => results && ({
+    svd: results[0], knn: results[1], pop: results[2],
+  }), [results])
   const [myRatings, setMyRatings] = useState(null)
   const [genres, setGenres] = useState([])
   const [pickGenreId, setPickGenreId] = useState('')
@@ -29,22 +35,6 @@ export default function Recommendations() {
   const [showQuickRate, setShowQuickRate] = useState(false)
   const [quickMsg, setQuickMsg] = useState('')
   const [error, setError] = useState('')
-
-  const loadRecs = () => {
-    setError('')
-    api(`/api/recommendations?method=${method}&n=${limit}`).then(setData).catch(e => setError(e.message))
-  }
-
-  const loadComparison = () => {
-    setCompareData(null)
-    Promise.all([
-      api('/api/recommendations?method=svd&n=10'),
-      api('/api/recommendations?method=item_knn&n=10'),
-      api('/api/recommendations?method=popular&n=10'),
-    ]).then(([svd, knn, pop]) => {
-      setCompareData({ svd, knn, pop })
-    }).catch(e => setError(e.message))
-  }
 
   const loadMyRatings = () => {
     if (!user) { setMyRatings(null); return }
@@ -55,14 +45,9 @@ export default function Recommendations() {
   }
 
   useEffect(() => {
-    setData(null)
-    loadRecs()
-    if (compareMode) loadComparison()
-  }, [method, limit, user]) // eslint-disable-line
-
-  useEffect(() => {
-    if (compareMode) loadComparison()
-  }, [compareMode]) // eslint-disable-line
+    setGenreFilter('')
+    setError('')
+  }, [method, limit, user?.id])
 
   useEffect(() => {
     loadMyRatings()
@@ -90,6 +75,8 @@ export default function Recommendations() {
     try {
       await api(`/api/ratings/${movie.id}`, { method: 'PUT', body: { score } })
       setQuickMsg(`Đã chấm ${score} cho "${cleanTitle(movie.title)}" — Danh sách gợi ý đã cập nhật`)
+      setError('')
+      setGenreFilter('')
       loadMyRatings()
       loadRecs()
       if (compareMode) loadComparison()
@@ -140,11 +127,12 @@ export default function Recommendations() {
     return Array.from(set).sort()
   }, [data])
 
+  const activeGenre = availableGenres.includes(genreFilter) ? genreFilter : ''
   const filteredItems = useMemo(() => {
     if (!data?.items) return []
-    if (!genreFilter) return data.items
-    return data.items.filter(it => (it.movie.genres || []).some(g => g.name === genreFilter))
-  }, [data, genreFilter])
+    if (!activeGenre) return data.items
+    return data.items.filter(it => (it.movie.genres || []).some(g => g.name === activeGenre))
+  }, [data, activeGenre])
 
   const exportRecsCsv = () => {
     if (!filteredItems.length) return
@@ -184,7 +172,7 @@ export default function Recommendations() {
             type="button"
             className="btn ghost sm"
             onClick={exportRecsCsv}
-            disabled={!filteredItems.length}
+            disabled={compareMode || !filteredItems.length}
           >
             <Icon name="download" size={14} /> Xuất gợi ý (CSV)
           </button>
@@ -290,7 +278,7 @@ export default function Recommendations() {
 
       {compareMode ? (
         <div>
-          {!compareData ? <Loading /> : (
+          {compareError ? <><ErrorBox error={compareError} /><button className="btn ghost" onClick={loadComparison}>Thử lại</button></> : !compareData ? <Loading /> : (
             <>
               <div className="card" style={{ marginBottom: 16 }}>
                 <div className="row-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
@@ -311,7 +299,7 @@ export default function Recommendations() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: 16 }}>
                 {[
                   {
                     key: 'svd',
@@ -392,8 +380,8 @@ export default function Recommendations() {
             </div>
           )}
 
-          <ErrorBox error={error} />
-          {!data ? <Loading /> : (
+          <ErrorBox error={loadError || error} />
+          {loadError ? <button className="btn ghost" onClick={loadRecs}>Thử lại</button> : !data ? <Loading /> : (
             <>
               <div className={`alert ${data.fallback ? 'warn' : 'info'}`}>
                 <div className="row-actions" style={{ justifyContent: 'space-between' }}>
@@ -403,7 +391,7 @@ export default function Recommendations() {
                     {data.fallback && <span className="tag warn">Dự phòng</span>}
                   </div>
                   {availableGenres.length > 0 && (
-                    <select value={genreFilter} onChange={e => setGenreFilter(e.target.value)}>
+                    <select value={activeGenre} onChange={e => setGenreFilter(e.target.value)}>
                       <option value="">Lọc thể loại trong danh sách ({data.items.length})</option>
                       {availableGenres.map(g => <option key={g} value={g}>{g}</option>)}
                     </select>

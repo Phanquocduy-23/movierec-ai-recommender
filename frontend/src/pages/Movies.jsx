@@ -1,3 +1,4 @@
+import { useRequest } from '../useRequest'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, qs } from '../api'
@@ -15,9 +16,7 @@ const DECADES = [
 export default function Movies() {
   const [params, setParams] = useSearchParams()
   const [genres, setGenres] = useState([])
-  const [data, setData] = useState(null)
   const [viewMode, setViewMode] = useState('grid')
-  const [error, setError] = useState('')
   const [q, setQ] = useState(params.get('q') || '')
 
   const filters = {
@@ -31,17 +30,15 @@ export default function Movies() {
   }
 
   const update = (patch) => {
-    const next = { ...filters, page: 1, ...patch }
+    const next = { ...filters, q, page: 1, ...patch }
     Object.keys(next).forEach(k => (next[k] === '' || next[k] == null) && delete next[k])
     setParams(next)
   }
 
   useEffect(() => { setQ(params.get('q') || '') }, [params])
   useEffect(() => { api('/api/genres').then(setGenres).catch(() => {}) }, [])
-  useEffect(() => {
-    setData(null); setError('')
-    api('/api/movies' + qs({ ...filters, size: 24 })).then(setData).catch(e => setError(e.message))
-  }, [params.toString()]) // eslint-disable-line
+  const { data, error, retry } = useRequest('/api/movies' + qs({ ...filters, size: 24 }))
+
 
   const hasActiveFilter = Boolean(filters.q || filters.genre_id || filters.year_from || filters.year_to || filters.min_ratings)
 
@@ -51,7 +48,7 @@ export default function Movies() {
         <div>
           <h1>Khám phá kho phim</h1>
           <p className="muted small" style={{ margin: '4px 0 0' }}>
-            {data ? `Tìm thấy ${data.total.toLocaleString('vi-VN')} bộ phim trong cơ sở dữ liệu MovieLens` : 'Đang tải danh mục phim…'}
+            {data ? `Tìm thấy ${data.total.toLocaleString('vi-VN')} bộ phim trong cơ sở dữ liệu MovieLens` : error ? 'Chưa tải được danh mục phim' : 'Đang tải danh mục phim…'}
           </p>
         </div>
         <div className="row-actions">
@@ -121,7 +118,7 @@ export default function Movies() {
       </div>
 
       <ErrorBox error={error} />
-      {!data ? <Loading /> : data.items.length === 0 ? <Empty>Không có phim phù hợp bộ lọc.</Empty> : (
+      {error ? <button className="btn ghost" onClick={retry}>Thử lại</button> : !data ? <Loading /> : data.items.length === 0 ? <Empty>Không có phim phù hợp bộ lọc.</Empty> : (
         <>
           {viewMode === 'grid' ? (
             <div className="movie-grid">{data.items.map(m => <MovieCard key={m.id} movie={m} />)}</div>

@@ -1,11 +1,11 @@
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import User
-from .security import decode_token
+from .security import COOKIE, decode_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
@@ -30,14 +30,23 @@ def _user_from_token(token: str | None, db: Session) -> User | None:
     return user
 
 
-def get_current_user(token: str | None = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+def session_token(request: Request, bearer: str | None = Depends(oauth2_scheme)):
+    if bearer or request.headers.get("authorization"):
+        return bearer
+    return request.cookies.get(COOKIE)
+
+
+def get_current_user(request: Request, token: str | None = Depends(session_token), db: Session = Depends(get_db)) -> User:
     user = _user_from_token(token, db)
     if user is None:
+        raise _CREDENTIALS_ERROR
+    expected = request.headers.get("x-movierec-user")
+    if expected and expected != str(user.id):
         raise _CREDENTIALS_ERROR
     return user
 
 
-def get_optional_user(token: str | None = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User | None:
+def get_optional_user(token: str | None = Depends(session_token), db: Session = Depends(get_db)) -> User | None:
     return _user_from_token(token, db)
 
 

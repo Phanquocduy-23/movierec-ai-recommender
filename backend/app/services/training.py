@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import shutil
 import threading
-import traceback
+import logging
 from pathlib import Path
 
 import joblib
@@ -129,7 +129,8 @@ def run_training(run_id: int):
             activate_model(db, mv)
     except Exception as e:  # noqa: BLE001
         db.rollback()
-        _fail(run_id, f"{e}\n{traceback.format_exc(limit=3)}", db)
+        logging.getLogger(__name__).error("Training %s failed (%s)", run_id, type(e).__name__)
+        _fail(run_id, "Huấn luyện thất bại. Kiểm tra dữ liệu và tham số.", db)
         if tmp_dir is not None and Path(tmp_dir).exists():
             shutil.rmtree(tmp_dir, ignore_errors=True)  # không để lại file mô hình dở dang
     finally:

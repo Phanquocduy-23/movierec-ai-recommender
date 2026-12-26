@@ -53,8 +53,15 @@ def chapter5():
     doc = Document(FULL)
     tables = {}
     dates = set()
+    supplement = []
     for p in doc.paragraphs:
         if p.style.name != "Tên bảng":
+            continue
+        if p.text.startswith("Bảng G.1 "):
+            element = p._p.getnext()
+            if element is None or not element.tag.endswith("}tbl") or supplement:
+                raise ValueError("Kiểm tra vị trí Bảng G.1.")
+            supplement = [[c.text.strip() for c in r.cells] for r in Table(element, doc).rows[1:]]
             continue
         match = re.match(r"Bảng 5\.(\d+) ", p.text)
         if not match or not 5 <= int(match[1]) <= 15:
@@ -73,13 +80,13 @@ def chapter5():
             dates.add(date[0])
     if set(tables) != set(range(5, 16)) or len(dates) != 1:
         raise ValueError("Thiếu bảng hoặc ngày kiểm thử ở Bảng 5.5–5.11 không thống nhất.")
-    cases = [row for n in range(6, 12) for row in tables[n][1:]]
+    cases = [row for n in range(6, 11) for row in tables[n][1:]] + supplement + tables[11][1:]
     python_total = int(postgres_score(doc).split("/")[1])
     js_total = len(tables[11]) - 1
     expected = [f"TC{i:02}" for i in range(1, python_total + 1)]
     expected.extend(f"JS{i:02}" for i in range(1, js_total + 1))
     if [r[0] for r in cases] != expected or any(r[-1] != "Đạt" for r in cases):
-        raise ValueError("Cần đối chiếu lại mã ca và kết quả trong Bảng 5.6–5.11.")
+        raise ValueError("Cần đối chiếu lại mã ca và kết quả trong Bảng 5.6–5.11 và G.1.")
     eligible = TEST["svd"]["n_pairs_eligible"]
     for n, col in ((12, 2), (13, 1), (14, 1)):
         counts = [[int(v.replace(".", "")) for v in row[col:col + (3 if n == 12 else 1)]]

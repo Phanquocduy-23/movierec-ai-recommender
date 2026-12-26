@@ -213,7 +213,7 @@ python scripts/reports/generate_weekly_reports_g23_to_g33.py
 python scripts/reports/generate_slides_pdf.py
 ```
 
-Ngày 24/12/2026, MovieRec đạt **26/26 ca pytest** trên PostgreSQL 17.11 và **5/5 ca JavaScript**. [Mục 5.2 của báo cáo](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61) ghi riêng kết quả hai bộ kiểm thử. Phụ lục E liệt kê các ca theo thứ tự chạy.
+Ngày 26/12/2026, MovieRec đạt **34/34 ca pytest** trên PostgreSQL 17.11 và **5/5 ca JavaScript**. [Mục 5.2 của báo cáo](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61) ghi riêng kết quả hai bộ kiểm thử. Phụ lục E liệt kê các ca gốc. Bảng G.1 trình bày 8 ca bổ sung.
 
 | Mã ca | Phạm vi | Nơi đối chiếu |
 |---|---|---|
@@ -221,6 +221,7 @@ Ngày 24/12/2026, MovieRec đạt **26/26 ca pytest** trên PostgreSQL 17.11 và
 | TC17 | Hoàn tác khi lỗi và đối chiếu dữ liệu sau chuyển đổi | [Chuyển sang PostgreSQL](backend/tests/test_postgres_migration.py), Bảng 5.9 |
 | TC18–TC22 | Kiểm tra công thức, chia tập và loại phim đã chấm | [5 ca thuật toán](backend/tests/test_recsys.py), Bảng 5.9 |
 | TC23–TC26 | Kết quả thực nghiệm, tham số mặc định và cấu hình kết nối | [4 ca báo cáo và cấu hình](backend/tests/test_report.py), Bảng 5.10 |
+| TC27–TC34 | Phiên, giới hạn đăng nhập, kiểm tra nguồn, tệp ZIP | [8 ca bổ sung](backend/tests/test_session_upload.py), Bảng G.1 |
 | JS01–JS05 | Sao lưu, khôi phục, xử lý lỗi và lịch sử xem | [5 ca JavaScript](frontend/tests/profileBackup.test.js), Bảng 5.11 |
 
 JS01 đọc ba trang để khôi phục **401 đánh giá** và 101 phim muốn xem. Lần thử trực tiếp trên Chrome dùng **201 đánh giá**, 101 phim muốn xem và một phim vừa xem. Khi chuyển và phục hồi dữ liệu ngày 15–16/12/2026, cả 142.519 dòng trong 15 bảng khớp với nguồn, gồm 100.836 lượt chấm MovieLens và 38 lượt trên web (20 lượt kèm bình luận).
@@ -234,3 +235,22 @@ Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn �
 Khi thay hình trong bản 6 chương, chạy `python scripts/reports/system_figures.py` để trích Hình 2.1–2.2, 4.1–4.17 và D.1–D.5 vào `data/processed/figures/` rồi chạy lại bước kiểm tra. Lệnh trích hình giữ nguyên file Word. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 
 Hệ thống có **15 bảng**, gồm bảng nối `movie_genres`. [Lược đồ SQL](backend/database/schema_movierec.sql) · [DBML](backend/database/movierec_schema.dbml) · [Phân tích và thiết kế](docs/design/SYSTEM_DESIGN_UML_AND_DB.md) · [Phân công dữ liệu](backend/ENTITY_OWNERSHIP.md) · [Kiểm thử tự động](.github/workflows/ci.yml)
+
+## Vận hành bản G4.3 trên máy cá nhân
+
+Chỉ dùng tài khoản mẫu trên máy riêng. Nút đăng nhập nhanh ẩn mật khẩu nhưng thông tin demo vẫn có trong gói cài. Không mở máy chủ demo ra Internet. Khi triển khai ở môi trường khác, bỏ tài khoản mẫu và dùng HTTPS. Web dùng cookie HttpOnly, SameSite Strict và đường dẫn `/api`. Các công cụ gọi API riêng vẫn có thể dùng Bearer. Phiên và bộ đếm đăng nhập được giữ trong một tiến trình API. Khởi động lại API sẽ buộc đăng nhập lại. Nhiều tiến trình cần dùng kho phiên và bộ đếm chung.
+
+Sau 5 lần sai liên tiếp trong cửa sổ 5 phút, lần thử tiếp theo bị giới hạn. Tệp nhập MovieLens giới hạn 16 MiB nén, 64 MiB giải nén và 32 mục. Chỉ movies.csv, ratings.csv và links.csv được dùng. Trên bản Windows cài mới, tài khoản chạy ứng dụng không sở hữu các bảng, không có quyền tạo bảng hay TRUNCATE.
+
+### Sao lưu và phục hồi PostgreSQL
+
+Tệp JSON của hồ sơ chỉ chứa dữ liệu cá nhân. Để sao lưu cả cơ sở dữ liệu, chạy lệnh sau ở thư mục gốc trong PowerShell với công cụ PostgreSQL 17. Dùng pgpass hoặc PGPASSWORD của phiên làm việc. Không ghi mật khẩu vào mã nguồn. Ví dụ này dùng máy chủ riêng ở cổng 5432. Với bản G4.3, thay cổng theo `.demo/port`, thay tên nguồn bằng `movierec_demo` và dùng tài khoản `demo_app` khi sao lưu.
+
+```powershell
+.\scripts\backup_restore.ps1 -Action backup -DbName movierec -DbUser movierec -DbPort 5432 -File .\movie.dump
+.\scripts\backup_restore.ps1 -Action restore -DbName movierec -DbUser movierec -TargetDb movierec_restore -DbPort 5432 -File .\movie.dump
+```
+
+Chuẩn bị trước một cơ sở dữ liệu đích trống riêng và dùng tài khoản có quyền tạo đối tượng tại đích. Công cụ từ chối ghi đè tệp, phục hồi trùng tên nguồn hoặc đích đã có bảng. Bản sao dạng custom được phục hồi trong một giao dịch. Đối chiếu các bảng, chỉ mục, dữ liệu và giá trị bộ đếm rồi cấp quyền cho ứng dụng tại đích khi cần. Không đưa bản sao lên GitHub. Tệp SQL văn bản từ các phiên bản cũ cần được nạp bằng psql trên cơ sở dữ liệu trống khác. Sao lưu riêng các tệp mô hình và cấu hình cục bộ.
+
+Ngày 26/12/2026, lần phục hồi thử trên bản cài sạch khớp 142.436 dòng, 15 bảng, 37 chỉ mục và 13 bộ đếm. Số dòng thay đổi theo nhật ký và thao tác của người dùng. Xem Phụ lục G của báo cáo sáu chương.

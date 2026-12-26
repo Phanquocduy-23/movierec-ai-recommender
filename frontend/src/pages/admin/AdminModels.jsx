@@ -124,7 +124,7 @@ export default function AdminModels() {
         {!models ? <Loading /> : models.length === 0 ? (
           <div className="empty">Chưa có phiên bản mô hình nào. Hãy chạy huấn luyện sau khi nhập dữ liệu.</div>
         ) : (
-          <table className="table">
+          <div className="table-scroll" tabIndex={0}><table className="table">
             <thead>
               <tr>
                 <th>Phiên bản</th>
@@ -173,7 +173,7 @@ export default function AdminModels() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -182,7 +182,7 @@ export default function AdminModels() {
         {!runs ? <Loading /> : runs.length === 0 ? (
           <div className="empty">Chưa có lịch sử huấn luyện.</div>
         ) : (
-          <table className="table">
+          <div className="table-scroll" tabIndex={0}><table className="table">
             <thead>
               <tr>
                 <th>Run #</th>
@@ -209,7 +209,7 @@ export default function AdminModels() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>

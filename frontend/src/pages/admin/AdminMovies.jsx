@@ -70,7 +70,7 @@ export default function AdminMovies() {
       )}
       {!data ? <Loading /> : (
         <>
-          <table className="table">
+          <div className="table-scroll" tabIndex={0}><table className="table">
             <thead><tr><th>ID</th><th>ML ID</th><th>Tên phim</th><th>Năm</th><th>Thể loại</th><th>Lượt / TB</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody>
               {data.items.map(m => (
@@ -83,7 +83,7 @@ export default function AdminMovies() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <Pagination page={data.page} size={data.size} total={data.total} onChange={setPage} />
         </>
       )}

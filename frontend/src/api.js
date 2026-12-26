@@ -15,10 +15,9 @@ function errorMessage(data, status) {
   return `Lỗi ${status}`
 }
 
-export async function api(path, { method = 'GET', body, form, files, raw } = {}) {
-  const headers = {}
-  const token = localStorage.getItem('token')
-  if (token) headers.Authorization = `Bearer ${token}`
+export async function api(path, { method = 'GET', body, form, files, raw, signal, expectedUser } = {}) {
+  const headers = { 'X-MovieRec': 'web' }
+  if (expectedUser) headers['X-MovieRec-User'] = String(expectedUser)
   let payload
   if (files) { payload = files }
   else if (form) { payload = new URLSearchParams(form); headers['Content-Type'] = 'application/x-www-form-urlencoded' }
@@ -26,12 +25,11 @@ export async function api(path, { method = 'GET', body, form, files, raw } = {})
 
   let res
   try {
-    res = await fetch(BASE + path, { method, headers, body: payload })
+    res = await fetch(BASE + path, { method, headers, body: payload, signal, credentials: 'include' })
   } catch {
     throw new ApiError(0, 'Không kết nối được máy chủ API')
   }
-  if (res.status === 401 && token) {
-    localStorage.removeItem('token')
+  if (res.status === 401 && path !== '/api/auth/login') {
     window.dispatchEvent(new Event('auth-expired'))
   }
   if (raw) return res

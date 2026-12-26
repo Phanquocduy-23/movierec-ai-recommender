@@ -25,7 +25,7 @@ export function Login() {
   }
 
   const quickLogin = async (u, p) => {
-    setForm({ username: u, password: p })
+    setForm({ username: u, password: '' })
     setBusy(true); setError('')
     try { await login(u, p); nav(loc.state?.from || '/') }
     catch (err) { setError(err.message) } finally { setBusy(false) }
@@ -42,6 +42,7 @@ export function Login() {
         <p className="muted small">Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>
       </form>
 
+      {['localhost', '127.0.0.1'].includes(location.hostname) && (
       <div className="auth-card card">
         <h3>Đăng nhập nhanh (Phục vụ Demo Bảo vệ)</h3>
         <p className="muted small">Bấm 1 chạm để chuyển nhanh giữa các kịch bản người dùng trong buổi bảo vệ:</p>
@@ -56,11 +57,11 @@ export function Login() {
             >
               <div className="demo-acc-title">{acc.label}</div>
               <div className="muted small">{acc.desc}</div>
-              <code className="small">{acc.user} / {acc.pass}</code>
+              <code className="small">{acc.user}</code>
             </button>
           ))}
         </div>
-      </div>
+      </div>)}
     </div>
   )
 }

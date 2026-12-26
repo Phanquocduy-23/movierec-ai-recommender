@@ -1,4 +1,5 @@
 from pathlib import Path
+from secrets import token_urlsafe
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,7 +11,8 @@ class Settings(BaseSettings):
                                       extra="ignore")
 
     database_url: str = "postgresql+psycopg2://movierec:movierec@localhost:5432/movierec"
-    jwt_secret: str = "change-me-in-.env"
+    jwt_secret: str = token_urlsafe(48)
+    cookie_secure: bool = False
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 120
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -33,3 +35,5 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+if len(settings.jwt_secret.encode()) < 32 or settings.jwt_secret == "change-me-in-.env":
+    settings.jwt_secret = token_urlsafe(48)

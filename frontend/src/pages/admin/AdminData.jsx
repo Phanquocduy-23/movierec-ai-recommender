@@ -72,7 +72,7 @@ export default function AdminData() {
         <div className="card">
           <h3>Cách 2: Tải lên gói ZIP MovieLens</h3>
           <p className="muted small">
-            Chọn file <code>.zip</code> chứa <code>movies.csv</code>, <code>ratings.csv</code> (và <code>links.csv</code> nếu có).
+            Tối đa 16 MiB, 32 mục và 64 MiB sau giải nén. Chọn file <code>.zip</code> chứa <code>movies.csv</code>, <code>ratings.csv</code> (và <code>links.csv</code> nếu có).
           </p>
           <div className="row-actions">
             <input type="file" accept=".zip" onChange={e => setFile(e.target.files?.[0] || null)} />
@@ -91,7 +91,7 @@ export default function AdminData() {
         {!datasets ? <Loading /> : datasets.length === 0 ? (
           <div className="empty">Chưa có bộ dữ liệu nào trong CSDL.</div>
         ) : (
-          <table className="table">
+          <div className="table-scroll" tabIndex={0}><table className="table">
             <thead>
               <tr>
                 <th>ID</th>
@@ -116,7 +116,7 @@ export default function AdminData() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
@@ -125,7 +125,7 @@ export default function AdminData() {
         {!jobs ? <Loading /> : jobs.length === 0 ? (
           <div className="empty">Chưa có lịch sử nhập dữ liệu.</div>
         ) : (
-          <table className="table">
+          <div className="table-scroll" tabIndex={0}><table className="table">
             <thead>
               <tr>
                 <th>Job #</th>
@@ -148,7 +148,7 @@ export default function AdminData() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>

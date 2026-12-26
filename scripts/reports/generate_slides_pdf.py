@@ -205,7 +205,7 @@ class Slides:
             ("TC10   Đổi mô hình", "Item-KNN loại phim đã chấm. Sau khi huấn luyện lại, hệ thống dùng SVD. Khi tôi sửa một điểm, hệ thống quay về Item-KNN."),
             ("JS01   Khôi phục", "Ca thử đọc đủ 3 trang và khôi phục 401 đánh giá cùng 101 phim muốn xem. Bình luận và ghi chú đều khớp với bản sao."),
         ])
-        self.credit("Bảng 5.5–5.11 và Phụ lục E. Ba ví dụ trên thuộc hai bộ kiểm thử độc lập, gồm TC01–TC26 và JS01–JS05.")
+        self.credit("Bảng 5.5–5.11 và G.1. Trong 34 ca Python, TC27–TC34 kiểm tra phiên đăng nhập và giới hạn tệp ZIP.")
         self.slide("Kết luận và hướng phát triển",
                    "SVD dự đoán số sao sát nhất. User-KNN tìm lại nhiều phim phù hợp hơn trong 10 vị trí đầu.")
         self.rows([
@@ -217,7 +217,7 @@ class Slides:
                    "Phụ lục theo lịch điều chỉnh của giảng viên hướng dẫn")
         self.rows([
             ("Giai đoạn 2", "Hoàn thành Chương 1–4, từ mục tiêu và phương pháp đến phân tích dữ liệu, sơ đồ UML, ERD và thiết kế 15 bảng."),
-            ("Ngày 31/12/2026", "Kết thúc giai đoạn 3 và nộp phần kết quả, đánh giá. Chương 5 trình bày 31 ca kiểm thử và phân tích sai số trên 13.875 lượt chấm."),
+            ("Ngày 31/12/2026", "Kết thúc giai đoạn 3 và nộp phần kết quả, đánh giá. Chương 5 trình bày 39 ca kiểm thử và phân tích sai số trên 13.875 lượt chấm."),
             ("Tháng 01/2027", "Nộp báo cáo ngày 04/01/2027. Giảng viên chấm và hướng dẫn chỉnh sửa từ ngày 04/01/2027 đến ngày 11/01/2027."),
         ])
         self.credit("Theo thông báo của ThS. Võ Văn Phúc và mục 1.3.2 trong báo cáo")

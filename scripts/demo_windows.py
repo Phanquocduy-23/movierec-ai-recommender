@@ -137,12 +137,34 @@ def prepare():
             require(Path(cur.fetchone()[0]).resolve() == DATA, 'Sai cụm PostgreSQL.')
             cur.execute('CREATE ROLE demo_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %s', (password,))
             cur.execute('CREATE DATABASE movierec_demo OWNER demo_app')
+            cur.execute('CREATE ROLE demo_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE')
     finally:
         db.close()
     with ENV.open('x',encoding='utf8') as f:
         f.write(f'DATABASE_URL=postgresql+psycopg2://demo_app:{password}@{LOCAL}:{port}/{DBNAME}\n')
         f.write('JWT_SECRET='+secrets.token_hex(32)+'\n')
         f.write(f'MOVIEREC_PGDATA="{DATA.as_posix()}"\nMOVIEREC_PGBIN="{binary.as_posix()}"\n')
+
+
+    return secret
+
+
+def restrict_runtime(url, secret):
+    """On a fresh private cluster only, separate schema ownership from API access."""
+    import psycopg2
+    db = psycopg2.connect(host=LOCAL, port=url.port, dbname=DBNAME, user='local_owner',
+                          password=secret, connect_timeout=6)
+    try:
+        with db, db.cursor() as cur:
+            cur.execute('SHOW data_directory')
+            require(Path(cur.fetchone()[0]).resolve() == DATA, 'Sai cụm PostgreSQL.')
+            cur.execute('REASSIGN OWNED BY demo_app TO demo_owner')
+            cur.execute('REVOKE CREATE ON SCHEMA public FROM PUBLIC')
+            cur.execute('GRANT USAGE ON SCHEMA public TO demo_app')
+            cur.execute('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO demo_app')
+            cur.execute('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO demo_app')
+    finally:
+        db.close()
 
 
 def verify(url):
@@ -179,18 +201,21 @@ def main():
     require(action in ('install','check','start'), 'Lệnh không hợp lệ.')
     if action != 'check':
         web_ports()
+    secret = None
     if action == 'install' and not STATE.exists():
         print('Khởi tạo cụm PostgreSQL riêng cho MovieRec...')
-        prepare()
+        secret = prepare()
     binary, url = configured()
     if not READY.exists():
         require(action == 'install', 'Chạy CAI_DAT_DEMO.bat trước.')
+        require(secret is not None, 'Cài đặt dở dang. Hãy giải nén vào thư mục mới.')
         start(binary)
         print('Đang nhập MovieLens và huấn luyện mô hình...')
         # Pin the seed subprocess to the URL checked above even if the caller has a DATABASE_URL.
         env = dict(os.environ, DATABASE_URL=url.render_as_string(hide_password=False))
         script([sys.executable, '-X', 'utf8', ROOT / 'scripts/setup_and_seed.py',
                 '--database', 'postgresql'], env=env)
+        restrict_runtime(url, secret)
         verify(url)
         READY.write_text('MovieRec 235019\n')
     else:

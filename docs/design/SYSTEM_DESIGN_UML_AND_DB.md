@@ -37,6 +37,7 @@ Bảng dưới đây đối chiếu các chức năng của MovieRec với tiêu
 | Chuyển dữ liệu | TC17 | Lần chuyển có lỗi hoàn tác toàn bộ. Lần chuyển hợp lệ có đủ 15 bảng. |
 | Chỉ số và thuật toán | TC18–TC22 | Công thức khớp phép tính tay. Các tập không trùng cặp người dùng và phim. |
 | Báo cáo và cấu hình | TC23–TC26 | Lần chạy đầy đủ và chạy nhanh trả đúng các bảng tương ứng. Chương trình giữ nguyên cấu hình khi thiếu địa chỉ kết nối mới. |
+| Phiên và nhập liệu | TC27–TC34 | Kiểm tra đăng xuất, đổi mật khẩu, giới hạn đăng nhập, nguồn yêu cầu và giới hạn ZIP. |
 | Sao lưu hồ sơ | JS01–JS05 | Khôi phục đủ 401 đánh giá từ ba trang và phát hiện trường hợp dữ liệu thiếu hoặc ghi thất bại. |
 
 TC18 dùng hai cặp điểm để kiểm tra công thức tính MAE và RMSE. Để đánh giá mô hình, [chương trình phân tích lỗi](../../scripts/reports/prediction_errors.py) tính lại dự đoán trên 13.875 cặp người dùng và phim đủ điều kiện của lần chạy `20261128-225013`. Kết quả nằm ở Bảng 5.12–5.15. Ba bảng trên trang quản trị dùng để đối chiếu Bảng 5.1–5.3.

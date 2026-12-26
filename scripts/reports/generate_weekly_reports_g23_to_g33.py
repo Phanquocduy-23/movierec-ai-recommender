@@ -99,7 +99,7 @@ def integration(doc):
     table(doc, "Bảng 6.2 Kết quả kiểm thử tự động theo nhóm",
           results[0], results[1:],
           [3.5, 9.6, 2.4], (2,), "Nguồn: Bảng 5.5 trong báo cáo sáu chương.")
-    line(doc, "Các mã TC01–TC16 kiểm tra API, TC17 kiểm tra chuyển dữ liệu, TC18–TC22 kiểm tra thuật toán và TC23–TC26 kiểm tra cấu hình, báo cáo. Nhóm JS01–JS05 chạy riêng bằng Node.js. Phụ lục E của báo cáo sáu chương liệt kê các ca theo thứ tự chạy.")
+    line(doc, "Các mã TC01–TC16 kiểm tra API, TC17 kiểm tra chuyển dữ liệu, TC18–TC22 kiểm tra thuật toán và TC23–TC26 kiểm tra cấu hình, báo cáo. TC27–TC34 kiểm tra phiên và nhập tệp ZIP (Bảng G.1). JS01–JS05 kiểm tra hồ sơ trên trình duyệt.")
     line(doc, "TC09 kiểm tra trường hợp chưa có mô hình hoạt động. Tài khoản mới nhận 10 phim phổ biến. Khi có đủ dữ liệu, Item-KNN có thể nêu hai phim tương tự mà thành viên đã chấm từ 3,5 sao. TC16 kiểm tra việc ẩn phim và ghi đúng nguồn của các gợi ý bổ sung.")
     heading(doc, "4. Đối chiếu dữ liệu và kết quả trên website")
     line(doc, "Tôi đối chiếu ba bảng kết quả và bốn biểu đồ trên trang quản trị với lần chạy 20261128-225013. Phần phân tích lỗi ở mục 5.4 của báo cáo sáu chương dùng 13.875 lượt chấm MovieLens đủ điều kiện. Các điểm nhập trực tiếp trên website chỉ phục vụ thử nghiệm tích hợp.")

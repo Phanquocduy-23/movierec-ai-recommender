@@ -6,7 +6,7 @@
    | Nội dung | Tài liệu cần đối chiếu | Cách kiểm tra |
    |---|---|---|
    | So sánh bốn phương pháp | Bảng 5.1–5.3 | Kiểm tra mã lần chạy `20261128-225013` trong [tệp tham chiếu](../../artifacts/experiments/20261109-224136/run_info.json). |
-   | Kiểm thử ngày 24/12/2026 | [Trang 49–55](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61), [Phụ lục E](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=102) và slide 13 | Chạy pytest với PostgreSQL 17.11 theo [hướng dẫn kiểm thử](../../README.md#kiểm-thử-và-tài-liệu) và chạy `npm --prefix frontend test`. Đối chiếu riêng 26/26 ca pytest và 5/5 ca JavaScript. |
+   | Kiểm thử ngày 26/12/2026 | [Trang 49–55](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=61), [Phụ lục E](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=102) và slide 13 | Chạy pytest với PostgreSQL 17.11 theo [hướng dẫn kiểm thử](../../README.md#kiểm-thử-và-tài-liệu) và chạy `npm --prefix frontend test`. Đối chiếu riêng 34/34 ca pytest và 5/5 ca JavaScript. |
    | Kiểm tra SQL | [Phụ lục F](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=104) và slide 16 | Đối chiếu 37 chỉ mục, số lượt chấm và tỷ lệ dự phòng với [sáu truy vấn chỉ đọc](../../backend/database/verify_movierec.sql). Chọn Action để so sánh Top 3. |
    | Phân tích sai số | [Trang 62–65](../Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=74) và slide 9–10 | Chạy `python scripts/reports/prediction_errors.py --check-report` để đối chiếu Bảng 5.12–5.15 trên 13.875 lượt đánh giá. |
 

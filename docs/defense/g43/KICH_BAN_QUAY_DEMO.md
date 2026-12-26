@@ -20,7 +20,7 @@ Mở hai thẻ PDF báo cáo sáu chương ở trang **74** và **61**. Dùng s�
 
 ### Khung hình  |  Giữ các đoạn chuyển cảnh gọn
 
-Ẩn thông báo và các thẻ cá nhân. Thẻ đăng nhập nhanh có hiện mật khẩu mẫu. Cắt đoạn chọn tài khoản nếu cần, giữ lại tên sau khi đăng nhập. Chờ áp phích và số liệu tải xong. Tránh mở trailer, tệp cấu hình hoặc cửa sổ lệnh khi quay.
+Ẩn thông báo và các thẻ cá nhân. Thẻ đăng nhập nhanh trên máy cục bộ đã ẩn mật khẩu. Giữ tên tài khoản trên thanh điều hướng. Chờ áp phích và số liệu tải xong. Tránh mở trailer, tệp cấu hình hoặc cửa sổ lệnh khi quay.
 
 **Lưu ý**  Đổi tài khoản bằng Đăng xuất, Đăng nhập rồi bấm thẻ mới. Mỗi lần mở Gợi ý AI, dùng ô Top 20 phim phía trên để chọn Top 10 phim. Giữ nguyên ô Lọc thể loại trong danh sách bên dưới.
 
@@ -156,9 +156,9 @@ Sang trang **76** (64). Phóng **Bảng 5.15**, trỏ dòng cuối **Bonnie and 
 
 ### 06:30 - 06:45  |  Liên hệ với thao tác sửa điểm
 
-Chuyển sang **slide 13**. Chỉ kết quả **26/26**, **5/5** và dòng **TC07**. Nếu dùng báo cáo, mở trang **61** (49), Bảng 5.5, rồi trang **63** (51), dòng đầu Bảng 5.7.
+Chuyển sang **slide 13**. Chỉ kết quả **34/34**, **5/5** và dòng **TC07**. Nếu dùng báo cáo, mở trang **61** (49), Bảng 5.5, rồi trang **63** (51), dòng đầu Bảng 5.7.
 
-> Cả 26 ca Python trên PostgreSQL 17.11 và 5 ca JavaScript đều đạt. Thao tác sửa điểm từ bốn xuống hai sao rưỡi minh họa một phần của TC07.
+> Cả 34 ca Python trên PostgreSQL 17.11 và 5 ca JavaScript đều đạt. Thao tác sửa điểm từ bốn xuống hai sao rưỡi minh họa một phần của TC07.
 
 ### 06:45 - 07:00  |  Trở về MovieRec
 

@@ -28,7 +28,7 @@ class UserOut(ORM):
 
 
 class TokenOut(BaseModel):
-    access_token: str
+    access_token: str | None = None
     token_type: str = "bearer"
     user: UserOut
 

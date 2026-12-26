@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import re
 import zipfile
+import shutil
+import tempfile
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,17 +51,66 @@ def find_dataset_dir(root: Path) -> Path:
     raise ValueError("Không tìm thấy movies.csv và ratings.csv trong nguồn đã chọn")
 
 
+MAX_ZIP = 16 * 1024 * 1024
+MAX_EXPANDED = 64 * 1024 * 1024
+MAX_ENTRIES = 32
+
+
 def extract_upload(zip_path: Path) -> Path:
-    dest = zip_path.with_suffix("")
+    """Read only the three known CSV names into a private, flat directory."""
+    if zip_path.stat().st_size > MAX_ZIP:
+        raise ValueError("ZIP vượt 16 MiB")
+    with zipfile.ZipFile(zip_path) as archive:
+        entries = archive.infolist()
+        if len(entries) > MAX_ENTRIES or sum(e.file_size for e in entries) > MAX_EXPANDED:
+            raise ValueError("ZIP vượt 32 mục hoặc 64 MiB sau giải nén")
+        members = {}
+        for item in entries:
+            name = item.filename
+            if (name.startswith("/") or ":" in name or chr(92) in name or ".." in name.split("/")
+                    or item.flag_bits & 1 or item.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}):
+                raise ValueError("ZIP chứa mục không hợp lệ")
+            leaf = name.split("/")[-1]
+            if leaf not in {"movies.csv", "ratings.csv", "links.csv"}:
+                continue
+            if leaf in members:
+                raise ValueError("ZIP chứa tên CSV trùng")
+            members[leaf] = item
+        if not {"movies.csv", "ratings.csv"} <= members.keys():
+            raise ValueError("ZIP cần movies.csv và ratings.csv")
+        if len({str(Path(e.filename).parent) for e in members.values()}) != 1:
+            raise ValueError("Các CSV phải nằm cùng thư mục")
+        dest = Path(tempfile.mkdtemp(prefix="dataset-", dir=zip_path.parent))
+        remaining = MAX_EXPANDED
+        try:
+            for leaf, item in members.items():
+                with archive.open(item) as src, (dest / leaf).open("xb") as out:
+                    while chunk := src.read(65536):
+                        remaining -= len(chunk)
+                        if remaining < 0:
+                            raise ValueError("Dữ liệu giải nén quá lớn")
+                        out.write(chunk)
+            return dest
+        except Exception:
+            shutil.rmtree(dest, ignore_errors=True)
+            raise
+
+
+def store_upload(stream, folder: Path):
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=folder, suffix=".zip", delete=False) as tmp:
+        path = Path(tmp.name)
     try:
-        with zipfile.ZipFile(zip_path) as z:
-            for name in z.namelist():  # chặn path traversal
-                if name.startswith("/") or ".." in Path(name).parts:
-                    raise ValueError("File ZIP chứa đường dẫn không hợp lệ")
-            z.extractall(dest)
-    except zipfile.BadZipFile:
-        raise ValueError("File tải lên không phải ZIP hợp lệ")
-    return find_dataset_dir(dest)
+        with path.open("wb") as out:
+            while chunk := stream.read(65536):
+                if out.tell() + len(chunk) > MAX_ZIP:
+                    raise ValueError("ZIP vượt 16 MiB")
+                out.write(chunk)
+        return extract_upload(path)
+    except (zipfile.BadZipFile, RuntimeError, zlib.error, EOFError, UnicodeError) as exc:
+        raise ValueError("File tải lên không phải ZIP hợp lệ") from exc
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def recompute_movie_stats(db: Session):
@@ -146,7 +198,7 @@ def import_movielens_dir(db: Session, src: Path, job: ImportJob | None = None) -
     return dv
 
 
-def run_import_job(job_id: int, src: str):
+def run_import_job(job_id: int, src: str, *, temporary=False):
     db = SessionLocal()
     try:
         job = db.get(ImportJob, job_id)
@@ -158,11 +210,14 @@ def run_import_job(job_id: int, src: str):
             db.rollback()
             job = db.get(ImportJob, job_id)
             job.status = "failed"
-            job.message = str(e)
+            job.message = ("Dữ liệu đã có cùng SHA-256" if "trùng SHA-256" in str(e)
+                           else "Không nhập được dữ liệu. Kiểm tra định dạng và cột của tệp CSV.")
         job.finished_at = utcnow()
         db.commit()
     finally:
         db.close()
+        if temporary:
+            shutil.rmtree(src, ignore_errors=True)
 
 
 def default_dataset_dir() -> Path:

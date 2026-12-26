@@ -40,7 +40,7 @@
 17. **Thực nghiệm.** So sánh bốn phương pháp gồm trọng số Bayes, User-KNN, Item-KNN và Biased SVD. Thử 18 cấu hình, chọn theo RMSE trên tập xác thực và kiểm định chéo ba phần trên tập huấn luyện gộp với tập xác thực. Dùng tập kiểm tra riêng cho đánh giá cuối.
 18. **Gợi ý trên website.** Chế độ tự động chọn giữa phổ biến, Item-KNN và Biased SVD. Mỗi phim có lý do và phương pháp thực tế, kể cả phim phổ biến được bổ sung khi thiếu láng giềng. Màn hình so sánh chỉ đếm phim trùng giữa SVD và KNN khi hai mô hình thực sự trả kết quả. Màn hình đối chiếu hai phim dùng độ tương đồng thể loại nếu thiếu dữ liệu KNN.
 19. **Quản trị và báo cáo.** Thống kê, nhập dữ liệu, huấn luyện nền, kiểm tra mô hình trước khi phát hành, kích hoạt lại phiên bản cũ và ghi nhật ký gợi ý. Quản trị viên xuất danh mục phim dạng CSV. Thành viên xuất lịch sử đánh giá và danh sách gợi ý từ màn hình tương ứng.
-20. **Kiểm thử.** Ngày 24/12/2026, MovieRec đạt 26/26 ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript. Bảng 5.5 tổng hợp các ca Python. Bảng 5.6–5.11 mô tả dữ liệu, thao tác, kết quả mong đợi và thực tế của từng ca. Phụ lục E liệt kê các ca theo thứ tự chạy.
+20. **Kiểm thử.** Ngày 26/12/2026, MovieRec đạt 34/34 ca pytest trên PostgreSQL 17.11 và 5/5 ca JavaScript. Bảng 5.5 tổng hợp các ca Python. Bảng 5.6–5.11 và G.1 mô tả dữ liệu, thao tác, kết quả mong đợi và thực tế của từng ca. Phụ lục E liệt kê các ca gốc. Bảng G.1 trình bày 8 ca bổ sung.
 
 **Minh chứng cho các yêu cầu 6, 7, 9, 12 và 16**
 

@@ -309,7 +309,7 @@ export function StarInput({ value, onChange, disabled }) {
       {[1, 2, 3, 4, 5].map(i => (
         <span key={i} className="star-slot">
           {[i - 0.5, i].map(v => (
-            <button key={v} type="button" disabled={disabled} title={`${v} điểm`}
+            <button key={v} type="button" disabled={disabled} title={`${v} điểm`} aria-label={`${v} điểm`} aria-pressed={value === v}
               className={`half ${v % 1 ? 'left' : 'right'} ${shown >= v ? 'on' : ''}`}
               onMouseEnter={() => setHover(v)} onClick={() => onChange(v)} />
           ))}
