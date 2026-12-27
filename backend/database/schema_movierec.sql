@@ -1,4 +1,4 @@
--- Khởi tạo mới. Với CSDL cũ, dùng Alembic 0002 trước khi chạy lại tệp này.
+-- Khởi tạo mới. Với CSDL cũ, dùng Alembic upgrade head theo README.
 -- ======================================================================================
 -- MovieRec AI Platform — Core PostgreSQL DDL Schema (15 Normalized 3NF Tables)
 -- Sinh viên thực hiện: Phan Quốc Duy | MSSV: 235019 | Lớp: DH23TIN05
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role_id INTEGER NOT NULL REFERENCES roles(id),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     ratings_updated_at TIMESTAMP
 );
 
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS movies (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     rating_count INTEGER NOT NULL DEFAULT 0,
     rating_sum DOUBLE PRECISION NOT NULL DEFAULT 0.0,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now())
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS ix_movies_movielens_id ON movies(movielens_id);
@@ -66,8 +66,8 @@ CREATE TABLE IF NOT EXISTS ratings (
     movie_id INTEGER NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
     score DOUBLE PRECISION NOT NULL,
     comment TEXT,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
+    updated_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     CONSTRAINT uq_rating_user_movie UNIQUE (user_id, movie_id),
     CONSTRAINT ck_rating_range CHECK (score >= 0.5 AND score <= 5.0),
     CONSTRAINT ck_rating_half_step CHECK (CAST(score * 2 AS INTEGER) = score * 2)
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS watchlist_items (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     movie_id INTEGER NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
     note VARCHAR(300),
-    added_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    added_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     CONSTRAINT uq_watchlist_user_movie UNIQUE (user_id, movie_id)
 );
 
@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS dataset_versions (
     n_movies INTEGER NOT NULL DEFAULT 0,
     n_ratings INTEGER NOT NULL DEFAULT 0,
     n_users INTEGER NOT NULL DEFAULT 0,
-    imported_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    imported_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now())
 );
 
 CREATE TABLE IF NOT EXISTS dataset_ratings (
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS import_jobs (
     rows_error INTEGER NOT NULL DEFAULT 0,
     message TEXT,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     finished_at TIMESTAMP
 );
 
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS model_versions (
     n_users INTEGER NOT NULL DEFAULT 0,
     n_items INTEGER NOT NULL DEFAULT 0,
     n_ratings INTEGER NOT NULL DEFAULT 0,
-    trained_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    trained_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     activated_at TIMESTAMP
 );
 
@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS training_runs (
     message TEXT,
     model_version_id INTEGER REFERENCES model_versions(id) ON DELETE SET NULL,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     started_at TIMESTAMP,
     finished_at TIMESTAMP
 );
@@ -164,7 +164,7 @@ CREATE TABLE IF NOT EXISTS evaluation_results (
     precision_at_10 DOUBLE PRECISION,
     recall_at_10 DOUBLE PRECISION,
     extra JSON,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now()),
     CONSTRAINT uq_eval_run_method UNIQUE (run_id, method, split)
 );
 
@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS recommendation_events (
     model_version VARCHAR(40),
     fallback BOOLEAN NOT NULL DEFAULT FALSE,
     n_items INTEGER NOT NULL DEFAULT 0,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT timezone('UTC', now())
 );
 
 CREATE INDEX IF NOT EXISTS ix_recommendation_events_user_id ON recommendation_events(user_id);

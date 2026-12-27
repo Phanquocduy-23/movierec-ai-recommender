@@ -54,6 +54,7 @@ def main():
     queries = [q.strip() for q in re.sub(r"(?m)^--.*$", "", sql).split(";") if q.strip()]
     assert len(queries) == 6 and all(q.startswith(("SELECT", "WITH")) for q in queries)
     server = create_engine(url)
+    reference = None
     for source in ("alembic", "sql", "orm"):
         schema = "check_" + uuid4().hex
         target = url.update_query_dict({"options": "-csearch_path=" + schema})
@@ -77,14 +78,38 @@ def main():
                                    cwd=BACKEND, env=env, check=True)
             with engine.begin() as conn:
                 conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+                columns = conn.exec_driver_sql("""
+                    SELECT table_name, column_name, data_type, character_maximum_length,
+                           is_nullable, CASE WHEN column_default LIKE 'nextval(%%'
+                                             THEN 'serial' ELSE column_default END
+                    FROM information_schema.columns
+                    WHERE table_schema = current_schema() AND table_name <> 'alembic_version'
+                    ORDER BY table_name, column_name
+                """).all()
+                assert len(columns) == 105
+                defaults = [r[-1] for r in columns if r[-1] not in (None, 'serial')]
+                assert len(defaults) == 30 and sum('timezone(' in d for d in defaults) == 11
+                if reference is None:
+                    reference = set(columns)
+                assert set(columns) == reference, (source, set(columns) ^ reference)
                 rows = [conn.exec_driver_sql(q.replace("public", schema)).all() for q in queries]
                 assert rows[0] == [(15, 15, 15, 8, 2, 37)], rows[0]
                 assert len(rows[1]) == 3 and all(r[3] and r[4] is None for r in rows[1])
                 assert rows[4] == [(None, None, 0, 0, None)]
+            with engine.begin() as conn:
+                # Lệnh SQL trực tiếp bỏ qua giá trị mặc định phía Python.
+                conn.exec_driver_sql("SET LOCAL TIME ZONE 'Asia/Ho_Chi_Minh'")
+                values = conn.exec_driver_sql("""
+                    INSERT INTO movies (title) VALUES ('default_probe')
+                    RETURNING is_active, rating_count, rating_sum,
+                              created_at = timezone('UTC', now())
+                """).one()
+                assert tuple(values) == (True, 0, 0.0, True)
+                conn.rollback()
             if source == "orm":
                 with Session(engine) as db:
                     check_stats(db)
-            print(f"{source}: 15 tables, 37 indexes, 6 queries OK")
+            print(f"{source}: 15 tables, 37 indexes, 30 defaults (11 UTC), 6 queries OK")
         finally:
             engine.dispose()
             with server.begin() as conn:

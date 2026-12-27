@@ -50,6 +50,7 @@ def verify_chapters(full, submitted):
         "1.3.2": ("31/12/2026", "04/01/2027", "11/01/2027"),
         "1.5": ("Phân tích và xử lý dữ liệu", "Phân tích và thiết kế hệ thống"),
         "2.2.2": ("UML", "movie_genres", "khóa chính"),
+        "2.2.3": ("85.725", "57.150", "28.575", "ngẫu nhiên 42", "theo thời gian"),
         "2.2.4": ("PopularityRecommender", "Item-KNN", "Biased SVD", "svds"),
     }
     for heading, paragraphs in current.items():
@@ -154,6 +155,17 @@ def verify_data_tables(doc):
         if sorted(tables) != sorted(re.findall(pattern, source)):
             raise ValueError(f"Danh sách bảng trong Phụ lục C khác {filename}.")
 
+    # So sánh theo bảng, cột và biểu thức. Bỏ qua ngắt dòng do dàn trang.
+    def defaults(text):
+        tables = re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?(\w+) \((.*?)\n\);", text, re.S)
+        pattern = r"(?m)^ +(\w+) [^\n]*?NOT NULL\s+DEFAULT ([^\n]+)"
+        return {(name, col): expr.rstrip(", ") for name, body in tables
+                for col, expr in re.findall(pattern, body)}
+
+    schema = (ROOT / "backend/database/schema_movierec.sql").read_text(encoding="utf-8")
+    expected = defaults(schema)
+    if len(expected) != 30 or defaults("\n".join(sql)) != expected:
+        raise ValueError("Giá trị mặc định trong Phụ lục C khác lược đồ SQL.")
     # Sáu câu lệnh trong Word và tệp dùng để trình diễn phải đồng nhất.
     appendix = []
     in_f = False

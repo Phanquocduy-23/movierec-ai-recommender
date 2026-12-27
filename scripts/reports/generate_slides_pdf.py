@@ -116,12 +116,12 @@ class Slides:
             ("Xếp hạng", "Trong 10 phim gợi ý, có bao nhiêu phim người xem thích? Tôi dùng ngưỡng 4,0 sao để xác định một phim phù hợp."),
         ])
         self.slide("Từ thao tác chấm điểm đến danh sách gợi ý",
-                   "Giao diện React gửi hai yêu cầu riêng đến FastAPI khi thành viên chấm phim rồi mở trang gợi ý.")
-        self.image("architecture_diagram", 50, 161, 470, 300)
-        self.text(550, 200, "1. Lưu điểm", 18, TEAL, True)
-        self.text(550, 229, "FastAPI kiểm tra điểm rồi dùng SQLAlchemy để lưu điểm vào bảng ratings của PostgreSQL 17.11.", 16, INK, width=360)
-        self.text(550, 336, "2. Lấy gợi ý", 18, TEAL, True)
-        self.text(550, 365, "Khi thành viên mở trang gợi ý, bộ điều phối chọn thuật toán theo hồ sơ mới và loại các phim đã chấm.", 16, INK, width=360)
+                   "React gửi hai yêu cầu riêng khi thành viên chấm phim rồi mở trang gợi ý")
+        self.image("architecture_diagram", 50, 151, 531, 315)
+        self.text(608, 192, "1. Lưu điểm", 19, TEAL, True)
+        self.text(608, 223, "FastAPI kiểm tra số sao. SQLAlchemy lưu điểm vào bảng ratings của PostgreSQL.", 16.5, INK, width=302)
+        self.text(608, 336, "2. Lấy gợi ý", 19, TEAL, True)
+        self.text(608, 367, "Bộ điều phối đọc hồ sơ mới nhất, chọn mô hình rồi loại các phim đã chấm.", 16.5, INK, width=302)
         self.credit("Hình 4.5 trong báo cáo, sơ đồ thành phần của MovieRec. Hình 4.10 mô tả trình tự hai yêu cầu.")
         self.slide("Dữ liệu MovieLens và cách chia tập",
                    "610 người chấm 9.724 trong số 9.742 phim. Tôi giữ 18 phim chưa có điểm trong danh mục tra cứu.")
@@ -133,8 +133,8 @@ class Slides:
             self.box(x, 237, w, 88, color)
             self.text(x+13, 268, name, 14, PAPER)
             self.text(x+13, 304, f"{counts[key]:,}".replace(",", "."), 20, PAPER, True)
-        self.text(50, 372, "Mỗi cặp người dùng và phim chỉ thuộc một tập. Sau khi chọn tham số, tôi huấn luyện lại trên 85.725 lượt chấm của hai tập đầu.", 17, INK)
-        self.text(50, 439, "Mỗi phim có 26 trường mô tả, gồm 4 trường danh mục, 3 thống kê điểm và 19 chỉ báo thể loại.", 15.5, QUIET)
+        self.text(50, 372, "Tôi dùng 26 trường để mô tả phim. Mô hình học từ mã người dùng, mã phim và số sao. Thời điểm chấm quyết định lượt đánh giá thuộc tập nào.", 17, INK)
+        self.text(50, 439, "Sau khi chọn tham số, tôi khớp lại mô hình trên 85.725 lượt của hai tập đầu.", 15.5, QUIET)
         self.credit("GroupLens (2018), MovieLens Latest Small. Bảng 2.1 và Bảng 3.3 trong báo cáo")
         self.slide("Ba phương pháp đối chứng",
                    "Tôi so sánh Biased SVD với cách xếp hạng theo độ phổ biến và hai mô hình láng giềng.")
@@ -157,10 +157,10 @@ class Slides:
                    "Tôi đo sai số trên 13.875 lượt chấm và đo hiệu quả xếp hạng cho 582 người có ít nhất một phim đạt từ 4,0 sao trong tập kiểm tra.")
         self.credit("Bảng 5.1 trong báo cáo, lần chạy ngày 28/11/2026")
         self.slide("Item-KNN giảm RMSE nhiều nhất sau tối ưu",
-                   "Tôi so sánh 18 cấu hình trên tập xác thực rồi kiểm định chéo ba phần trên 85.725 lượt chấm.")
+                   "Tôi so sánh 18 cấu hình. Kiểm định chéo chia ngẫu nhiên, còn tập kiểm tra chia theo thời gian")
         self.table(["Phương pháp", "RMSE trước", "RMSE sau", "Mức giảm", "RMSE kiểm định chéo"], tuning_rows(),
                    [66, 367, 514, 664, 894],
-                   "Với Biased SVD, RMSE kiểm tra giảm 0,23%. Chênh lệch RMSE giữa tập kiểm tra và tập huấn luyện giảm từ 0,3992 xuống 0,1729.")
+                   "Với Biased SVD, RMSE giảm 0,23% nhưng Precision@10 cũng giảm từ 2,94% xuống 2,84%. Dự đoán số sao sát hơn vẫn có thể đi kèm tỷ lệ phim phù hợp thấp hơn trong Top 10.")
         self.credit("Bảng 5.2 và Bảng 5.3 trong báo cáo. Cột cuối ghi trung bình và độ lệch chuẩn của ba lượt kiểm định")
         tables, updated = chapter5()
         self.slide("SVD thường dự đoán quá cao ở nhóm điểm thấp",
@@ -179,24 +179,25 @@ class Slides:
                    examples, [66, 466, 590, 703, 811, 894],
                    "Sau khi giới hạn điểm ở 5 sao, 333 phim cùng đạt mức này. Thuật toán giữ thứ tự ban đầu của các phim bằng điểm nên Bonnie and Clyde nằm ngoài 10 vị trí đầu.")
         self.credit("Bảng 5.15, MovieLens. Đơn vị điểm và sai số là sao. Danh sách xếp hạng đã loại các phim người dùng từng chấm.")
-        self.slide("15 bảng dữ liệu của MovieRec",
-                   "Lược đồ PostgreSQL 17.11 có 105 cột và 15 khóa ngoại. Hai ERD dùng chung users và movies.")
-        self.text(82, 172, "Tài khoản, phim và tương tác", 16, TEAL, True)
-        self.text(520, 172, "Dữ liệu nguồn, huấn luyện và kết quả", 16, TEAL, True)
-        self.image("erd_database_diagram", 50, 182, 418, 282)
-        self.image("erd_training_diagram", 492, 182, 418, 282)
-        self.credit("Hình 4.15–4.16 là hai ERD. Hình 4.17 là sơ đồ từ pgAdmin. Phụ lục A–B liệt kê các cột và khóa.")
+        self.slide("Một thành viên có thể chấm một phim mấy lần?",
+                   "PostgreSQL giữ một bản ghi cho mỗi cặp thành viên và phim, kể cả khi người dùng sửa điểm")
+        self.image("erd_database_diagram", 50, 153, 399, 310)
+        self.text(482, 202, "users, ratings và movies", 20, TEAL, True)
+        self.text(482, 237, "Hai khóa ngoại của ratings xác định người chấm và phim. Ràng buộc UNIQUE trên cặp (user_id, movie_id) ngăn việc lưu trùng.", 16.5, INK, width=423)
+        self.text(482, 351, "15 bảng trên PostgreSQL 17.11", 18, TEAL, True)
+        self.text(482, 382, "Lược đồ có 105 cột, 15 khóa ngoại và 37 chỉ mục. Trong 30 giá trị mặc định, 11 giá trị ghi thời gian theo UTC.", 16.5, INK, width=423)
+        self.credit("Hình 4.15 trình bày nhóm tương tác. Hình 4.16 mô tả nhóm huấn luyện. Hình 4.17 và Phụ lục A–C trình bày lược đồ đầy đủ.")
         self.slide("Khi nào website thay đổi gợi ý?",
                    "Chế độ tự động xét lịch sử chấm điểm và phiên bản mô hình đang phục vụ.")
-        self.image("cold_start_flow", 50, 165, 393, 300)
+        self.image("cold_start_flow", 50, 151, 313, 315)
         for i, (label, detail) in enumerate([
-            ("Phổ biến", "Khách hoặc tài khoản chưa có điểm nhận phim phổ biến. Cách này cũng áp dụng khi chưa có mô hình."),
-            ("Item-KNN", "Khi thành viên chấm lần đầu hoặc sửa điểm sau lần huấn luyện, hệ thống dùng điểm hiện tại."),
-            ("Biased SVD", "SVD dự đoán khi phiên bản đang chạy đã học hồ sơ hiện tại. Số phim đã chấm không quyết định việc chuyển sang SVD."),
+            ("Phim phổ biến", "Dùng cho khách, tài khoản chưa chấm phim hoặc khi chưa có mô hình khả dụng."),
+            ("Item-KNN", "Khi người dùng vừa chấm hoặc sửa điểm, hệ thống dùng hồ sơ hiện tại để tìm phim tương tự."),
+            ("Biased SVD", "Khi mô hình đã học hồ sơ hiện tại, SVD dự đoán điểm. Nếu thiếu phim, hệ thống bổ sung phim phổ biến."),
         ]):
-            y = 185 + i * 99
-            self.text(470, y, label, 16, TEAL, True, 439)
-            self.text(470, y+23, detail, 14, INK, False, 439)
+            y = 186 + i * 98
+            self.text(402, y, label, 18.5, TEAL, True, 508)
+            self.text(402, y+27, detail, 16, INK, False, 508)
         self.credit("Hình 4.2 trong báo cáo, sơ đồ hoạt động chọn phương pháp gợi ý")
         self.slide("Kiểm thử chấm điểm, gợi ý và sao lưu",
                    f"Ngày {updated}, MovieRec đạt {tables[5][-1][-1]} ca pytest trên PostgreSQL 17.11 và {js_score()} ca JavaScript.")
@@ -205,13 +206,13 @@ class Slides:
             ("TC10   Đổi mô hình", "Item-KNN loại phim đã chấm. Sau khi huấn luyện lại, hệ thống dùng SVD. Khi tôi sửa một điểm, hệ thống quay về Item-KNN."),
             ("JS01   Khôi phục", "Ca thử đọc đủ 3 trang và khôi phục 401 đánh giá cùng 101 phim muốn xem. Bình luận và ghi chú đều khớp với bản sao."),
         ])
-        self.credit("Bảng 5.5–5.11 và G.1. Trong 34 ca Python, TC27–TC34 kiểm tra phiên đăng nhập và giới hạn tệp ZIP.")
+        self.credit("Bảng 5.5–5.11, G.1 và H.1. Trong 34 ca Python, TC27–TC34 kiểm tra phiên đăng nhập và giới hạn tệp ZIP.")
         self.slide("Kết luận và hướng phát triển",
                    "SVD dự đoán số sao sát nhất. User-KNN tìm lại nhiều phim phù hợp hơn trong 10 vị trí đầu.")
         self.rows([
             ("Giới hạn với phim mới", "Có 1.236 lượt kiểm tra thuộc các phim chưa có trong hai tập đầu. Tôi loại các lượt này khi tính RMSE và MAE."),
             ("Gợi ý cho phim mới", "Tôi dự kiến kết hợp thông tin nội dung, thể loại, đạo diễn và diễn viên với vectơ của mô hình Biased SVD."),
-            ("Phim bằng điểm", "Tôi dự kiến xếp các phim bằng điểm theo điểm gốc trước khi giới hạn ở 5 sao, rồi so sánh Recall@10 trên cùng tập kiểm tra."),
+            ("Phim bằng điểm", "Tôi sẽ thử phân hạng phụ bằng điểm gốc trước khi giới hạn ở 5 sao và so sánh Precision@10, Recall@10 trên cùng tập kiểm tra."),
         ])
         self.slide("Tiến độ và lịch nộp báo cáo",
                    "Phụ lục theo lịch điều chỉnh của giảng viên hướng dẫn")
@@ -228,8 +229,8 @@ class Slides:
             ["2.  The Dark Knight", "2008", "149", "4,238"],
             ["3.  The Princess Bride", "1987", "143", "4,238"],
         ], [65, 573, 740, 890],
-            "Chỉ tài khoản mới cần dự phòng trong 4 lượt thử (1/4 = 25%). Sai số dự đoán được đo riêng.")
-        self.credit("Phụ lục F, ngày 24/12/2026. Lược đồ có 15 bảng và 37 chỉ mục. Chỉ xếp phim đang hiển thị có từ 50 lượt chấm.")
+            "Mẫu SQL ngày 24/12 ghi nhận 1/4 lượt dự phòng (25%). Video ngày 27/12 ghi nhận 17/35 lượt (48,57%). Hai phiên có số yêu cầu và lịch sử đánh giá khác nhau.")
+        self.credit("Phụ lục F và video G4.3 (06:33–06:51). Bảng xếp hạng chỉ xét phim đang hiển thị có từ 50 lượt chấm.")
         if self.page != SLIDE_COUNT:
             raise ValueError("Kiểm tra lại số trang slide.")
         self.canvas.save()

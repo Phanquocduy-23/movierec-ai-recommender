@@ -14,10 +14,28 @@ Lưu ý quan trọng: người dùng MovieLens (dataset_ratings.source_user_id) 
 from datetime import datetime, timezone
 
 from sqlalchemy import (JSON, Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey,
-                        Index, Integer, String, Table, Text, UniqueConstraint)
+                        Index, Integer, String, Table, Text, UniqueConstraint, false, text, true)
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
+
+
+class _UtcNow(FunctionElement):
+    """Giá trị mặc định UTC cho cả lệnh INSERT ngoài ORM."""
+    type = DateTime()
+    inherit_cache = True
+
+
+@compiles(_UtcNow)
+def _default_timestamp(element, compiler, **kw):
+    return "CURRENT_TIMESTAMP"
+
+
+@compiles(_UtcNow, "postgresql")
+def _postgres_timestamp(element, compiler, **kw):
+    return "timezone('UTC', now())"
 
 
 def utcnow() -> datetime:
@@ -41,8 +59,8 @@ class User(Base):
     full_name: Mapped[str | None] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"))
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
     # Thời điểm thay đổi đánh giá gần nhất: dùng để biết mô hình SVD đã "thấy" hồ sơ này chưa
     ratings_updated_at: Mapped[datetime | None] = mapped_column(DateTime)
 
@@ -75,11 +93,11 @@ class Movie(Base):
     year: Mapped[int | None] = mapped_column(Integer, index=True)
     overview: Mapped[str | None] = mapped_column(Text)
     poster_url: Mapped[str | None] = mapped_column(String(500))
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     # Thống kê phi chuẩn hóa (MovieLens + web) để liệt kê/sắp xếp nhanh; cập nhật khi chấm điểm
-    rating_count: Mapped[int] = mapped_column(Integer, default=0)
-    rating_sum: Mapped[float] = mapped_column(Float, default=0.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    rating_count: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    rating_sum: Mapped[float] = mapped_column(Float, default=0.0, server_default=text("0.0"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
 
     genres: Mapped[list[Genre]] = relationship(secondary=movie_genres, lazy="selectin")
     link: Mapped["MovieLink | None"] = relationship(back_populates="movie", uselist=False,
@@ -111,8 +129,8 @@ class Rating(Base):
     movie_id: Mapped[int] = mapped_column(ForeignKey("movies.id", ondelete="CASCADE"), index=True)
     score: Mapped[float] = mapped_column(Float)
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow(), onupdate=utcnow)
     movie: Mapped[Movie] = relationship(lazy="joined")
     user: Mapped[User] = relationship(lazy="joined")
 
@@ -124,7 +142,7 @@ class WatchlistItem(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     movie_id: Mapped[int] = mapped_column(ForeignKey("movies.id", ondelete="CASCADE"))
     note: Mapped[str | None] = mapped_column(String(300))
-    added_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    added_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
     movie: Mapped[Movie] = relationship(lazy="joined")
 
 
@@ -135,10 +153,10 @@ class DatasetVersion(Base):
     name: Mapped[str] = mapped_column(String(100))
     source: Mapped[str | None] = mapped_column(String(300))
     file_sha256: Mapped[str] = mapped_column(String(64), unique=True)
-    n_movies: Mapped[int] = mapped_column(Integer, default=0)
-    n_ratings: Mapped[int] = mapped_column(Integer, default=0)
-    n_users: Mapped[int] = mapped_column(Integer, default=0)
-    imported_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    n_movies: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    n_ratings: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    n_users: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    imported_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
 
 
 class DatasetRating(Base):
@@ -158,14 +176,14 @@ class DatasetRating(Base):
 class ImportJob(Base):
     __tablename__ = "import_jobs"
     id: Mapped[int] = mapped_column(primary_key=True)
-    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|running|succeeded|failed
+    status: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")  # pending|running|succeeded|failed
     source: Mapped[str | None] = mapped_column(String(300))
     dataset_version_id: Mapped[int | None] = mapped_column(ForeignKey("dataset_versions.id", ondelete="SET NULL"))
-    rows_ok: Mapped[int] = mapped_column(Integer, default=0)
-    rows_error: Mapped[int] = mapped_column(Integer, default=0)
+    rows_ok: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    rows_error: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     message: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
@@ -175,13 +193,13 @@ class ModelVersion(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     version: Mapped[str] = mapped_column(String(40), unique=True)
     path: Mapped[str] = mapped_column(String(500))
-    status: Mapped[str] = mapped_column(String(20), default="ready")  # ready|active|archived
+    status: Mapped[str] = mapped_column(String(20), default="ready", server_default="ready")  # ready|active|archived
     params: Mapped[dict | None] = mapped_column(JSON)
     validation: Mapped[dict | None] = mapped_column(JSON)
-    n_users: Mapped[int] = mapped_column(Integer, default=0)
-    n_items: Mapped[int] = mapped_column(Integer, default=0)
-    n_ratings: Mapped[int] = mapped_column(Integer, default=0)
-    trained_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    n_users: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    n_items: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    n_ratings: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    trained_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
     activated_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
@@ -191,13 +209,13 @@ Index("ix_model_versions_status", ModelVersion.status)
 class TrainingRun(Base):
     __tablename__ = "training_runs"
     id: Mapped[int] = mapped_column(primary_key=True)
-    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|running|succeeded|failed
+    status: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")  # pending|running|succeeded|failed
     params: Mapped[dict | None] = mapped_column(JSON)
-    auto_activate: Mapped[bool] = mapped_column(Boolean, default=True)
+    auto_activate: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     message: Mapped[str | None] = mapped_column(Text)
     model_version_id: Mapped[int | None] = mapped_column(ForeignKey("model_versions.id", ondelete="SET NULL"))
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
     started_at: Mapped[datetime | None] = mapped_column(DateTime)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime)
     model_version: Mapped[ModelVersion | None] = relationship(lazy="joined")
@@ -210,14 +228,14 @@ class EvaluationResult(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     run_id: Mapped[str] = mapped_column(String(40), index=True)
     method: Mapped[str] = mapped_column(String(20))
-    split: Mapped[str] = mapped_column(String(10), default="test")
+    split: Mapped[str] = mapped_column(String(10), default="test", server_default="test")
     params: Mapped[dict | None] = mapped_column(JSON)
     rmse: Mapped[float | None] = mapped_column(Float)
     mae: Mapped[float | None] = mapped_column(Float)
     precision_at_10: Mapped[float | None] = mapped_column(Float)
     recall_at_10: Mapped[float | None] = mapped_column(Float)
     extra: Mapped[dict | None] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow())
 
 
 class RecommendationEvent(Base):
@@ -227,6 +245,6 @@ class RecommendationEvent(Base):
     requested_method: Mapped[str] = mapped_column(String(20))
     served_method: Mapped[str] = mapped_column(String(20))
     model_version: Mapped[str | None] = mapped_column(String(40))
-    fallback: Mapped[bool] = mapped_column(Boolean, default=False)
-    n_items: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    fallback: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    n_items: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=_UtcNow(), index=True)

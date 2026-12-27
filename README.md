@@ -141,10 +141,18 @@ Trên trang **Quản trị → Thống kê**, chọn thể loại để xem tố
 
 Trong pgAdmin, mở [sáu truy vấn chỉ đọc](backend/database/verify_movierec.sql) trên CSDL MovieRec. Hai câu đầu kiểm tra 15 bảng và 37 chỉ mục (15 khóa chính, 8 ràng buộc UNIQUE và 14 chỉ mục riêng, trong đó có 3 chỉ mục duy nhất). Hai câu tiếp kiểm tra TC07 và tổng điểm từng phim. Hai câu cuối đối chiếu tỷ lệ dự phòng và Top 3. [Slide 16](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#page=16) minh họa kết quả.
 
-**CSDL có sẵn.** Kiểm tra hai truy vấn đầu trước khi nâng cấp. Nếu đã có đủ 37 chỉ mục và ba chỉ mục duy nhất thì giữ nguyên CSDL do bộ cài tạo. Tệp [schema_movierec.sql](backend/database/schema_movierec.sql) dùng để khởi tạo mới. Đối với bản cũ có 40 chỉ mục, sao lưu CSDL và kiểm tra `DATABASE_URL` trước khi thao tác trong thư mục `backend`.
+**CSDL có sẵn.** Sao lưu trước và kiểm tra đúng `DATABASE_URL` trong thư mục `backend`. Bản 0002 thống nhất 37 chỉ mục. Bản 0003 đặt 30 giá trị mặc định cho các lần thêm mới, gồm 11 mốc thời gian UTC, giữ nguyên bản ghi cũ. Lệnh `create_all` và tệp [SQL](backend/database/schema_movierec.sql) chỉ khởi tạo bảng còn thiếu.
 
-- Nếu `python -m alembic current` trả về `0001_initial`, chạy `python -m alembic upgrade head`.
-- Nếu đã xác nhận CSDL được tạo đúng từ tệp SQL cũ và chưa do Alembic quản lý, đánh dấu mốc bằng `python -m alembic stamp 0001_initial` rồi chạy `python -m alembic upgrade head`. Không đánh dấu mốc khi chưa xác định được nguồn lược đồ.
+- Với CSDL trống do Alembic quản lý hoặc đã có mốc `0001_initial` hay `0002_align_indexes`, chạy `python -m alembic upgrade head`. Kiểm tra `python -m alembic current` trả về `0003_server_defaults`.
+- Với bản cũ chưa có mốc, chỉ dùng `python -m alembic stamp 0002_align_indexes` nếu đã đối chiếu đúng cấu trúc 0002 (gồm 37 chỉ mục, 3 chỉ mục duy nhất khai báo riêng). Bản SQL cũ có 40 chỉ mục cần đối chiếu cấu trúc 0001 và dùng `python -m alembic stamp 0001_initial`. Sau đó chạy `python -m alembic upgrade head`. Nếu chưa biết nguồn lược đồ, kiểm tra trên bản sao trước khi đánh dấu mốc.
+- Bản cài mới dùng SQLAlchemy đã có sẵn các mặc định. Mẫu truy vấn kiểm tra trên PostgreSQL dưới đây loại các giá trị do dãy số tự tăng tạo ra. Kết quả dự kiến là 30 cột trên 10 bảng.
+
+```sql
+SELECT COUNT(*) AS defaults, COUNT(DISTINCT table_name) AS tables
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name <> 'alembic_version'
+  AND column_default IS NOT NULL AND column_default NOT LIKE 'nextval(%';
+```
 
 Sau khi nâng cấp, chạy lại hai truy vấn đầu. Chỉ đếm bảng nghiệp vụ, loại trừ `alembic_version`. Lệnh `python scripts/check_sql.py` ở thư mục gốc kiểm tra ba cách tạo lược đồ, thứ hạng và tỷ lệ dự phòng trong các schema tạm trên `MOVIEREC_TEST_POSTGRES_URL` có tên CSDL kết thúc bằng `_test`.
 

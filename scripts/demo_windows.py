@@ -174,7 +174,7 @@ def verify(url):
     try:
         with db.cursor() as cur:
             cur.execute("""SELECT current_setting('server_version'),
-                        (SELECT count(*) FROM pg_tables WHERE schemaname='public'),
+                        (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'alembic_version'),
                         (SELECT count(*) FROM movies), (SELECT count(*) FROM dataset_ratings),
                         (SELECT count(*) FROM ratings), (SELECT count(*) FROM users)""")
             v, tables, movies, raw, web, users = cur.fetchone()
@@ -184,6 +184,11 @@ def verify(url):
             require(tables == 15 and len(active) == 1 and Path(active[0][1]).exists(),
                     'Kiểm tra lại cấu trúc bảng và mô hình được phát hành.')
             if not READY.exists():
+                cur.execute("""SELECT count(*), count(*) FILTER (WHERE column_default LIKE 'timezone(%')
+                               FROM information_schema.columns
+                               WHERE table_schema='public' AND table_name <> 'alembic_version'
+                                 AND column_default IS NOT NULL AND column_default NOT LIKE 'nextval(%'""")
+                require(cur.fetchone() == (30, 11), 'Kiểm tra mặc định của 30 cột và 11 mốc UTC.')
                 require((movies,raw,web,users)==(9742,100836,38,4),'Dữ liệu ban đầu không khớp.')
             print('Mô hình đang hoạt động:',active[0][0])
     finally:
