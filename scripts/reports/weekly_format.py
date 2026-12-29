@@ -6,7 +6,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
-from report_data import DOCS, ROOT, chapter5
+from report_data import DOCS, ROOT
 
 TITLE = ("Xây dựng website gợi ý phim cá nhân hóa ứng dụng trí tuệ nhân tạo "
          "sử dụng lọc cộng tác dựa trên đánh giá người dùng")
@@ -115,9 +115,10 @@ def start(week):
     line(doc, "Giảng viên hướng dẫn ThS. Võ Văn Phúc", align=Align.LEFT, before=0)
     begin, end = PERIODS[week - 1].split(" – ")
     period = f"Tuần {week} theo lịch lớp từ {begin}/2026 đến {end}/2026"
-    if week >= 4:
-        _, updated = chapter5()
-        period = f"Lịch tuần {week} từ {begin} đến {end}/2026. Số liệu cập nhật ngày {updated}."
+    if week == 6:
+        period = f"Lịch tuần 6 từ {begin} đến {end}/2026. Đối chiếu báo cáo ngày 29/12/2026."
+    elif week in (4, 5):
+        period = f"Lịch tuần {week} từ {begin} đến {end}/2026. Số liệu cập nhật ngày 24/12/2026."
     line(doc, period, align=Align.LEFT, before=0, italic=True)
     return doc
 

@@ -16,7 +16,7 @@ def features(doc):
           "Nguồn: Kết quả thử bốn trọng số Bayes trên MovieLens Latest Small.")
     line(doc, "Tôi chọn m = 5 vì RMSE xác thực thấp nhất, đạt 0,9688. Với m = 10, Precision@10 và Recall@10 cao hơn. Sự khác biệt này cho thấy cấu hình dự đoán điểm sát nhất chưa chắc tìm được nhiều phim phù hợp nhất.")
     heading(doc, "3. Kết quả giai đoạn 2 trong Chương 1–4", new_page=True)
-    line(doc, "Hạn G2.3 là ngày 10/12/2026. Bản cập nhật ngày 17/12/2026 trình bày bài toán, cơ sở lý luận, cách xử lý dữ liệu và thiết kế hệ thống trong bốn chương đầu.")
+    line(doc, "Hạn G2.3 là ngày 10/12/2026. Chương 1–3 trình bày bài toán, phương pháp và dữ liệu. Chương 4 mô tả các tác nhân, ca sử dụng, kiến trúc và thiết kế cơ sở dữ liệu.")
     heading(doc, "3.1 Ca sử dụng nhận gợi ý")
     line(doc, "Tôi mô tả 11 ca sử dụng cho khách, thành viên và quản trị viên. Trong UC06, hệ thống chọn phương pháp gợi ý, loại phim đã chấm và giải thích từng đề xuất. Nếu thiếu láng giềng, hệ thống có thể bổ sung phim phổ biến.")
     figure(doc, "use_case_recommendations", "Hình 3.1 Ca sử dụng nhận gợi ý phim (UC06)",
@@ -24,7 +24,7 @@ def features(doc):
     heading(doc, "3.2 Thiết kế cơ sở dữ liệu")
     line(doc, "Hai ERD ở Hình 4.15 và 4.16 dùng chung users và movies. Hình 4.17 thể hiện 15 bảng nghiệp vụ trên PostgreSQL 17.11 với 105 cột và 15 khóa ngoại.")
     line(doc, "PostgreSQL tạo 23 chỉ mục cho 15 khóa chính và 8 ràng buộc UNIQUE. Trong 14 chỉ mục khai báo riêng, 3 chỉ mục bảo đảm email, tên đăng nhập và mã MovieLens của phim là duy nhất.")
-    line(doc, "Ngày 24/12/2026, tôi kiểm tra 15 bảng trên bằng SQL. Tệp khởi tạo, SQLAlchemy và Alembic sau nâng cấp đều cho 37 chỉ mục (Phụ lục F.1–F.2).")
+    line(doc, "Tệp SQL ở Phụ lục C, SQLAlchemy và Alembic đều tạo 37 chỉ mục và 30 giá trị mặc định tường minh. Trong đó, 11 giá trị mặc định ghi thời gian theo UTC. Mục 4.3.3 minh họa quá trình chuẩn hóa từ 1NF đến 3NF.")
 
 
 def training(doc):
@@ -39,9 +39,9 @@ def training(doc):
     line(doc, "Tôi đánh giá 10 vị trí đầu cho 582 người có ít nhất một phim đạt từ 4,0 sao trong tập kiểm tra. User-KNN đạt Precision@10 và Recall@10 cao nhất. Item-KNN có độ phủ lớn nhất, đạt 21,77% trên 8.604 phim.")
     heading(doc, "3. Kiểm tra cấu hình")
     line(doc, "Notebook 02 lưu bốn mô hình cùng tham số đã chọn. Ở G3.2, tôi dùng kiểm định chéo để xem sai số thay đổi thế nào khi chia lại dữ liệu.")
-    tables, updated = chapter5()
+    tables, _ = chapter5()
     heading(doc, "4. Phân bố sai số của bốn phương pháp", new_page=True)
-    line(doc, f"Ngày {updated}, tôi đối chiếu lại kết quả của tuần 4 với Bảng 5.12 trong báo cáo sáu chương. Tôi giữ nguyên ba tập dữ liệu và các tham số của lần chạy 20261128-225013. RMSE và MAE tính lại cho cả bốn phương pháp đều khớp Bảng 4.1 đến bốn chữ số thập phân.")
+    line(doc, "Ngày 24/12/2026, tôi đối chiếu lại kết quả của tuần 4 với Bảng 5.12 trong báo cáo sáu chương. Tôi giữ nguyên ba tập dữ liệu và các tham số của lần chạy 20261128-225013. RMSE và MAE tính lại cho cả bốn phương pháp đều khớp Bảng 4.1 đến bốn chữ số thập phân.")
     line(doc, "Tôi lấy điểm dự đoán trừ điểm người dùng đã chấm. Độ lệch trung bình dương cho biết mô hình dự đoán cao hơn thực tế khi xét trên toàn tập. Để đếm số lượt sai ở từng mức, tôi dùng giá trị tuyệt đối của chênh lệch này.")
     table(doc, "Bảng 4.2 Số lượt theo mức sai số trên 13.875 cặp người dùng và phim",
           tables[12][0], tables[12][1:], [3.2, 2.4, 2.4, 2.9, 2.3, 2.3], range(1, 6),
@@ -81,7 +81,7 @@ def tuning(doc):
 
 def integration(doc):
     heading(doc, "1. Tích hợp mô hình vào website (G3.3)")
-    line(doc, "Hình 6.1 cho thấy các thành phần của MovieRec. React gửi điểm đến FastAPI. Máy chủ dùng SQLAlchemy để lưu điểm của thành viên vào bảng ratings trên PostgreSQL 17.11. Bảng dataset_ratings lưu riêng điểm MovieLens.")
+    line(doc, "React gửi điểm qua REST API của FastAPI và nhận phản hồi JSON. Máy chủ dùng SQLAlchemy để lưu điểm vào bảng ratings trên PostgreSQL 17.11. Bảng dataset_ratings lưu riêng điểm MovieLens (Hình 6.1).")
     figure(doc, "architecture_diagram", "Hình 6.1 Sơ đồ thành phần của MovieRec",
            "Nguồn: Hình 4.5 trong báo cáo sáu chương.", 13.3)
     heading(doc, "2. Kiểm tra cách chọn gợi ý tự động")
@@ -95,15 +95,15 @@ def integration(doc):
     tables, updated = chapter5()
     results = tables[5]
     heading(doc, "3. Kiểm thử các chức năng đã tích hợp", new_page=True)
-    line(doc, f"Ngày {updated}, tôi chạy lại bộ kiểm thử để chuẩn bị cho tuần 6. MovieRec đạt {results[-1][-1]} ca pytest trên PostgreSQL 17.11 và {js_score()} ca JavaScript về sao lưu và khôi phục hồ sơ. Bảng 6.2 chỉ tổng hợp các ca pytest.")
+    line(doc, f"Ngày {updated}, MovieRec đạt {results[-1][-1]} ca pytest trên PostgreSQL 17.11 và {js_score()} ca JavaScript về sao lưu và khôi phục hồ sơ. Bảng 6.2 tổng hợp các ca Python trong tổng số 39 ca tự động.")
     table(doc, "Bảng 6.2 Kết quả kiểm thử tự động theo nhóm",
           results[0], results[1:],
           [3.5, 9.6, 2.4], (2,), "Nguồn: Bảng 5.5 trong báo cáo sáu chương.")
-    line(doc, "Các mã TC01–TC16 kiểm tra API, TC17 kiểm tra chuyển dữ liệu, TC18–TC22 kiểm tra thuật toán và TC23–TC26 kiểm tra cấu hình, báo cáo. TC27–TC34 kiểm tra phiên và nhập tệp ZIP (Bảng G.1). JS01–JS05 kiểm tra hồ sơ trên trình duyệt.")
+    line(doc, "TC01–TC16 kiểm tra API, TC17 kiểm tra chuyển dữ liệu, TC18–TC22 kiểm tra thuật toán và TC23–TC26 kiểm tra cấu hình, báo cáo. TC27–TC34 kiểm tra phiên và tệp ZIP (Bảng G.1). JS01–JS05 kiểm tra hồ sơ trên trình duyệt.")
     line(doc, "TC09 kiểm tra trường hợp chưa có mô hình hoạt động. Tài khoản mới nhận 10 phim phổ biến. Khi có đủ dữ liệu, Item-KNN có thể nêu hai phim tương tự mà thành viên đã chấm từ 3,5 sao. TC16 kiểm tra việc ẩn phim và ghi đúng nguồn của các gợi ý bổ sung.")
     heading(doc, "4. Đối chiếu dữ liệu và kết quả trên website")
     line(doc, "Tôi đối chiếu ba bảng kết quả và bốn biểu đồ trên trang quản trị với lần chạy 20261128-225013. Phần phân tích lỗi ở mục 5.4 của báo cáo sáu chương dùng 13.875 lượt chấm MovieLens đủ điều kiện. Các điểm nhập trực tiếp trên website chỉ phục vụ thử nghiệm tích hợp.")
-    line(doc, "Sau khi chuyển dữ liệu và sau khi phục hồi bản sao lưu, cả 142.519 dòng trong 15 bảng đều khớp với nguồn. Trong đó có 100.836 lượt chấm MovieLens và 38 lượt trên web, gồm 20 lượt kèm bình luận.")
+    line(doc, "Lần chuyển dữ liệu ban đầu có 142.519 dòng. Bản G4.3 cài mới có 142.436 dòng trên 15 bảng trước khi dùng web. Mỗi bản phục hồi đều khớp với nguồn tương ứng (mục 5.2.2 và Phụ lục G).")
     line(doc, "Trên Chrome, tôi nhập và xuất lại 201 đánh giá, 101 phim muốn xem và một phim vừa xem. Hệ thống báo một mã phim không tồn tại, bỏ qua một mục trùng và một mục sai.")
     heading(doc, "5. Các ca kiểm thử tiêu biểu", new_page=True)
     line(doc, "Bảng 6.3 minh họa cách kiểm tra việc sửa điểm, chọn mô hình, tính sai số và khôi phục hồ sơ. Mã từng ca trùng với mã trong Chương 5.")
@@ -112,7 +112,7 @@ def integration(doc):
           tables[7][0], [cases[k] for k in ("TC07", "TC10", "TC18", "JS01")],
           [1.54, 4.36, 3.65, 4.45, 1.5], credit="Nguồn: Bảng 5.7, 5.9 và 5.11 trong báo cáo sáu chương.")
     line(doc, "JS01 dùng 401 đánh giá để kiểm tra việc đọc sang trang thứ ba. Lần thử trực tiếp trên Chrome dùng 201 đánh giá và được thống kê riêng.")
-    line(doc, f"Ngày {updated}, tôi chạy sáu truy vấn trong tệp verify_movierec.sql. Kết quả xác nhận 37 chỉ mục trên 15 bảng nghiệp vụ. Sau mỗi lần sửa hoặc xóa điểm ở TC07, số lượt chấm và tổng điểm của từng phim đều khớp với dữ liệu gốc.")
+    line(doc, "TC07 kiểm tra việc sửa điểm từ 4,0 xuống 2,5 sao. Trong lần thử riêng trên Inception, tôi chấm 4,0 rồi 2,5 và 5,0 sao trước khi xóa điểm. Sáu truy vấn SQL ngày 24/12/2026 xác nhận 37 chỉ mục và đối chiếu số lượt, tổng điểm sau mỗi thao tác (Phụ lục F.1–F.4).")
     heading(doc, "6. Top 3 phim theo thể loại trên trang Thống kê", new_page=True)
     line(doc, "Phim đang hiển thị cần ít nhất 50 lượt chấm từ MovieLens và web để được xếp hạng. SQL và API cho cùng 56 vị trí thuộc 19 thể loại. Riêng nhóm phim tài liệu (Documentary) chỉ có hai phim đủ điều kiện.")
     table(doc, "Bảng 6.4 Ba phim hành động có điểm trung bình cao nhất trên MovieRec",
@@ -121,7 +121,7 @@ def integration(doc):
               ["2", "The Dark Knight", "149", "4,238"],
               ["3", "The Princess Bride", "143", "4,238"],
           ], [1.6, 7.0, 3.2, 3.7], (0, 2, 3),
-          f"Nguồn: Phụ lục F.6 của báo cáo sáu chương, thể loại Action, ngày {updated}.")
+          "Nguồn: Phụ lục F.6 của báo cáo sáu chương, thể loại Action, ngày 24/12/2026.")
     line(doc, "Hệ thống xếp theo điểm trung bình trước khi làm tròn. Nếu bằng điểm, phim có nhiều lượt chấm hơn đứng trước, tiếp theo là phim có mã nhỏ hơn.")
     heading(doc, "7. Tỷ lệ dự phòng AI")
     line(doc, "Tôi chia số lượt có cờ fallback = true cho tổng số yêu cầu gợi ý, kể cả của khách. Khi nhật ký trống, trang hiển thị “Chưa có dữ liệu”.")
@@ -131,8 +131,8 @@ def integration(doc):
               ["demo_action", "Tự động", "Biased SVD", "Không"],
               ["demo_romance", "Biased SVD", "Biased SVD", "Không"],
               ["demo_action", "Phổ biến", "Phổ biến", "Không"],
-          ], [3.8, 3.5, 5.4, 2.8], credit=f"Nguồn: Nhật ký MovieRec ngày {updated}, đối chiếu Phụ lục F.5 của báo cáo sáu chương.")
-    line(doc, "Chỉ demo_new cần dự phòng vì chưa chấm phim. Tỷ lệ 1/4 = 25% chỉ áp dụng cho bốn lượt thử này. Mục 5.4 đánh giá riêng sai số dự đoán.")
+          ], [3.8, 3.5, 5.4, 2.8], credit="Nguồn: Nhật ký MovieRec ngày 24/12/2026, đối chiếu Phụ lục F.5 của báo cáo sáu chương.")
+    line(doc, "Ngày 24/12, chỉ demo_new cần dự phòng (1/4 lượt, 25%). Video G4.3 ngày 27/12 ghi nhận 17/35 lượt (48,57%). Hai phiên có số yêu cầu và lịch sử chấm khác nhau. Mục 5.4 đánh giá riêng sai số dự đoán.")
     heading(doc, "8. Kế hoạch nộp và chỉnh sửa")
     line(doc, "Giai đoạn 2 yêu cầu hoàn thành Chương 1–4. Hạn nộp kết quả và đánh giá ở Chương 5 là 31/12/2026. Hạn nộp báo cáo là 04/01/2027. Đợt chấm và chỉnh sửa diễn ra từ 04/01/2027 đến 11/01/2027.")
 

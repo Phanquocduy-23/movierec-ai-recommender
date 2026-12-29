@@ -116,13 +116,13 @@ class Slides:
             ("Xếp hạng", "Trong 10 phim gợi ý, có bao nhiêu phim người xem thích? Tôi dùng ngưỡng 4,0 sao để xác định một phim phù hợp."),
         ])
         self.slide("Từ thao tác chấm điểm đến danh sách gợi ý",
-                   "React gửi hai yêu cầu riêng khi thành viên chấm phim rồi mở trang gợi ý")
+                   "React gửi hai yêu cầu qua REST API của FastAPI và nhận kết quả ở dạng JSON.")
         self.image("architecture_diagram", 50, 151, 531, 315)
         self.text(608, 192, "1. Lưu điểm", 19, TEAL, True)
-        self.text(608, 223, "FastAPI kiểm tra số sao. SQLAlchemy lưu điểm vào bảng ratings của PostgreSQL.", 16.5, INK, width=302)
+        self.text(608, 223, "FastAPI xác thực bằng JWT và kiểm tra số sao. SQLAlchemy lưu điểm vào bảng ratings của PostgreSQL.", 16.5, INK, width=302)
         self.text(608, 336, "2. Lấy gợi ý", 19, TEAL, True)
         self.text(608, 367, "Bộ điều phối đọc hồ sơ mới nhất, chọn mô hình rồi loại các phim đã chấm.", 16.5, INK, width=302)
-        self.credit("Hình 4.5 trong báo cáo, sơ đồ thành phần của MovieRec. Hình 4.10 mô tả trình tự hai yêu cầu.")
+        self.credit("Hình 4.5 mô tả các thành phần. Hình 4.10 cho thấy thao tác lưu điểm hoàn tất trước khi người xem yêu cầu gợi ý.")
         self.slide("Dữ liệu MovieLens và cách chia tập",
                    "610 người chấm 9.724 trong số 9.742 phim. Tôi giữ 18 phim chưa có điểm trong danh mục tra cứu.")
         self.text(50, 205, "100.836 lượt chấm theo thứ tự thời gian của từng người", 18, INK, True)
@@ -206,19 +206,19 @@ class Slides:
             ("TC10   Đổi mô hình", "Item-KNN loại phim đã chấm. Sau khi huấn luyện lại, hệ thống dùng SVD. Khi tôi sửa một điểm, hệ thống quay về Item-KNN."),
             ("JS01   Khôi phục", "Ca thử đọc đủ 3 trang và khôi phục 401 đánh giá cùng 101 phim muốn xem. Bình luận và ghi chú đều khớp với bản sao."),
         ])
-        self.credit("Bảng 5.5–5.11, G.1 và H.1. Trong 34 ca Python, TC27–TC34 kiểm tra phiên đăng nhập và giới hạn tệp ZIP.")
+        self.credit("Bảng 5.5–5.11 và G.1. Mục 5.2 ghi nhận 142.519 dòng khi chuyển dữ liệu và 142.436 dòng ở bản G4.3 cài mới.")
         self.slide("Kết luận và hướng phát triển",
                    "SVD dự đoán số sao sát nhất. User-KNN tìm lại nhiều phim phù hợp hơn trong 10 vị trí đầu.")
         self.rows([
             ("Giới hạn với phim mới", "Có 1.236 lượt kiểm tra thuộc các phim chưa có trong hai tập đầu. Tôi loại các lượt này khi tính RMSE và MAE."),
-            ("Gợi ý cho phim mới", "Tôi dự kiến kết hợp thông tin nội dung, thể loại, đạo diễn và diễn viên với vectơ của mô hình Biased SVD."),
+            ("Gợi ý cho phim mới", "Tôi sẽ kết hợp thể loại và mô tả phim với lọc cộng tác, rồi đánh giá riêng nhóm phim chưa có lượt chấm."),
             ("Phim bằng điểm", "Tôi sẽ thử phân hạng phụ bằng điểm gốc trước khi giới hạn ở 5 sao và so sánh Precision@10, Recall@10 trên cùng tập kiểm tra."),
         ])
         self.slide("Tiến độ và lịch nộp báo cáo",
-                   "Phụ lục theo lịch điều chỉnh của giảng viên hướng dẫn")
+                   "Chương 1–4 trình bày thiết kế. Chương 5 báo cáo kết quả và đánh giá.")
         self.rows([
-            ("Giai đoạn 2", "Hoàn thành Chương 1–4, từ mục tiêu và phương pháp đến phân tích dữ liệu, sơ đồ UML, ERD và thiết kế 15 bảng."),
-            ("Ngày 31/12/2026", "Kết thúc giai đoạn 3 và nộp phần kết quả, đánh giá. Chương 5 trình bày 39 ca kiểm thử và phân tích sai số trên 13.875 lượt chấm."),
+            ("Giai đoạn 2", "Chương 1–3 trình bày bài toán, phương pháp và dữ liệu. Chương 4 có sơ đồ UML, ERD và thiết kế 15 bảng trên PostgreSQL."),
+            ("Giai đoạn 3", "Nộp kết quả và đánh giá ngày 31/12/2026. Chương 5 gồm 39 ca kiểm thử và phân tích sai số trên 13.875 lượt chấm."),
             ("Tháng 01/2027", "Nộp báo cáo ngày 04/01/2027. Giảng viên chấm và hướng dẫn chỉnh sửa từ ngày 04/01/2027 đến ngày 11/01/2027."),
         ])
         self.credit("Theo thông báo của ThS. Võ Văn Phúc và mục 1.3.2 trong báo cáo")
