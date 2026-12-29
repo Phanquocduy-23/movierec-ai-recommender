@@ -53,13 +53,27 @@ def verify_chapters(full, submitted):
         "2.2.3": ("85.725", "57.150", "28.575", "ngẫu nhiên 42", "theo thời gian"),
         "2.2.4": ("PopularityRecommender", "Item-KNN", "Biased SVD", "svds"),
     }
+    # Bản Chương 1–2 đã gửi không có các ký hiệu bổ sung theo mục 2.9 QĐ 309.
+    # Chỉ chấp nhận đúng ba thay đổi này khi so sánh các đoạn văn còn lại.
+    terms = {
+        "1.1": ("lọc cộng tác theo người dùng", "lọc cộng tác (CF) theo người dùng"),
+        "1.3.3": ("cơ sở dữ liệu PostgreSQL", "cơ sở dữ liệu (CSDL) PostgreSQL"),
+        "2.1.2": ("điểm xếp hạng theo trọng số Bayes",
+                  "điểm xếp hạng có trọng số (WR) theo phương pháp Bayes"),
+    }
     for heading, paragraphs in current.items():
         number = heading.split()[0]
         if number in updates:
             text = "\n".join(paragraphs)
             if not all(term in text for term in updates[number]):
                 raise ValueError(f"Thiếu nội dung cập nhật ở mục {number}.")
-        elif paragraphs != original[heading]:
+            continue
+
+        expected = original[heading]
+        if number in terms:
+            old, new = terms[number]
+            expected = [paragraph.replace(old, new) for paragraph in expected]
+        if paragraphs != expected:
             raise ValueError(f"Nội dung chung chưa đồng nhất ở {heading}.")
 
 
@@ -138,14 +152,18 @@ def verify_data_tables(doc):
     if recorded != [*counts, sum(counts)]:
         raise ValueError("Số lượt đánh giá theo tập không khớp với lần chạy trong Chương 5.")
 
-    # Hai lệnh minh họa ở Chương 4 cũng có trong Phụ lục C.
-    sql = []
-    in_ddl = False
-    for p in doc.paragraphs:
-        if p.style.name == "Heading 1":
-            in_ddl = p.text.startswith("PHỤ LỤC C\n")
-        elif in_ddl:
-            sql.append(p.text)
+    # Mục lục 2.6 chỉ có một dòng PHỤ LỤC. Các phần A–H dùng kiểu riêng.
+    def appendix_paragraphs(letter):
+        active = False
+        for paragraph in doc.paragraphs:
+            if paragraph.style.name in ("Heading 1", "Tiêu đề phụ lục"):
+                if active:
+                    break
+                active = paragraph.text.startswith(f"PHỤ LỤC {letter}\n")
+            elif active:
+                yield paragraph.text
+
+    sql = list(appendix_paragraphs("C"))
     tables = re.findall(r"(?m)^CREATE TABLE (\w+) \(", "\n".join(sql))
     if len(tables) != 15 or len(set(tables)) != len(tables):
         raise ValueError("Phụ lục C phải có 15 lệnh tạo bảng khác nhau.")
@@ -167,13 +185,7 @@ def verify_data_tables(doc):
     if len(expected) != 30 or defaults("\n".join(sql)) != expected:
         raise ValueError("Giá trị mặc định trong Phụ lục C khác lược đồ SQL.")
     # Sáu câu lệnh trong Word và tệp dùng để trình diễn phải đồng nhất.
-    appendix = []
-    in_f = False
-    for p in doc.paragraphs:
-        if p.style.name == "Heading 1":
-            in_f = p.text.startswith("PHỤ LỤC F\n")
-        elif in_f and p.text.startswith(("WITH ", "SELECT ")):
-            appendix.append(p.text)
+    appendix = [text for text in appendix_paragraphs("F") if text.startswith(("WITH ", "SELECT "))]
     queries = (ROOT / "backend/database/verify_movierec.sql").read_text(encoding="utf-8")
     queries = re.sub(r"(?m)^--.*$", "", queries)
     if len(appendix) != 6 or " ".join(" ".join(appendix).split()) != " ".join(queries.split()):
