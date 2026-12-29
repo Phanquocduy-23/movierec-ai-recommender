@@ -8,6 +8,8 @@ Tài liệu này là **tổng chỉ huy quy tắc kiến trúc và giao diện (
 
 ```text
 movie-recommender/
+├── 00_Tra_cuu_MovieRec.html # Tìm tệp trên máy theo tên, nhóm công việc hoặc định dạng
+├── run_web.bat               # Mở web trên Windows sau khi cài đặt
 ├── .agents/
 │   └── rules/
 │       ├── backend.md        # Quy chuẩn kiến trúc FastAPI, SQLAlchemy 2.0 & RecSys AI
@@ -19,12 +21,13 @@ movie-recommender/
 ├── frontend/                 # React 18, Vite, Custom CSS Tokens (Warm Graphite / Warm Paper)
 ├── recsys/                   # Thư viện lõi AI: Popularity, User-KNN, Item-KNN, Biased SVD
 ├── ml/                       # Pipeline dữ liệu, trích xuất đặc trưng, GridSearch & 3-Fold CV
-├── notebooks/                # Jupyter Notebooks EDA & Huấn luyện thực nghiệm
+├── notebooks/                # Notebook thực nghiệm và requirements.txt
 ├── artifacts/                # Kết quả Baseline, GridSearch CV, Biểu đồ & File Model (.pkl)
 ├── data/                     # MovieLens gốc, dữ liệu xử lý và hình minh họa
 ├── scripts/                  # Cài đặt, kiểm tra notebook và thực nghiệm
-│   └── reports/              # Xuất và kiểm tra báo cáo, sơ đồ, slide
-└── docs/                     # Hai bản Word chính và slide PDF
+│   └── reports/              # Công cụ báo cáo, sơ đồ, slide và requirements.txt
+└── docs/                     # Báo cáo 6 chương (Word, PDF) và slide PDF
+    ├── progress/             # PROGRESS.md và bản Chương 1–2 đã gửi
     ├── weekly/               # Báo cáo tuần 1–6
     ├── design/               # Đặc tả, UML và thiết kế CSDL
     └── defense/              # Demo, ghi chú thuyết trình và đóng gói

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MovieRec • Tra cứu dự án MovieRec</title>
+<style>
+:root{--ink:#182f3b;--muted:#526673;--rule:#d8e1e5;--teal:#00665b;--paper:#f3f6f6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.48 'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--paper)}
+main,header>div,footer{max-width:1190px;margin:auto;padding:0 28px}header{background:#122f3b;color:#fff;border-top:4px solid #48bea6}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}
+header>div{min-height:70px;padding-block:12px}.logo{background:#95e7d6;display:grid;place-items:center;width:34px;height:34px;border-radius:10px}
+.logo:after{content:'';border:7px solid transparent;border-left:11px solid #12333a;transform:translateX(5px)}
+.brand{font-size:19px;font-weight:700}.headmeta{color:#c2d6dd;font-size:14px}
+h1{font-size:clamp(25px,3vw,33px);letter-spacing:-.7px;margin:0;line-height:1.2}
+h2{margin:0;font-size:20px}.title{margin:25px 0 16px}.title span{color:var(--muted);font-size:14px}
+a{color:var(--teal);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select{background:white;cursor:pointer;border:1px solid #cad7dc;border-radius:9px;padding:8px 13px}
+:focus-visible{outline:3px solid #dc9633;outline-offset:3px}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.short{display:block;text-decoration:none;color:var(--ink);background:#fff;border-radius:13px;border:1px solid var(--rule);padding:16px 19px}
+.short b{display:block;font-size:19px;line-height:1.3;margin:10px 0 4px}.short small{font-size:14px;color:var(--muted)}.short:first-child{background:#00655c;color:white;border-color:#00655c}.short:first-child small,.short:first-child .kind{color:#ccf6eb}
+.kind{color:var(--teal);font-weight:700;letter-spacing:1px;font-size:12px}.arrow{font-size:18px;line-height:1}
+.short:hover{box-shadow:0 3px 16px #14352713;border-color:var(--teal)}
+.actions{gap:8px 20px;margin:16px 0 24px}.actions a{font-size:14px;font-weight:600}
+.board{background:#fff;border:1px solid var(--rule);border-radius:15px;overflow:hidden}
+.controls{padding:18px 20px 14px}.find{display:flex;align-items:center;gap:10px;margin:12px 0}
+input{flex:1;min-width:0;background:#f7f9fa;border:1px solid #cbd9dd;padding:10px 15px;border-radius:9px}select{padding-block:10px}
+button:hover,select:hover{background:#edf7f5;border-color:#7fa39d}.filters{gap:6px}.filters button{border:none;border-radius:7px;font-weight:600;font-size:14px;padding:7px 12px;color:#48606b}
+.filters button[aria-pressed=true]{background:#d7efe8;color:#005f56}.filters button:hover{color:#00655c}
+#count,.help{color:var(--muted);font-size:14px}.entry{display:grid;grid-template-columns:55px minmax(0,1fr) 36px;align-items:center;gap:14px;padding:13px 22px;border-top:1px solid #e5ebed}
+.entry:hover{background:#f9fbfb}.entry a{text-decoration:none;overflow-wrap:anywhere;color:var(--ink);display:block}.entry a:hover b{text-decoration:underline;color:var(--teal)}
+.entry b{font-size:15.5px;font-weight:620;display:block}.entry small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.48;overflow-wrap:anywhere}
+.ext{padding:6px 3px;background:#eaf0f3;border-radius:7px;font-size:11px;letter-spacing:.3px;text-align:center;font-weight:700;color:#415870}.pdf{background:#fceae3;color:#98391e}.docx{background:#e6effe;color:#265d9d}.zip{background:#fff3da;color:#88561a}.html,.xlsx,.csv{background:#ddf4ec;color:#005e51}
+.copy{padding:7px 6px;border-color:transparent;color:#48606b;height:36px}.copy svg{width:19px;height:19px;vertical-align:middle}.copy:hover{border-color:#8dbab2}
+#empty{padding:28px 20px;text-align:center;color:#516572}#more{border-top:1px solid var(--rule);padding:14px;width:100%;font-weight:600;border-radius:0;border-inline:none;border-bottom:none;color:var(--teal)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#12343b;color:white;padding:10px 18px;border-radius:8px}
+[hidden]{display:none!important}footer{padding-block:18px 30px}.help{font-size:13px}.foot{margin-top:6px}
+@media(max-width:900px){.shortcuts{grid-template-columns:repeat(2,1fr)}.short{padding:13px 16px}.short b{font-size:17px}}
+@media(max-width:640px){main,header>div,footer{padding-inline:13px}.shortcuts{gap:8px}.short small{font-size:13px}.short{padding:11px}.short b{font-size:16px}.entry{grid-template-columns:43px minmax(0,1fr) 32px;padding:13px 10px;gap:9px}.controls{padding:14px}.find{flex-wrap:wrap}.find input{flex-basis:100%;width:100%}.filters button{font-size:13px;padding:7px}.filters{gap:3px}.headmeta{font-size:13px}.actions{margin-bottom:16px;gap:6px 15px}select{flex:1}}
+.run{background:#f2e8d3;margin:0 0 20px;padding:12px 18px;color:#46381f;font-size:14px;line-height:1.8;border-left:3px solid #b7790b}.run b{margin-right:14px}.run code{font-weight:600}.run button{padding:2px 7px;border-radius:4px;border:0;font-size:13px;background:transparent;text-decoration:underline;text-underline-offset:3px}.run button:hover{background:#fff}
+:root{--ink:#252522;--muted:#63635d;--teal:#845205;--rule:#dbdbd4;--paper:#f4f4f1}
+header{background:#1b1b19;border-color:#e5a00d}.logo{background:#e5a00d;border-radius:6px}.logo:after{border-left-color:#1b1b19}.headmeta{color:#d3d3ca}.short:first-child,#toast{background:#262622;color:#fff;border-color:#262622}.short:first-child .kind{color:#fbc659}.short:first-child small{color:#e8e8df}
+.filters button[aria-pressed=true]{background:#f6e8ce;color:#704604}.filters button:hover{color:#614005}.filters button,.copy{color:#55554f}.ext,.pdf,.docx,.csv,.html,.xlsx,.zip{background:#efefeb;color:#595950}.pdf{background:#f6e8ce;color:#704604}
+.entry:hover,button:hover,select:hover{background:#faf8f4}input{background:#fbfbf9}.entry small{line-height:1.5}.entry{border-top-color:#ecece6}
+</style></head>
+<body>
+<header><div class="flex spread"><div class="flex"><span class="logo" aria-hidden="true"></span><span class="brand">MovieRec</span></div><div class="headmeta">Phan Quốc Duy &nbsp; / &nbsp; 235019 &nbsp; / &nbsp; DH23TIN05</div></div></header>
+<main><div class="title flex spread"><h1>Tra cứu dự án MovieRec</h1><span>Mã nguồn và tài liệu &nbsp; / &nbsp; 29.12.2026</span></div>
+<div class="shortcuts"><a class="short" target="_blank" rel="noopener" href="docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf"><div class="flex spread kind"><span>PDF · 109 TRANG</span><span class="arrow" aria-hidden="true">↗</span></div><b>Báo cáo 6 chương</b><small>Xem bản chính để in</small></a>
+<a class="short" target="_blank" rel="noopener" href="docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf"><div class="flex spread kind"><span>PDF · 16 SLIDE</span><span class="arrow" aria-hidden="true">↗</span></div><b>Slide thuyết trình</b><small>Chuẩn bị bảo vệ</small></a>
+<a class="short" target="_blank" rel="noopener" href="docs/defense/g43/HUONG_DAN_CAI_DAT.pdf"><div class="flex spread kind"><span>G4.3 · WINDOWS</span><span class="arrow" aria-hidden="true">↗</span></div><b>Hướng dẫn cài đặt</b><small>Cài đặt và kiểm tra demo</small></a>
+<a class="short" target="_blank" rel="noopener" href="docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf"><div class="flex spread kind"><span>G4.3 · 10 PHÚT</span><span class="arrow" aria-hidden="true">↗</span></div><b>Kịch bản video</b><small>Xem thao tác từng cảnh</small></a></div>
+<nav class="flex actions"><a href="docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx" target="_blank" rel="noopener">Bản Word</a><a href="docs/weekly/" target="_blank" rel="noopener">Báo cáo tuần</a><a href="docs/progress/" target="_blank" rel="noopener">Tiến độ</a><a href="backend/app/" target="_blank" rel="noopener">Backend</a><a href="frontend/src/" target="_blank" rel="noopener">Frontend</a><a href="backend/database/" target="_blank" rel="noopener">SQL</a><a href="recsys/" target="_blank" rel="noopener">Thuật toán</a><a href="data/processed/figures/" target="_blank" rel="noopener">Hình và sơ đồ</a></nav>
+<div class="run"><b>Chạy web trên máy đã cài</b> Nhấp đúp <code>run_web.bat</code> trong thư mục chứa trang này. <button id="folder">Sao chép đường dẫn thư mục</button></div>
+<div class="board">
+<div class="controls"><div class="flex spread"><h2>Danh mục tệp</h2><span id="count" aria-live="polite"></span></div>
+<div class="find"><input type="search" id="query" aria-label="Tìm tệp" placeholder="Tìm có dấu hoặc không dấu, ví dụ “bao cao”, “tuan 6”, “SQL”, “SVD”…"><select id="type" aria-label="Loại tệp"><option value="">Mọi định dạng</option></select><button id="clear">Đặt lại</button></div>
+<div class="flex filters" id="filters"></div>
+</div>
+<div id="results"></div><p id="empty" hidden>Không tìm thấy tệp. Thử bỏ bớt từ khóa hoặc đặt lại bộ lọc.</p>
+<button id="more" hidden></button></div></main>
+<footer class="help">Bấm tên tệp để mở, hoặc sao chép đường dẫn bằng nút bên phải. Với tệp chạy và mô hình, liên kết sẽ mở thư mục chứa tệp. <div class="foot">Danh mục tĩnh theo mã nguồn ngày 29/12/2026. Tìm được cả tên cũ của các tệp đã chuyển. Các bản sao trong exports, cấu hình riêng và tệp tạm nằm ngoài danh mục.</div></footer>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="docs">[
+{"g":2,"path":"run_web.bat","name":"Mở website MovieRec · run_web.bat","tags":"chạy web mở web khởi động localhost windows","ext":"BAT"},
+{"g":1,"path":"docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx","name":"Báo cáo 6 chương · Word","tags":"bản chính đồ án QĐ 309 qd309 chương 1 2 3 4 5 6 chỉnh sửa","ext":"DOCX"},
+{"g":1,"path":"docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf","name":"Báo cáo 6 chương · PDF","tags":"bản chính in QĐ 309 qd309 chương 1 2 3 4 5 6 test case kết quả sai số phụ lục c","ext":"PDF"},
+{"g":1,"path":"docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf","name":"Slide thuyết trình","tags":"bảo vệ G5.2 G52 trình chiếu","ext":"PDF"},
+{"g":2,"path":"docs/defense/g43/HUONG_DAN_CAI_DAT.pdf","name":"Hướng dẫn cài đặt G4.3","tags":"g43 demo windows g43 g4.3","ext":"PDF"},
+{"g":2,"path":"docs/defense/g43/KICH_BAN_QUAY_DEMO.pdf","name":"Kịch bản quay video G4.3","tags":"g43 demo 10 phút g43 g4.3","ext":"PDF"},
+{"g":1,"path":"docs/progress/PROGRESS.md","name":"Tiến độ theo tuần và mốc nộp bài","tags":"tiến độ kế hoạch giai đoạn lịch hạn PROGRESS.md","ext":"MD"},
+{"g":2,"path":"docs/defense/DEMO_AND_DEFENSE_QA.md","name":"Demo và câu hỏi phản biện","tags":"hỏi đáp bảo vệ","ext":"MD"},
+{"g":2,"path":"docs/defense/SLIDE_THUYET_TRINH_DO_AN.md","name":"Ghi chú thuyết trình theo slide","tags":"bảo vệ ghi chú","ext":"MD"},
+{"g":2,"path":"docs/defense/TONG_HOP_DONG_GOI_DO_AN_235019.md","name":"Đóng gói và kiểm tra trước khi nộp","tags":"G5.3 G53 zip","ext":"MD"},
+{"g":1,"path":"docs/progress/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx","name":"Chương 1–2 · Bản tiến độ đã gửi","tags":"báo cáo giai đoạn đầu docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx","ext":"DOCX"},
+{"g":1,"path":"docs/design/SYSTEM_DESIGN_UML_AND_DB.md","name":"Thiết kế hệ thống · UML và cơ sở dữ liệu","tags":"ERD lược đồ postgres","ext":"MD"},
+{"g":1,"path":"docs/design/DAC_TA_10_TIEU_CHI_DE_TAI_VO_VAN_PHUC.md","name":"Đặc tả 10 tiêu chí đề tài","tags":"đăng ký yêu cầu","ext":"MD"},
+{"g":2,"path":"CAI_DAT_DEMO.bat","name":"Cài đặt bản demo G4.3","tags":"g43 windows","ext":"BAT"},
+{"g":2,"path":"KIEM_TRA_DEMO.bat","name":"Kiểm tra bản demo G4.3","tags":"g43 windows","ext":"BAT"},
+{"g":2,"path":"DUNG_CSDL_DEMO.bat","name":"Dừng PostgreSQL của bản demo G4.3","tags":"g43 windows","ext":"BAT"},
+{"g":2,"path":"docs/defense/g43/HUONG_DAN_CAI_DAT.md","name":"Hướng dẫn cài đặt G4.3 · Bản nguồn","tags":"g43 demo g43 g4.3","ext":"MD"},
+{"g":2,"path":"docs/defense/g43/KICH_BAN_QUAY_DEMO.md","name":"Kịch bản quay demo G4.3 · Bản nguồn","tags":"g43 video g43 g4.3","ext":"MD"},
+{"g":2,"path":"backend/AUTHENTICATION_SETUP.md","name":"Tài khoản mẫu và đăng nhập","tags":"demo xác thực","ext":"MD"},
+{"g":3,"path":"backend/ENTITY_OWNERSHIP.md","name":"Quyền sở hữu dữ liệu theo bảng","tags":"thiết kế csdl fastapi backend","ext":"MD"},
+{"g":7,"path":"README.md","name":"Hướng dẫn chạy và kiểm thử dự án","tags":"cách cài đặt readme","ext":"MD"},
+{"g":3,"path":"backend/database/schema_movierec.sql","name":"SQL tạo 15 bảng và 37 chỉ mục","tags":"postgresql csdl cơ sở dữ liệu phụ lục c fastapi backend postgresql csdl","ext":"SQL"},
+{"g":3,"path":"backend/database/movierec_schema.dbml","name":"Lược đồ CSDL · DBML","tags":"postgresql erd fastapi backend postgresql csdl","ext":"DBML"},
+{"g":3,"path":"backend/database/verify_movierec.sql","name":"SQL kiểm tra lược đồ và dữ liệu","tags":"postgresql csdl fastapi backend postgresql csdl","ext":"SQL"},
+{"g":3,"path":"scripts/check_sql.py","name":"Đối chiếu SQL, ORM và Alembic","tags":"15 bảng 37 chỉ mục fastapi backend","ext":"PY"},
+{"g":3,"path":"scripts/backup_restore.ps1","name":"Sao lưu và phục hồi PostgreSQL","tags":"backup restore fastapi backend","ext":"PS1"},
+{"g":3,"path":"backend/app/models.py","name":"Mô hình dữ liệu SQLAlchemy","tags":"orm postgresql csdl bảng fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/main.py","name":"Khởi động API FastAPI","tags":"backend api fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/services/recommender.py","name":"Xử lý gợi ý phim cá nhân hóa","tags":"SVD KNN popular AI dự phòng cold start fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/services/training.py","name":"Huấn luyện mô hình từ website","tags":"AI train fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/services/admin_stats.py","name":"Thống kê quản trị","tags":"top 3 phim thể loại tỷ lệ dự phòng AI fastapi backend","ext":"PY"},
+{"g":4,"path":"frontend/src/pages/admin/Dashboard.jsx","name":"Trang thống kê quản trị","tags":"top 3 phim thể loại tỷ lệ dự phòng ai react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/Recommendations.jsx","name":"Trang gợi ý phim","tags":"AI react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/AuthPages.jsx","name":"Trang đăng nhập và đăng ký","tags":"tài khoản react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/App.jsx","name":"Giao diện và điều hướng chính","tags":"react react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/styles.css","name":"Màu sắc và bố cục website","tags":"giao diện css react giao diện","ext":"CSS"},
+{"g":5,"path":"recsys/algorithms.py","name":"Thuật toán gợi ý phim · KNN, SVD và độ phổ biến","tags":"lọc cộng tác AI SVD KNN popularity","ext":"PY"},
+{"g":5,"path":"recsys/metrics.py","name":"Các chỉ số đánh giá","tags":"RMSE MAE precision recall","ext":"PY"},
+{"g":5,"path":"ml/train_evaluate.py","name":"Huấn luyện và đánh giá ngoại tuyến","tags":"SVD KNN AI","ext":"PY"},
+{"g":5,"path":"notebooks/01_EDA_and_Preprocessing_MovieLens.ipynb","name":"Notebook 01 · Khảo sát và tiền xử lý MovieLens","tags":"eda notebook 1","ext":"IPYNB"},
+{"g":5,"path":"notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb","name":"Notebook 02 · Huấn luyện và đánh giá","tags":"SVD KNN AI notebook 2","ext":"IPYNB"},
+{"g":5,"path":"artifacts/models/model_manifest.json","name":"Danh sách mô hình tham chiếu","tags":"AI SVD KNN","ext":"JSON"},
+{"g":5,"path":"artifacts/experiments/20261109-224136/test_results.csv","name":"Kết quả trên tập kiểm tra","tags":"thực nghiệm chương 5 RMSE MAE Precision Recall","ext":"CSV"},
+{"g":5,"path":"artifacts/experiments/20261109-224136/cv_results.csv","name":"Kết quả kiểm định chéo","tags":"Chương 5","ext":"CSV"},
+{"g":7,"path":"scripts/reports/prediction_errors.py","name":"Phân tích sai số dự đoán","tags":"thực nghiệm chương 5 lỗi AI SVD xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/generate_qd309_reports.py","name":"Kiểm tra và xuất báo cáo QĐ 309","tags":"qd309 word xuất tài liệu","ext":"PY"},
+{"g":6,"path":"data/processed/figures/postgresql_database_diagram.png","name":"Sơ đồ cơ sở dữ liệu PostgreSQL","tags":"hình 4.17 ERD pgadmin csdl hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":5,"path":"notebooks/requirements.txt","name":"Thư viện cho notebook","tags":"pip requirements-notebooks.txt","ext":"TXT"},
+{"g":7,"path":"scripts/reports/requirements.txt","name":"Thư viện xuất tài liệu","tags":"pip word pdf xuất tài liệu requirements-docs.txt","ext":"TXT"},
+{"g":3,"path":"backend/requirements.txt","name":"Thư viện Python cho backend","tags":"pip fastapi backend","ext":"TXT"},
+{"g":1,"path":"docs/weekly/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan1_GD1.docx","name":"Báo cáo tuần 1","tags":"tuan1 tiến độ","ext":"DOCX"},
+{"g":1,"path":"docs/weekly/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan2.docx","name":"Báo cáo tuần 2","tags":"tuan2 tiến độ","ext":"DOCX"},
+{"g":1,"path":"docs/weekly/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan3.docx","name":"Báo cáo tuần 3","tags":"tuan3 tiến độ","ext":"DOCX"},
+{"g":1,"path":"docs/weekly/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan4.docx","name":"Báo cáo tuần 4","tags":"tuan4 tiến độ","ext":"DOCX"},
+{"g":1,"path":"docs/weekly/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan5.docx","name":"Báo cáo tuần 5","tags":"tuan5 tiến độ","ext":"DOCX"},
+{"g":1,"path":"docs/weekly/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTuan6.docx","name":"Báo cáo tuần 6","tags":"tuan6 tiến độ","ext":"DOCX"},
+{"g":2,"path":"scripts/demo_win64.lock","name":"demo_win64.lock","tags":"","ext":"LOCK"},
+{"g":2,"path":"scripts/demo_windows.bat","name":"demo_windows.bat","tags":"","ext":"BAT"},
+{"g":2,"path":"scripts/demo_windows.py","name":"demo_windows.py","tags":"","ext":"PY"},
+{"g":3,"path":"backend/.env.example","name":".env.example","tags":"fastapi backend","ext":"EXAMPLE"},
+{"g":3,"path":"backend/alembic.ini","name":"alembic.ini","tags":"fastapi backend","ext":"INI"},
+{"g":3,"path":"backend/alembic/env.py","name":"env.py","tags":"fastapi backend postgresql csdl","ext":"PY"},
+{"g":3,"path":"backend/alembic/script.py.mako","name":"script.py.mako","tags":"fastapi backend postgresql csdl","ext":"MAKO"},
+{"g":3,"path":"backend/alembic/versions/0001_initial_schema.py","name":"0001_initial_schema.py","tags":"fastapi backend postgresql csdl","ext":"PY"},
+{"g":3,"path":"backend/alembic/versions/0002_align_indexes.py","name":"0002_align_indexes.py","tags":"fastapi backend postgresql csdl","ext":"PY"},
+{"g":3,"path":"backend/alembic/versions/0003_server_defaults.py","name":"0003_server_defaults.py","tags":"fastapi backend postgresql csdl","ext":"PY"},
+{"g":3,"path":"backend/app/__init__.py","name":"__init__.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/config.py","name":"config.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/database.py","name":"database.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/deps.py","name":"deps.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/routers/__init__.py","name":"__init__.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/routers/admin.py","name":"admin.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/routers/auth.py","name":"auth.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/routers/movies.py","name":"movies.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/routers/ratings.py","name":"ratings.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/routers/recommendations.py","name":"recommendations.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/schemas.py","name":"schemas.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/scripts/__init__.py","name":"__init__.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/scripts/seed.py","name":"seed.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/security.py","name":"security.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/services/__init__.py","name":"__init__.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/services/experiments.py","name":"experiments.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/app/services/importer.py","name":"importer.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"backend/tests/conftest.py","name":"conftest.py","tags":"fastapi backend  ca kiểm thử test case","ext":"PY"},
+{"g":3,"path":"backend/tests/test_api.py","name":"test_api.py","tags":"fastapi backend  ca kiểm thử test case","ext":"PY"},
+{"g":3,"path":"backend/tests/test_postgres_migration.py","name":"test_postgres_migration.py","tags":"fastapi backend  ca kiểm thử test case","ext":"PY"},
+{"g":3,"path":"backend/tests/test_recsys.py","name":"test_recsys.py","tags":"fastapi backend  ca kiểm thử test case","ext":"PY"},
+{"g":3,"path":"backend/tests/test_report.py","name":"test_report.py","tags":"fastapi backend  ca kiểm thử test case","ext":"PY"},
+{"g":3,"path":"backend/tests/test_session_upload.py","name":"test_session_upload.py","tags":"fastapi backend  ca kiểm thử test case","ext":"PY"},
+{"g":3,"path":"scripts/check_postgres_data.sql","name":"check_postgres_data.sql","tags":"fastapi backend","ext":"SQL"},
+{"g":3,"path":"scripts/ensure_postgres.py","name":"ensure_postgres.py","tags":"fastapi backend","ext":"PY"},
+{"g":3,"path":"scripts/migrate_sqlite_to_postgres.py","name":"migrate_sqlite_to_postgres.py","tags":"fastapi backend","ext":"PY"},
+{"g":4,"path":"frontend/.dockerignore","name":".dockerignore","tags":"react giao diện","ext":"FILE"},
+{"g":4,"path":"frontend/Dockerfile","name":"Dockerfile","tags":"react giao diện","ext":"FILE"},
+{"g":4,"path":"frontend/index.html","name":"index.html","tags":"react giao diện","ext":"HTML"},
+{"g":4,"path":"frontend/package-lock.json","name":"package-lock.json","tags":"react giao diện","ext":"JSON"},
+{"g":4,"path":"frontend/package.json","name":"package.json","tags":"react giao diện","ext":"JSON"},
+{"g":4,"path":"frontend/src/api.js","name":"api.js","tags":"react giao diện","ext":"JS"},
+{"g":4,"path":"frontend/src/auth.jsx","name":"auth.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/components/Guards.jsx","name":"Guards.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/components/ui.jsx","name":"ui.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/main.jsx","name":"main.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/Home.jsx","name":"Home.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/Leaderboard.jsx","name":"Leaderboard.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/MovieDetail.jsx","name":"MovieDetail.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/Movies.jsx","name":"Movies.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/MyRatings.jsx","name":"MyRatings.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/Profile.jsx","name":"Profile.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/Watchlist.jsx","name":"Watchlist.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminData.jsx","name":"AdminData.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminExperiments.jsx","name":"AdminExperiments.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminGenres.jsx","name":"AdminGenres.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminLayout.jsx","name":"AdminLayout.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminModels.jsx","name":"AdminModels.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminMovies.jsx","name":"AdminMovies.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/pages/admin/AdminUsers.jsx","name":"AdminUsers.jsx","tags":"react giao diện","ext":"JSX"},
+{"g":4,"path":"frontend/src/profileBackup.js","name":"profileBackup.js","tags":"react giao diện","ext":"JS"},
+{"g":4,"path":"frontend/src/useRequest.js","name":"useRequest.js","tags":"react giao diện","ext":"JS"},
+{"g":4,"path":"frontend/tests/profileBackup.test.js","name":"profileBackup.test.js","tags":"react giao diện ca kiểm thử test case","ext":"JS"},
+{"g":4,"path":"frontend/vite.config.js","name":"vite.config.js","tags":"react giao diện","ext":"JS"},
+{"g":5,"path":"artifacts/baseline/baseline_grid_results.csv","name":"baseline_grid_results.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"artifacts/baseline/baseline_report.md","name":"baseline_report.md","tags":"","ext":"MD"},
+{"g":5,"path":"artifacts/baseline/baseline_top20_movies.csv","name":"baseline_top20_movies.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"artifacts/experiments/20261109-224136/before_after_optimization.csv","name":"before_after_optimization.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"artifacts/experiments/20261109-224136/before_after_optimization.md","name":"before_after_optimization.md","tags":"","ext":"MD"},
+{"g":5,"path":"artifacts/experiments/20261109-224136/run_info.json","name":"run_info.json","tags":"","ext":"JSON"},
+{"g":5,"path":"artifacts/experiments/20261109-224136/val_results.csv","name":"val_results.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"artifacts/models/item_knn_best_model.pkl","name":"item_knn_best_model.pkl","tags":"","ext":"PKL"},
+{"g":5,"path":"artifacts/models/popular_best_model.pkl","name":"popular_best_model.pkl","tags":"","ext":"PKL"},
+{"g":5,"path":"artifacts/models/svd_best_model.pkl","name":"svd_best_model.pkl","tags":"","ext":"PKL"},
+{"g":5,"path":"artifacts/models/user_knn_best_model.pkl","name":"user_knn_best_model.pkl","tags":"","ext":"PKL"},
+{"g":5,"path":"data/processed/cleaning_log.json","name":"cleaning_log.json","tags":"","ext":"JSON"},
+{"g":5,"path":"data/processed/eda_report.md","name":"eda_report.md","tags":"","ext":"MD"},
+{"g":5,"path":"data/processed/eda_stats.json","name":"eda_stats.json","tags":"","ext":"JSON"},
+{"g":5,"path":"data/processed/movie_features.csv","name":"movie_features.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/processed/ratings_clean.csv","name":"ratings_clean.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/processed/split_manifest.json","name":"split_manifest.json","tags":"","ext":"JSON"},
+{"g":5,"path":"data/processed/svd_embeddings.npz","name":"svd_embeddings.npz","tags":"","ext":"NPZ"},
+{"g":5,"path":"data/processed/test.csv","name":"test.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/processed/train.csv","name":"train.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/processed/user_features.csv","name":"user_features.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/processed/val.csv","name":"val.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/raw/manifest.json","name":"manifest.json","tags":"","ext":"JSON"},
+{"g":5,"path":"data/raw/ml-latest-small/README.txt","name":"README.txt","tags":"","ext":"TXT"},
+{"g":5,"path":"data/raw/ml-latest-small/links.csv","name":"links.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/raw/ml-latest-small/movies.csv","name":"movies.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/raw/ml-latest-small/ratings.csv","name":"ratings.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"data/raw/ml-latest-small/tags.csv","name":"tags.csv","tags":"","ext":"CSV"},
+{"g":5,"path":"ml/config.json","name":"config.json","tags":"","ext":"JSON"},
+{"g":5,"path":"ml/download_data.py","name":"download_data.py","tags":"","ext":"PY"},
+{"g":5,"path":"ml/extract_features_and_baseline.py","name":"extract_features_and_baseline.py","tags":"","ext":"PY"},
+{"g":5,"path":"ml/prepare_data.py","name":"prepare_data.py","tags":"","ext":"PY"},
+{"g":5,"path":"recsys/__init__.py","name":"__init__.py","tags":"","ext":"PY"},
+{"g":5,"path":"recsys/data.py","name":"data.py","tags":"","ext":"PY"},
+{"g":6,"path":"artifacts/experiments/20261109-224136/figures/before_after_optimization.png","name":"before_after_optimization.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"artifacts/experiments/20261109-224136/figures/ranking_metrics.png","name":"ranking_metrics.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"artifacts/experiments/20261109-224136/figures/rating_metrics.png","name":"rating_metrics.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"artifacts/experiments/20261109-224136/figures/validation_grid.png","name":"validation_grid.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/activity_rating.png","name":"activity_rating.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/architecture_diagram.png","name":"architecture_diagram.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/ch2_nguyen_ly_knn_svd.png","name":"ch2_nguyen_ly_knn_svd.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/ch2_phan_loai_he_goi_y.png","name":"ch2_phan_loai_he_goi_y.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/class_accounts_movies_ratings.png","name":"class_accounts_movies_ratings.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/class_dataset_training.png","name":"class_dataset_training.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/class_sequence_diagram.png","name":"class_sequence_diagram.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/cold_start_flow.png","name":"cold_start_flow.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/communication_rating.png","name":"communication_rating.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/conceptual_data_model.png","name":"conceptual_data_model.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/deployment_diagram.png","name":"deployment_diagram.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/erd_database_diagram.png","name":"erd_database_diagram.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/erd_training_diagram.png","name":"erd_training_diagram.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/genre_ratings.png","name":"genre_ratings.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/long_tail.png","name":"long_tail.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/rating_distribution.png","name":"rating_distribution.png","tags":"hình biểu đồ","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/sequence_rating.png","name":"sequence_rating.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/sequence_training.png","name":"sequence_training.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/state_model_version.png","name":"state_model_version.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/state_training.png","name":"state_training.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/three_tier_architecture.png","name":"three_tier_architecture.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/use_case_admin.png","name":"use_case_admin.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/use_case_diagram.png","name":"use_case_diagram.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/use_case_guest.png","name":"use_case_guest.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/use_case_member.png","name":"use_case_member.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":6,"path":"data/processed/figures/use_case_recommendations.png","name":"use_case_recommendations.png","tags":"hình biểu đồ uml sơ đồ chương 4","ext":"PNG"},
+{"g":7,"path":".agents/rules/backend.md","name":"backend.md","tags":"","ext":"MD"},
+{"g":7,"path":".agents/rules/frontend.md","name":"frontend.md","tags":"","ext":"MD"},
+{"g":7,"path":".dockerignore","name":".dockerignore","tags":"","ext":"FILE"},
+{"g":7,"path":".env.example","name":".env.example","tags":"","ext":"EXAMPLE"},
+{"g":7,"path":".gitattributes","name":".gitattributes","tags":"","ext":"FILE"},
+{"g":7,"path":".github/workflows/ci.yml","name":"ci.yml","tags":"","ext":"YML"},
+{"g":7,"path":".gitignore","name":".gitignore","tags":"","ext":"FILE"},
+{"g":7,"path":"AGENTS.md","name":"AGENTS.md","tags":"","ext":"MD"},
+{"g":7,"path":"Dockerfile.backend","name":"Dockerfile.backend","tags":"","ext":"BACKEND"},
+{"g":7,"path":"docker-compose.yml","name":"docker-compose.yml","tags":"","ext":"YML"},
+{"g":7,"path":"scripts/check_notebooks.py","name":"check_notebooks.py","tags":"","ext":"PY"},
+{"g":7,"path":"scripts/reports/generate_report_docx.py","name":"generate_report_docx.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/generate_slides_pdf.py","name":"generate_slides_pdf.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/generate_weekly_report_tuan1.py","name":"generate_weekly_report_tuan1.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/generate_weekly_report_tuan2.py","name":"generate_weekly_report_tuan2.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/generate_weekly_reports_g23_to_g33.py","name":"generate_weekly_reports_g23_to_g33.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/report_data.py","name":"report_data.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/system_figures.py","name":"system_figures.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/reports/weekly_format.py","name":"weekly_format.py","tags":"xuất tài liệu","ext":"PY"},
+{"g":7,"path":"scripts/setup_and_seed.py","name":"setup_and_seed.py","tags":"","ext":"PY"},
+{"g":7,"path":"scripts/verify_experiments.py","name":"verify_experiments.py","tags":"","ext":"PY"}
+]</script>
+<script>
+'use strict';
+const rows=JSON.parse(document.getElementById('docs').textContent), $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const groups=['Tất cả','Báo cáo','Demo và bảo vệ','Backend và SQL','Frontend','AI và dữ liệu','Hình và sơ đồ','Công cụ'];
+let chosen=0,limit=18,timeout;
+for(const r of rows){
+ r.url=r.path.split('/').map(encodeURIComponent).join('/');
+ r.title=norm(r.name);r.hint=norm(r.tags);
+ r.key=norm([r.name,r.tags,r.ext,r.path].join(' '));
+}
+for(const fmt of [...new Set(rows.map(r=>r.ext))].sort())$('type').add(new Option(fmt,fmt));
+for(let n=0;n<groups.length;n++){const b=document.createElement('button');b.textContent=groups[n];b.onclick=()=>{chosen=n;resetPage()};$('filters').append(b)}
+function search(){
+ const q=norm($('query').value),words=q.replace(/\btuan\s+([1-6])\b/g,'tuan$1').split(' ').filter(Boolean),fmt=$('type').value;
+ const matches=rows.filter(r=>(!chosen||chosen===r.g)&&(!fmt||fmt===r.ext)&&words.every(w=>/^\d{1,2}$/.test(w)?new RegExp('(^|[^0-9])'+w+'([^0-9]|$)').test(r.key):r.key.includes(w)));
+ if(!q)return matches;
+ const rank=r=>(r.title.startsWith(q)?50:r.title.includes(q)?40:r.hint.includes(q)?35:r.key.includes(q)?20:0)
+  +words.filter(w=>r.title.includes(w)).length*3
+  +(['PKL','NPZ'].includes(r.ext)&&!q.includes(r.ext.toLowerCase())?-24:0)
+  +(norm(r.path)===q?100:0);
+ return matches.sort((a,b)=>rank(b)-rank(a));
+}
+function render(){
+ const found=search();
+ Array.from($('filters').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===chosen)));
+ $('count').textContent=found.length+' tệp';$('results').replaceChildren();
+ for(const r of found.slice(0,limit)){
+ const row=document.createElement('div'),fmt=document.createElement('span'),a=document.createElement('a'),b=document.createElement('b'),small=document.createElement('small'),but=document.createElement('button');
+ row.className='entry';fmt.className='ext '+r.ext.toLowerCase();fmt.textContent=r.ext; b.textContent=r.name;
+ const isBinary=['BAT','PS1','PKL','NPZ'].includes(r.ext);
+ a.href=isBinary?new URL('./',new URL(r.url,location.href)).href:r.url;a.target='_blank';a.rel='noopener';a.title=r.path;
+ small.textContent=r.path.replaceAll('/','  ›  ');a.append(b,small);
+ but.type='button';but.className='copy';but.setAttribute('aria-label','Sao chép đường dẫn '+r.name);but.title='Sao chép đường dẫn';
+ but.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>';
+ but.onclick=()=>copyPath(r.url);
+ row.append(fmt,a,but);$('results').append(row);
+ }
+ $('empty').hidden=found.length!==0;$('more').hidden=found.length<=limit;
+ $('more').textContent='Xem thêm '+Math.min(30,Math.max(0,found.length-limit))+' tệp';
+}
+async function copyPath(relative){
+ const url=new URL(relative,location.href);
+ let path=decodeURIComponent(url.pathname);
+ if(/^\/[a-z]:\//i.test(path))path=path.slice(1).replaceAll('/','\\');
+ else if(url.host&&url.protocol==='file:')path='\\\\'+url.host+path.replaceAll('/','\\');
+ const target=url.protocol==='file:'?path:url.href;
+ try{await navigator.clipboard.writeText(target);$('toast').hidden=false;$('toast').textContent='Đã sao chép đường dẫn';clearTimeout(timeout);timeout=setTimeout(()=>{$('toast').hidden=true},1800)}
+ catch{window.prompt('Sao chép đường dẫn',target)}
+}
+$('folder').onclick=()=>copyPath('./');
+function resetPage(){limit=18;render()}
+$('query').oninput=resetPage;$('type').onchange=resetPage;
+$('clear').onclick=()=>{$('query').value='';$('type').value='';chosen=0;resetPage();$('query').focus()};
+$('more').onclick=()=>{limit+=30;render()};render();
+</script></body></html>

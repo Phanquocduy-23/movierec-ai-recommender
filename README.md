@@ -6,13 +6,23 @@
 
 Đề tài “Xây dựng website gợi ý phim cá nhân hóa ứng dụng trí tuệ nhân tạo sử dụng lọc cộng tác dựa trên đánh giá người dùng” so sánh bốn phương pháp trên MovieLens. Website cho phép tìm phim, chấm điểm, viết nhận xét và nhận danh sách gợi ý. Quản trị viên có thể huấn luyện lại, đổi phiên bản và xem kết quả thực nghiệm.
 
-Báo cáo 6 chương ([Word](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) · [PDF](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf)) · [Chương 1–2](docs/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx) · [Slide thuyết trình](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) · [Sản phẩm từng tuần](PROGRESS.md)
+**[Báo cáo 6 chương (PDF)](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) · [Bản Word](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx) · [Slide thuyết trình](docs/Slide_Thuyet_Trinh_Do_An_CS2_Phan_Quoc_Duy_235019.pdf) · [Tiến độ](docs/progress/PROGRESS.md)**
 
 ## Tìm tài liệu và mã nguồn
 
-- [Báo cáo tuần 1–6](docs/weekly/) · [Đặc tả, UML và CSDL](docs/design/) · [Hướng dẫn demo và đóng gói](docs/defense/) · [Ghi chú thuyết trình](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md)
-- [Giao diện React](frontend/src/) và [API FastAPI](backend/app/) dùng các mô hình do [thư viện gợi ý](recsys/) triển khai. [Quy trình thực nghiệm](ml/) và [notebook](notebooks/) dùng cùng thư viện.
-- [Dữ liệu](data/) và [kết quả tham chiếu](artifacts/) phục vụ kiểm tra Chương 5. Bản chạy web lưu riêng trong `artifacts/models/v*/`. Khi chuyển sang máy khác, chạy bước khởi tạo để đăng ký đường dẫn mô hình trên máy mới.
+Trên máy tính, mở [00_Tra_cuu_MovieRec.html](00_Tra_cuu_MovieRec.html) để tìm tệp bằng tiếng Việt có dấu hoặc không dấu. Nếu đã cài đặt web, nhấp đúp [run_web.bat](run_web.bat) tại thư mục gốc.
+
+| Bạn cần làm gì? | Mở ở đâu? |
+| --- | --- |
+| Tìm bản chính để in và thuyết trình | [Báo cáo 6 chương và slide](docs/) · [Ghi chú từng slide](docs/defense/SLIDE_THUYET_TRINH_DO_AN.md) |
+| Xem lại các giai đoạn | [Mốc công việc](docs/progress/PROGRESS.md) · [Chương 1–2 đã gửi](docs/progress/DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx) · [Tuần 1–6](docs/weekly/) |
+| Chuẩn bị demo và bảo vệ | [Cài đặt và kịch bản G4.3](docs/defense/g43/) · [Câu hỏi phản biện](docs/defense/DEMO_AND_DEFENSE_QA.md) · [Đóng gói](docs/defense/TONG_HOP_DONG_GOI_DO_AN_235019.md) |
+| Xem thiết kế và PostgreSQL | [Đặc tả và UML](docs/design/) · [Hình và sơ đồ](data/processed/figures/) · [SQL và DBML](backend/database/) · [Alembic](backend/alembic/versions/) |
+| Sửa website | [Trang React](frontend/src/pages/) · [API FastAPI](backend/app/routers/) · [Xử lý nghiệp vụ](backend/app/services/) |
+| Tìm thuật toán và dữ liệu | [Lõi gợi ý](recsys/) · [Huấn luyện](ml/) · [Notebook](notebooks/) · [Dữ liệu MovieLens](data/) · [Mô hình và kết quả](artifacts/) |
+| Kiểm tra lại | [Kiểm thử Python](backend/tests/) · [Kiểm thử JavaScript](frontend/tests/) · [Công cụ báo cáo](scripts/reports/) · [Kiểm tra SQL](scripts/check_sql.py) |
+
+Dùng bản chính trong `docs/` để in. Thư mục `exports/` chứa các bản sao do lệnh kiểm tra báo cáo tạo ra. Website lưu mô hình huấn luyện lại trong `artifacts/models/v*/`. Khi chuyển máy, chạy bước khởi tạo để đăng ký đường dẫn mô hình mới.
 
 ## Bản demo G4.3 trên Windows
 
@@ -161,7 +171,7 @@ Sau khi nâng cấp, chạy lại hai truy vấn đầu. Chỉ đếm bảng ngh
 Dùng môi trường ảo đã kích hoạt. [Notebook 01](notebooks/01_EDA_and_Preprocessing_MovieLens.ipynb) kiểm tra dữ liệu gốc và phần giao của các tập. [Notebook 02](notebooks/02_Model_Training_and_Evaluation_CF_KNN_SVD.ipynb) tự tạo dữ liệu, xây dựng mô hình cơ sở, huấn luyện đủ bốn phương pháp, thử 18 cấu hình và lưu các mô hình. Lệnh kiểm tra mở hai kernel mới.
 
 ```sh
-python -m pip install -r requirements-notebooks.txt
+python -m pip install -r notebooks/requirements.txt
 python scripts/check_notebooks.py
 python scripts/verify_experiments.py
 ```
@@ -212,7 +222,7 @@ Xem [mục 5.4 của báo cáo](docs/Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.pdf#
 python -m pytest backend/tests -q
 npm --prefix frontend test
 npm --prefix frontend run build
-python -m pip install -r requirements-docs.txt
+python -m pip install -r scripts/reports/requirements.txt
 python scripts/reports/generate_qd309_reports.py
 python scripts/reports/prediction_errors.py --check-report
 python scripts/reports/generate_weekly_report_tuan1.py
@@ -238,7 +248,7 @@ Chạy `python scripts/reports/prediction_errors.py` để xem kết quả JSON.
 
 Mặc định Pytest chạy trên SQLite tạm và bỏ qua bài cần PostgreSQL. Để chạy đủ 26 bài, đặt biến môi trường `MOVIEREC_TEST_POSTGRES_URL` trỏ đến CSDL PostgreSQL kiểm thử có tên kết thúc bằng `_test` rồi chạy lại Pytest. Bộ kiểm thử tạo và tự dọn các schema riêng. GitHub Actions chạy cả hai chế độ.
 
-Bản Chương 1–2 trong `docs/` lưu nội dung đã gửi ở giai đoạn đầu. Lệnh `python scripts/reports/generate_qd309_reports.py` kiểm tra hai bản Word, mục lục, dữ liệu, UML, thiết kế 15 bảng và Bảng 5.1–5.3. Lệnh cũng đối chiếu ngày kiểm thử, số ca Python và JavaScript cùng các bảng trích lại ở tuần 4–6 trước khi sao chép hai bản Word đã duyệt vào `exports/`. GitHub Actions chạy riêng bước tính lại sai số và đối chiếu với Bảng 5.12–5.15.
+Bản Chương 1–2 trong `docs/progress/` lưu nội dung đã gửi ở giai đoạn đầu. Lệnh `python scripts/reports/generate_qd309_reports.py` kiểm tra hai bản Word, mục lục, dữ liệu, UML, thiết kế 15 bảng và Bảng 5.1–5.3. Lệnh cũng đối chiếu ngày kiểm thử, số ca Python và JavaScript cùng các bảng trích lại ở tuần 4–6 trước khi sao chép hai bản Word đã duyệt vào `exports/`. GitHub Actions chạy riêng bước tính lại sai số và đối chiếu với Bảng 5.12–5.15.
 
 Khi thay hình trong bản 6 chương, chạy `python scripts/reports/system_figures.py` để trích Hình 2.1–2.2, 4.1–4.17 và D.1–D.5 vào `data/processed/figures/` rồi chạy lại bước kiểm tra. Lệnh trích hình giữ nguyên file Word. Các lệnh tạo báo cáo tuần ghi trực tiếp vào `docs/weekly/`. Lệnh tạo slide cập nhật PDF trong `docs/`.
 

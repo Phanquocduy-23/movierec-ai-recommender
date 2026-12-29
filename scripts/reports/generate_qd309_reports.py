@@ -209,7 +209,7 @@ def verify_test_totals(doc):
                         raise ValueError(f"{path.name}: kiểm thử ghi ngày {stamp}, cần {date}.")
         return found
 
-    paths = [ROOT / "README.md", ROOT / "PROGRESS.md", *DOCS.rglob("*.md")]
+    paths = sorted({ROOT / "README.md", DOCS / "progress" / "PROGRESS.md", *DOCS.rglob("*.md")})
     for path in paths:
         check_scores(path, path.read_text(encoding="utf-8"))
 

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 FULL = DOCS / "Bao_Cao_Do_An_CS2_Phan_Quoc_Duy_235019.docx"
-SHORT = DOCS / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx"
+SHORT = DOCS / "progress" / "DH23TIN05_DACS2_235019_PhanQuocDuy_BaoCaoTienDo_Chuong1_Chuong2.docx"
 # Published benchmark. Do not silently switch to the latest local or quick run.
 SOURCE = ROOT / "artifacts/experiments/20261109-224136/run_info.json"
 RUN = json.loads(SOURCE.read_text("utf-8"))
