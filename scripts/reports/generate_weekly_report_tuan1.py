@@ -12,7 +12,7 @@ from weekly_format import Align, REPO, finish, heading, line, start, table
 def add_references(doc):
     """Dùng các mục đã trích ở tuần 1, giữ liên kết và chữ nghiêng của bản đầy đủ."""
     book = Document(FULL)
-    authors = ("GroupLens (2018),", "Harper F. M.", "Koren Y.", "Sarwar B.", "SciPy (không năm),")
+    authors = ("GroupLens (2018),", "Harper F. M.", "Koren Y.", "Sarwar B.", "SciPy (")
     refs = book.paragraphs
     start = next(i for i, p in enumerate(refs) if p.text == "TÀI LIỆU THAM KHẢO")
     for author in authors:
@@ -55,7 +55,7 @@ def build_tuan1_report():
     line(doc, "Tôi dùng User-KNN để đối chứng trong thực nghiệm. Trên website, Item-KNN có thể sử dụng điểm vừa thay đổi của thành viên trong khi mô hình phân rã ma trận vẫn dùng hồ sơ cũ.")
     heading(doc, "2.3 Phân rã ma trận có xét độ lệch")
     line(doc, "Biased SVD cộng điểm trung bình chung, độ lệch của người dùng, độ lệch của phim và tích vô hướng của hai vectơ nhân tố ẩn. Công thức (2.7) trong báo cáo trình bày bốn thành phần của điểm dự đoán.")
-    line(doc, "Tôi phân rã ma trận phần dư bằng hàm svds (SciPy, không năm). Mục 2.2.4 của bản sáu chương giải thích cách cài đặt và giới hạn số vòng lặp.")
+    line(doc, "Tôi phân rã ma trận phần dư bằng hàm svds (SciPy, 2026). Mục 2.2.4 của bản sáu chương giải thích cách cài đặt và giới hạn số vòng lặp.")
     heading(doc, "3. Nguồn dữ liệu và môi trường phát triển")
     line(doc, "Harper và Konstan (2015) mô tả quá trình thu thập dữ liệu MovieLens. Tôi chọn bản Latest Small vì có lịch sử chấm điểm của từng người. Trong 9.742 phim, 9.724 phim có ít nhất một đánh giá. Tôi giữ 18 phim còn lại trong danh mục tra cứu.")
     heading(doc, "3.1 Dữ liệu đầu vào", new_page=True)

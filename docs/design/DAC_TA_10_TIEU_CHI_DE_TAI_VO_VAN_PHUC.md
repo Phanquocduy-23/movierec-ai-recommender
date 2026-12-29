@@ -79,8 +79,8 @@ Mười tài liệu sử dụng trong báo cáo sáu chương
 6. PostgreSQL Global Development Group (không năm), [PostgreSQL 17 — pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html), truy cập ngày 16/12/2026.
 7. Resnick P., Iacovou N., Suchak M., Bergstrom P. and Riedl J. (1994), “GroupLens: An open architecture for collaborative filtering of netnews”, Proceedings of the 1994 ACM Conference on Computer Supported Cooperative Work, pp. 175–186.
 8. Sarwar B., Karypis G., Konstan J. and Riedl J. (2001), “Item-based collaborative filtering recommendation algorithms”, Proceedings of the 10th International Conference on World Wide Web, pp. 285–295.
-9. scikit-learn (không năm), [NearestNeighbors](https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.NearestNeighbors.html), truy cập ngày 16/12/2026.
-10. SciPy (không năm), [scipy.sparse.linalg.svds](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.svds.html), truy cập ngày 16/12/2026.
+9. scikit-learn (2026), [*NearestNeighbors*](https://scikit-learn.org/1.9/modules/generated/sklearn.neighbors.NearestNeighbors.html). [scikit-learn 1.9.1 documentation](https://pypi.org/project/scikit-learn/1.9.1/), accessed on 29/12/2026.
+10. SciPy (2026), [*scipy.sparse.linalg.svds*](https://github.com/scipy/scipy/blob/v1.18.1/scipy/sparse/linalg/_eigen/_svds.py#L99). [SciPy v1.18.1](https://pypi.org/project/scipy/1.18.1/), GitHub, accessed on 29/12/2026.
 
 Tài liệu đọc thêm về scikit-learn và thư viện Surprise trong đề cương
 
